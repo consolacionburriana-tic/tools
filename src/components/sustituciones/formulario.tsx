@@ -351,8 +351,8 @@ export function FormularioAusencia({
               </Aviso>
             )}
             {datos.bajaCubiertaPor && (
-              <Aviso tono="aviso" titulo="Su baja ya está cubierta">
-                La cubre {datos.bajaCubiertaPor}: sus clases ya tienen quien las dé.
+              <Aviso tono="aviso" titulo="Su baja ya está cubierta esos días" accion={<Link href="/gestion/sustituciones/bajas" className={buttonVariants({ variant: 'outline', size: 'sm' })}>Ir a Bajas</Link>}>
+                La cubre {datos.bajaCubiertaPor}: sus clases ya tienen quien las dé. Si {datos.bajaCubiertaPor} llegó más tarde, pon su fecha de llegada en la baja y podrás apuntar aquí lo de antes.
               </Aviso>
             )}
             {datos.deBajaSinSustituto && !datos.excede && <Aviso tono="info">Está de baja sin sustituto: el motivo va como «Baja» y, de salida, no se le escribe.</Aviso>}
@@ -554,11 +554,10 @@ function BuscadorProfe({ profes, etapasPrimero, onElegir }: { profes: ProfeSelec
               id={`profe-${p.id}`}
               role="option"
               aria-selected={i === activo}
-              disabled={p.cubierto}
               onMouseEnter={() => setActivo(i)}
               onClick={() => onElegir(p.id)}
               className={cn(
-                'flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm outline-none disabled:opacity-50',
+                'flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm outline-none',
                 i === activo ? 'bg-blue-50 text-blue-900 dark:bg-blue-500/15 dark:text-blue-100' : 'text-zinc-800 dark:text-zinc-200',
               )}
             >

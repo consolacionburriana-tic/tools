@@ -52,7 +52,7 @@ Cuatro preguntas a las que responde:
 
    | Lote | Código | Para qué |
    |---|---|---|
-   | **Sustitución** | `S1`, `S2`… | Los del alumnado. El mismo iPad sirve para **prestarlo todo el curso** (el alumno pasa a «Prestado») o para **dejarlo mientras arreglan el suyo** (el alumno sigue como estaba). David: «los de préstamo son de sustitución» |
+   | **Sustitución** | `S1`, `S2`… | Los del alumnado **y, desde el 2-dic-2026, también del profesorado** (David: «los iPads de sustitución podían ser para profesores»; titular `ambos`). El mismo iPad sirve para **prestarlo todo el curso** (el alumno pasa a «Prestado») o para **dejarlo mientras arreglan el suyo** (el alumno sigue como estaba). David: «los de préstamo son de sustitución» |
    | **Profesorado** | `P1`, `P2`… | Los del claustro (decisión 6) |
 
    Al dar uno de sustitución a un alumno desde el inventario se pregunta cuál de las dos cosas es.
@@ -109,6 +109,11 @@ Cuatro preguntas a las que responde:
       carro, un aula). David (18-nov-2026): lo normal en las categorías nuevas es el **«carro de
       iPads»** —los de TEC y AL no se dan a personas, se quedan en el centro—, así que **«Nadie»
       sale marcado por defecto** al crear una; se puede elegir otra cosa.
+
+    El titular puede ser también **«Alumnado y profesorado»** (`ambos`, 2-dic-2026): al darlo, el buscador
+    busca entre profes y alumnos (profes primero); a un profe se le da sin más y a un alumno de Sustitución se
+    le pregunta si es prestado o mientras arreglan el suyo. **Sustitución** es de este tipo
+    (`dispositivos-sustitucion-profes.sql`, aplicado en Neon el 2-dic-2026).
 
     Reglas: **Sustitución y Profesorado no se pueden quitar** ni cambiar de prefijo o titular
     (Alumnado, Cuotas y Nouvinguts cuentan con ellas; sí se pueden renombrar). En una categoría
@@ -188,6 +193,9 @@ orientación, y el paso «iPad» de un nouvingut). Todo lo de prueba se borró d
 ### Fase 2b · cargadores y volcado de sustitución (26-oct-2026)
 - [x] Tabla `dis_cargadores` (`dispositivos-cargadores.sql`) y su pieza en la ficha del iPad, la lista y el alta en serie
 - [x] Volcado del Excel «iPad de Sustitución/Beca»: iPads S1–S21 con su cargador (ver decisiones en `00-desarrollos-futuros.md`)
+
+### Fase 2d · Sustitución también para profes (2-dic-2026)
+- [x] Titular `ambos` (alumnado y profesorado): Sustitución lo es; se puede dar un S a un profe desde el inventario. SQL aplicado en Neon
 
 ### Fase 2c · categorías editables (18-nov-2026)
 - [x] Tabla `dis_categorias` (`dispositivos-categorias.sql`, aplicado en Neon el 18-nov-2026) con Sustitución y Profesorado sembradas

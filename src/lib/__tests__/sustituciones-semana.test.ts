@@ -6,6 +6,7 @@ import {
   diasDeSemana,
   estadoHora,
   etapasDeGrupo,
+  bloqueosDeSalidas,
   evaluar,
   lunesDe,
   marcarGruposFuera,
@@ -84,6 +85,29 @@ describe('salidas: el grupo se va y su profe queda libre', () => {
     });
     expect(p.elegido?.id).toBe('pere');
     expect(p.candidatos[1].id).toBe('rosa');
+  });
+
+  it('quien VA a la salida no sale de sustituto; quien se queda con su grupo fuera, sí', () => {
+    const [a] = marcarGruposFuera([clase4A], [salida]);
+    const falta = s({ sesionId: 'x', horaInicio: '10:00', horaFin: '11:00', grupos: ['2º B'], profes: [{ id: 'marta', principal: true, rol: 'titular' }] });
+    const delDia = [a, falta];
+    const entrada = (acompanantes: string[]) => ({
+      sesiones: sesionesDelAusente(delDia, 'marta').filter((x) => x.hayQueCubrir),
+      ausenteId: 'marta',
+      horario: new Map([[HOY, delDia]]),
+      profes: ['marta', 'pere'].map((id) => ({ id, nombre: id })),
+      ausencias: bloqueosDeSalidas([{ ...salida, acompanantes }]), cubriendo: [], oratorios: [], deBaja: new Map(), retoques: [],
+    });
+    expect(proponerSustitutos(entrada([]))[0].elegido?.id).toBe('pere');
+    const [va] = proponerSustitutos(entrada(['pere']));
+    expect(va.candidatos.some((c) => c.id === 'pere')).toBe(false);
+    expect(va.elegido).toBeNull();
+  });
+
+  it('una salida de todo el día ocupa el día entero del acompañante', () => {
+    expect(bloqueosDeSalidas([{ fecha: HOY, horaInicio: null, horaFin: null, grupos: [], acompanantes: ['pere'] }])).toEqual([
+      { profeId: 'pere', fecha: HOY, horaInicio: '00:00', horaFin: '23:59' },
+    ]);
   });
 });
 

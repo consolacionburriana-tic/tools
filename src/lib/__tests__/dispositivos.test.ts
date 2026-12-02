@@ -227,6 +227,8 @@ describe('categorías de iPads del cole', () => {
     expect(categoriaSchema.safeParse({ ...base, prefijo: 'TECNO' }).success).toBe(false);
     expect(categoriaSchema.safeParse({ ...base, prefijo: '' }).success).toBe(false);
     expect(categoriaSchema.safeParse({ ...base, prefijo: 'TEC', titular: 'otro' }).success).toBe(false);
+    // «Alumnado y profesorado» (los de Sustitución desde el 2-dic-2026).
+    expect(categoriaSchema.safeParse({ ...base, prefijo: 'TEC', titular: 'ambos' }).success).toBe(true);
     expect(categoriaSchema.safeParse({ nombre: 'X', prefijo: 'X', titular: 'nadie' }).success).toBe(false);
   });
 

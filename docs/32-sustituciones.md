@@ -507,6 +507,25 @@ El plan de partida era bueno en lo funcional; estos fallos habrían salido en pr
     buzones (delegación de `gmail.send`). En el correo y en «Mis sustituciones», «Añadir a mi Google Calendar» pasa a ser
     un botón de calendario con «+».
 
+35. **Arreglos de fallitos (2-dic-2026).** (1) **Nombre completo del sustituto**: el correo al ausente decía «Entra Lucía»
+    (solo el nombre de pila) y con varias compañeras con el mismo nombre no se sabía quién; ahora dice nombre y primer
+    apellido, como el resto de pantallas (comprobado en Neon: ningún par de profes activos coincide así). (2) **Quien va a
+    una salida no se propone como sustituto en su franja** (`bloqueosDeSalidas`, también si es de todo el día): antes, con
+    su grupo fuera, su hora quedaba «libre» y salía el primero. Quien NO va y tiene su grupo fuera sigue saliendo libre
+    y de los primeros (decisión 25). (3) **Lo puesto a mano en Disponibilidad se nota en la lista de candidatos**: los
+    «No» a mano salen juntos y al final en «Marcados «No» en Disponibilidad», y un «Sí» a mano sobre una clase propia dice
+    «puesto a mano» en vez de «Tiene clase». La lógica ya aplicaba los retoques (verificado contra Neon); lo que faltaba
+    era que se viera.
+36. **Confirmar con el enlace, de un toque, y registrar lo pasado (2-dic-2026).** (1) El enlace del correo **confirma al
+    abrirse** (David: «pam, sustitución confirmada»): la página lanza sola el `POST` al cargar (no es un `GET`, para que
+    los revisores de enlaces del correo no confirmen por nadie), hace una animación de «hecho» y enseña **una tarjeta por
+    hora** con día, hora grande, grupo · materia · aula, a quién cubre, las indicaciones y **«Añadir a mi Google
+    Calendar»**; sin motivo. Si falla la conexión, «Reintentar» (no dice que el enlace es inválido). (2) **Apuntar
+    sustituciones de fechas pasadas** de quien tiene hoy su baja cubierta (Alejandro, que desde el 15 tiene a Ángela y
+    antes no): el selector de «Profe que falta» los **bloqueaba** por el estado de hoy; ahora se pueden elegir y el
+    servidor decide día a día. Para los días anteriores a que llegara el sustituto hay que poner su **fecha de llegada**
+    en Bajas («Llega el»); el aviso de «su baja ya está cubierta» lo explica y enlaza a Bajas.
+
 ## 3. Preguntas para David
 
 Ninguna: todas respondidas el 13-nov-2026 (están en §2). La última, qué horario manda en
@@ -879,6 +898,7 @@ cómo queda: Nouvinguts.
 - [x] **Rejilla de disponibilidad** (Por profe —una rejilla por etapa— y La semana, de todo el claustro) con `sust_disponibilidad`.
 - [x] Retoque de disponibilidad desde las casillas «Por profe»; la vista «La semana» sigue siendo un resumen agregado.
 - [x] **Ajustes de correos**: plantillas editables en `cfg_ajustes`, vista previa en vivo, prueba y volver al de fábrica.
+- [x] Fallitos del 25-nov al 30-nov-2026 (decisión 35): apellido del sustituto, acompañantes de salida y retoques a mano en la lista.
 - [~] **Cuadro del centro** (decisión 21): hechos la tabla `hor_cuadro_sustituciones`, el tercer criterio de orden y «En el cuadro: …» en Nueva ausencia y La semana. **Falta leerlo en el importador**: ver el formato en un `.docx` real (pedírselo a Jose Miguel), leerlo en el importador de horarios con tests, `hor_cuadro_sustituciones`, y usarlo en la propuesta y en las dos pantallas.
 
 ### Bajas y ajustes del 23-nov-2026

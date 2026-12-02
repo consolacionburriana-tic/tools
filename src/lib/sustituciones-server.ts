@@ -50,6 +50,7 @@ import {
   aplicarCoberturas,
   aulaVisible,
   claveGrupo,
+  bloqueosDeSalidas,
   marcarGruposFuera,
   type SalidaGrupos,
   claveSesion,
@@ -331,10 +332,10 @@ interface Cargado {
 /** Las salidas activas de un rango, como las entiende la propuesta. */
 export async function salidasEnRango(desde: string, hasta: string): Promise<SalidaGrupos[]> {
   const filas = await db
-    .select({ fecha: sustSalidas.fecha, horaInicio: sustSalidas.horaInicio, horaFin: sustSalidas.horaFin, grupos: sustSalidas.grupos })
+    .select({ fecha: sustSalidas.fecha, horaInicio: sustSalidas.horaInicio, horaFin: sustSalidas.horaFin, grupos: sustSalidas.grupos, acompanantes: sustSalidas.acompanantes })
     .from(sustSalidas)
     .where(and(eq(sustSalidas.estado, 'activa'), gte(sustSalidas.fecha, desde), lte(sustSalidas.fecha, hasta)));
-  return filas.map((f) => ({ fecha: f.fecha, horaInicio: f.horaInicio, horaFin: f.horaFin, grupos: f.grupos.map((g) => claveGrupo(g.curso, g.letra)) }));
+  return filas.map((f) => ({ fecha: f.fecha, horaInicio: f.horaInicio, horaFin: f.horaFin, grupos: f.grupos.map((g) => claveGrupo(g.curso, g.letra)), acompanantes: f.acompanantes.map((a) => a.id) }));
 }
 
 /** Ventanas de otras ausencias: de la primera a la última hora de cada una cada día. */
@@ -426,7 +427,7 @@ async function cargar(desde: string, hasta: string, excluirAusencia?: string | n
     ctx: {
       profes,
       horario,
-      ausencias: ventanasDeAusencias(sustFilas),
+      ausencias: [...ventanasDeAusencias(sustFilas), ...bloqueosDeSalidas(salidas)],
       cubriendo: sustFilas.flatMap((s) => [
         ...(s.sustitutoId ? [{ profeId: s.sustitutoId, fecha: s.fecha, horaInicio: s.sustitutoHoraInicio ?? s.horaInicio, horaFin: s.sustitutoHoraFin ?? s.horaFin }] : []),
         ...(s.sustituto2Id ? [{ profeId: s.sustituto2Id, fecha: s.fecha, horaInicio: s.sustituto2HoraInicio ?? s.horaInicio, horaFin: s.sustituto2HoraFin ?? s.horaFin }] : []),
@@ -634,7 +635,7 @@ function sumar(a: ResultadoAvisos, b: ResultadoAvisos): ResultadoAvisos {
 }
 
 function aHora(s: SustSesion & { avisoSecundario?: boolean }, profes?: Map<string, ProfeSust>): HoraBloque {
-  const quien = [s.sustitutoId ? (profes?.get(s.sustitutoId)?.pila ?? s.sustitutoNombre) : null, !s.avisoSecundario ? s.sustituto2Nombre : null].filter(Boolean).join(' y ') || null;
+  const quien = [s.sustitutoId ? (profes?.get(s.sustitutoId)?.nombre ?? s.sustitutoNombre) : null, !s.avisoSecundario ? s.sustituto2Nombre : null].filter(Boolean).join(' y ') || null;
   return {
     fecha: s.fecha,
     horaInicio: s.avisoSecundario ? s.sustituto2HoraInicio ?? s.horaInicio : s.sustitutoHoraInicio ?? s.horaInicio,
@@ -882,6 +883,61 @@ export async function confirmarPorEnlace(token: string): Promise<'confirmada' | 
   if (segundo) await db.update(sustSesiones).set({ confirmacion2Estado: 'confirmada', confirmacion2At: new Date(), updatedAt: new Date() }).where(and(eq(sustSesiones.confirmacion2Token, token), eq(sustSesiones.confirmacion2Estado, 'pendiente')));
   else await db.update(sustSesiones).set({ confirmacionEstado: 'confirmada', confirmacionAt: new Date(), updatedAt: new Date() }).where(and(eq(sustSesiones.confirmacionToken, token), eq(sustSesiones.confirmacionEstado, 'pendiente')));
   return 'confirmada';
+}
+
+/** Las horas de un aviso (lo que se enseña al confirmar con el enlace). Nunca lleva el motivo. */
+export interface HoraDeEnlace {
+  fecha: string;
+  tramo: string | null;
+  horaInicio: string;
+  horaFin: string;
+  grupos: string | null;
+  materia: string | null;
+  aula: string | null;
+  cubreA: string;
+  indicaciones: string | null;
+  enAula: boolean;
+}
+
+/** Las horas que cubre el enlace (token) de un correo de aviso: la tarjeta de «Sustitución confirmada». */
+export async function horasDeEnlace(token: string): Promise<HoraDeEnlace[]> {
+  const filas = await db
+    .select({
+      fecha: sustSesiones.fecha,
+      tramo: sustSesiones.tramo,
+      horaInicio: sustSesiones.horaInicio,
+      horaFin: sustSesiones.horaFin,
+      h1Inicio: sustSesiones.sustitutoHoraInicio,
+      h1Fin: sustSesiones.sustitutoHoraFin,
+      h2Inicio: sustSesiones.sustituto2HoraInicio,
+      h2Fin: sustSesiones.sustituto2HoraFin,
+      token1: sustSesiones.confirmacionToken,
+      grupos: sustSesiones.grupos,
+      materia: sustSesiones.materia,
+      aula: sustSesiones.aula,
+      nivel: sustSesiones.nivel,
+      cubreA: sustAusencias.profeNombre,
+      indicaciones: sustAusencias.indicaciones,
+    })
+    .from(sustSesiones)
+    .innerJoin(sustAusencias, eq(sustAusencias.id, sustSesiones.ausenciaId))
+    .where(and(or(eq(sustSesiones.confirmacionToken, token), eq(sustSesiones.confirmacion2Token, token)), eq(sustAusencias.estado, 'confirmada')))
+    .orderBy(asc(sustSesiones.fecha), asc(sustSesiones.horaInicio));
+  return filas.map((f) => {
+    const primero = f.token1 === token;
+    return {
+      fecha: f.fecha,
+      tramo: f.tramo,
+      horaInicio: (primero ? f.h1Inicio : f.h2Inicio) ?? f.horaInicio,
+      horaFin: (primero ? f.h1Fin : f.h2Fin) ?? f.horaFin,
+      grupos: f.grupos,
+      materia: f.materia,
+      aula: f.aula,
+      cubreA: f.cubreA,
+      indicaciones: f.indicaciones,
+      enAula: primero && f.nivel === 'en_aula',
+    };
+  });
 }
 
 async function profesPorId(): Promise<Map<string, ProfeSust>> {
