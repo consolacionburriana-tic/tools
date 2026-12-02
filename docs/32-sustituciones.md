@@ -516,6 +516,15 @@ El plan de partida era bueno en lo funcional; estos fallos habrían salido en pr
     «No» a mano salen juntos y al final en «Marcados «No» en Disponibilidad», y un «Sí» a mano sobre una clase propia dice
     «puesto a mano» en vez de «Tiene clase». La lógica ya aplicaba los retoques (verificado contra Neon); lo que faltaba
     era que se viera.
+36. **Confirmar con el enlace, de un toque, y registrar lo pasado (2-dic-2026).** (1) El enlace del correo **confirma al
+    abrirse** (David: «pam, sustitución confirmada»): la página lanza sola el `POST` al cargar (no es un `GET`, para que
+    los revisores de enlaces del correo no confirmen por nadie), hace una animación de «hecho» y enseña **una tarjeta por
+    hora** con día, hora grande, grupo · materia · aula, a quién cubre, las indicaciones y **«Añadir a mi Google
+    Calendar»**; sin motivo. Si falla la conexión, «Reintentar» (no dice que el enlace es inválido). (2) **Apuntar
+    sustituciones de fechas pasadas** de quien tiene hoy su baja cubierta (Alejandro, que desde el 15 tiene a Ángela y
+    antes no): el selector de «Profe que falta» los **bloqueaba** por el estado de hoy; ahora se pueden elegir y el
+    servidor decide día a día. Para los días anteriores a que llegara el sustituto hay que poner su **fecha de llegada**
+    en Bajas («Llega el»); el aviso de «su baja ya está cubierta» lo explica y enlaza a Bajas.
 
 ## 3. Preguntas para David
 

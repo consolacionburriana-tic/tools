@@ -885,6 +885,61 @@ export async function confirmarPorEnlace(token: string): Promise<'confirmada' | 
   return 'confirmada';
 }
 
+/** Las horas de un aviso (lo que se enseña al confirmar con el enlace). Nunca lleva el motivo. */
+export interface HoraDeEnlace {
+  fecha: string;
+  tramo: string | null;
+  horaInicio: string;
+  horaFin: string;
+  grupos: string | null;
+  materia: string | null;
+  aula: string | null;
+  cubreA: string;
+  indicaciones: string | null;
+  enAula: boolean;
+}
+
+/** Las horas que cubre el enlace (token) de un correo de aviso: la tarjeta de «Sustitución confirmada». */
+export async function horasDeEnlace(token: string): Promise<HoraDeEnlace[]> {
+  const filas = await db
+    .select({
+      fecha: sustSesiones.fecha,
+      tramo: sustSesiones.tramo,
+      horaInicio: sustSesiones.horaInicio,
+      horaFin: sustSesiones.horaFin,
+      h1Inicio: sustSesiones.sustitutoHoraInicio,
+      h1Fin: sustSesiones.sustitutoHoraFin,
+      h2Inicio: sustSesiones.sustituto2HoraInicio,
+      h2Fin: sustSesiones.sustituto2HoraFin,
+      token1: sustSesiones.confirmacionToken,
+      grupos: sustSesiones.grupos,
+      materia: sustSesiones.materia,
+      aula: sustSesiones.aula,
+      nivel: sustSesiones.nivel,
+      cubreA: sustAusencias.profeNombre,
+      indicaciones: sustAusencias.indicaciones,
+    })
+    .from(sustSesiones)
+    .innerJoin(sustAusencias, eq(sustAusencias.id, sustSesiones.ausenciaId))
+    .where(and(or(eq(sustSesiones.confirmacionToken, token), eq(sustSesiones.confirmacion2Token, token)), eq(sustAusencias.estado, 'confirmada')))
+    .orderBy(asc(sustSesiones.fecha), asc(sustSesiones.horaInicio));
+  return filas.map((f) => {
+    const primero = f.token1 === token;
+    return {
+      fecha: f.fecha,
+      tramo: f.tramo,
+      horaInicio: (primero ? f.h1Inicio : f.h2Inicio) ?? f.horaInicio,
+      horaFin: (primero ? f.h1Fin : f.h2Fin) ?? f.horaFin,
+      grupos: f.grupos,
+      materia: f.materia,
+      aula: f.aula,
+      cubreA: f.cubreA,
+      indicaciones: f.indicaciones,
+      enAula: primero && f.nivel === 'en_aula',
+    };
+  });
+}
+
 async function profesPorId(): Promise<Map<string, ProfeSust>> {
   return new Map((await getProfes()).map((p) => [p.id, p]));
 }
