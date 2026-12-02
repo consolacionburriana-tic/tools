@@ -752,12 +752,16 @@ function FichaAparato({
   const titularTipo: TitularTipo = categoria?.titular ?? (a.uso === USO_PROFESORADO ? 'profe' : 'alumno');
   const nombreCategoria = categoria?.nombre ?? a.uso;
   const q = normalizar(busca.trim());
-  const candidatos =
+  // Los profes y/o los alumnos a quienes se les puede dar, según la categoría (`ambos`: los dos, profes primero).
+  const aProfes = titularTipo === 'profe' || titularTipo === 'ambos';
+  const aAlumnos = titularTipo === 'alumno' || titularTipo === 'ambos';
+  const candidatos: { id: string; nombre: string; detalle: string; tipo: 'profe' | 'alumno' }[] =
     q.length < 2
       ? []
-      : titularTipo === 'profe'
-        ? panel.profes.filter((p) => normalizar(p.nombre).includes(q)).slice(0, 8).map((p) => ({ id: p.id, nombre: p.nombre, detalle: p.email ?? '' }))
-        : panel.alumnos.filter((x) => normalizar(x.nombre).includes(q)).slice(0, 8).map((x) => ({ id: x.id, nombre: x.nombre, detalle: x.clase }));
+      : [
+          ...(aProfes ? panel.profes.filter((p) => normalizar(p.nombre).includes(q)).slice(0, 8).map((p) => ({ id: p.id, nombre: p.nombre, detalle: titularTipo === 'ambos' ? 'Profesorado' : (p.email ?? ''), tipo: 'profe' as const })) : []),
+          ...(aAlumnos ? panel.alumnos.filter((x) => normalizar(x.nombre).includes(q)).slice(0, 8).map((x) => ({ id: x.id, nombre: x.nombre, detalle: x.clase, tipo: 'alumno' as const })) : []),
+        ].slice(0, 10);
 
   async function hacer(cuerpo: Record<string, unknown>, ok?: string) {
     setOcupado(true);
@@ -886,7 +890,7 @@ function FichaAparato({
                   className={claseCampo}
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
-                  placeholder={titularTipo === 'profe' ? 'Nombre del profe' : 'Nombre del alumno'}
+                  placeholder={titularTipo === 'ambos' ? 'Nombre del profe o del alumno' : titularTipo === 'profe' ? 'Nombre del profe' : 'Nombre del alumno'}
                   autoComplete="off"
                 />
                 {candidatos.length > 0 && (
@@ -897,7 +901,7 @@ function FichaAparato({
                           type="button"
                           disabled={ocupado}
                           onClick={() =>
-                            titularTipo === 'profe'
+                            c.tipo === 'profe'
                               ? void darA(c.id, 'profe')
                               : a.uso === USO_SUSTITUCION
                                 ? setElegido({ id: c.id, nombre: c.nombre })

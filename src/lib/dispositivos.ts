@@ -42,8 +42,9 @@ export function llevaCompra(m: Modalidad | null | undefined): boolean {
 // Antes eran dos lotes fijos. Desde el 18-nov-2026 son filas de `dis_categorias` y el colegio
 // añade las suyas (TEC de la escuela de idiomas, AL de audición y lenguaje…). Dos siguen siendo
 // especiales porque el resto del módulo cuelga de ellas, y por eso no se pueden quitar:
-//  - `sustitucion` («S»): los del alumnado. El mismo S3 se presta para todo el curso a un alumno
-//    «Prestado» o se deja mientras arreglan el suyo (David, 20-oct-2026).
+//  - `sustitucion` («S»): los de sustitución. El mismo S3 se presta para todo el curso a un alumno
+//    «Prestado» o se deja mientras arreglan el suyo (David, 20-oct-2026), y desde el 2-dic-2026 también
+//    se le puede dar a un profe (titular `ambos`).
 //  - `profesorado` («P»): los del claustro, desde 5º EP; su pantalla dice a qué profes les toca.
 // Su `clave` es el `uso` que ya llevaban los iPads, así que no hubo que migrar ninguno.
 export const USO_SUSTITUCION = 'sustitucion';
@@ -55,16 +56,18 @@ export const USOS_FIJOS: readonly string[] = [USO_SUSTITUCION, USO_PROFESORADO];
 export type Uso = string;
 
 /** A quién se le da un iPad de la categoría. `nadie`: es del centro, sin titular (un carro, un aula). */
-export const TITULARES = ['alumno', 'profe', 'nadie'] as const;
+export const TITULARES = ['alumno', 'profe', 'ambos', 'nadie'] as const;
 export type TitularTipo = (typeof TITULARES)[number];
 export const TITULAR_LABEL: Record<TitularTipo, string> = {
   alumno: 'Alumnado',
   profe: 'Profesorado',
+  ambos: 'Alumnado y profesorado',
   nadie: 'Nadie (del centro)',
 };
 export const TITULAR_EXPLICA: Record<TitularTipo, string> = {
   alumno: 'Se le da a un alumno',
   profe: 'Se le da a un profe',
+  ambos: 'Se le da a un alumno o a un profe',
   nadie: 'Se queda en el centro, sin dárselo a nadie',
 };
 

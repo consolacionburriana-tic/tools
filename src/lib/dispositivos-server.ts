@@ -687,7 +687,7 @@ async function darAparato(
   if (titular === 'nadie') {
     throw new ErrorDispositivos(`El ${ap.codigo} es del centro (${cat?.nombre ?? 'sin categoría'}): no se le da a nadie`);
   }
-  if (titular !== a.tipo) {
+  if (titular !== 'ambos' && titular !== a.tipo) {
     throw new ErrorDispositivos(`El ${ap.codigo} es de ${titular === 'profe' ? 'profesorado' : 'alumnado'}`);
   }
   const yaEsSuyo = a.tipo === 'alumno' ? ap.eduStudentId === a.id : ap.eduTeacherId === a.id;
