@@ -374,6 +374,19 @@ export interface SalidaGrupos {
   horaInicio: string | null;
   horaFin: string | null;
   grupos: readonly string[];
+  /** Quién va a la salida (ids de profe): están fuera, no pueden cubrir a nadie en esa franja. */
+  acompanantes?: readonly string[];
+}
+
+/**
+ * Los acompañantes de las salidas, como horas ocupadas (fallo de Jose Miguel, 29-nov-2026): quien va
+ * a la salida está fuera con su grupo, así que NO puede salir de sustituto en esa franja, aunque su
+ * grupo esté fuera y su hora quede «libre». Una salida de todo el día ocupa el día entero.
+ */
+export function bloqueosDeSalidas(salidas: readonly SalidaGrupos[]): Bloqueo[] {
+  return salidas.flatMap((x) =>
+    (x.acompanantes ?? []).map((profeId) => ({ profeId, fecha: x.fecha, horaInicio: x.horaInicio ?? '00:00', horaFin: x.horaFin ?? '23:59' })),
+  );
 }
 
 /**
@@ -611,6 +624,8 @@ export interface Candidato {
   nombre: string;
   nivel: string | null;
   disponibilidad: Disponibilidad;
+  /** Jefatura lo ha puesto a mano en Disponibilidad (no es lo que sale solo del horario). */
+  retocada?: boolean;
   ocupacion: string[];
   enCuadro: boolean;
   /** Ya cubre otra hora de esta misma ausencia ese día (el mismo adulto toda la mañana). */
@@ -711,6 +726,7 @@ export function proponerSustitutos(e: EntradaPropuesta): PropuestaSesion[] {
         nombre: p.nombre,
         nivel: ev.nivel,
         disponibilidad: ev.disponibilidad,
+        retocada: ev.retocada,
         ocupacion: ev.ocupacion,
         enCuadro: enCuadroIds.has(p.id),
         continua: elegidos.some((b) => b.profeId === p.id && b.fecha === s.fecha && b.clave !== k),
@@ -841,15 +857,24 @@ export function agruparCandidatos(candidatos: readonly Candidato[], cfg: ConfigS
   const grupos = new Map<string, Candidato[]>();
   for (const c of candidatos) {
     let etiqueta: string;
-    if (c.nivel === NIVEL_EN_AULA && c.disponibilidad !== 'no') etiqueta = 'Ya está en el aula';
+    // Lo que Jefatura ha cambiado a mano en Disponibilidad se nota en la lista (fallo de Jose Miguel,
+    // 25-nov-2026: marcaba «No» y la lista parecía igual). Los «No» a mano, juntos y al final.
+    if (c.retocada && c.disponibilidad === 'no') etiqueta = ETIQUETA_NO_A_MANO;
+    else if (c.nivel === NIVEL_EN_AULA && c.disponibilidad !== 'no') etiqueta = 'Ya está en el aula';
     else if (c.nivel === NIVEL_GRUPO_FUERA && c.disponibilidad !== 'no') etiqueta = 'Libre: su grupo está de salida';
-    else if (c.disponibilidad === 'urgencia') etiqueta = 'Solo urgencia';
+    else if (c.disponibilidad === 'urgencia') etiqueta = c.retocada ? 'Solo urgencia · puesto a mano' : 'Solo urgencia';
     else if (c.disponibilidad === 'no') etiqueta = c.enCuadro || c.nivel === NIVEL_LIBRE ? 'No disponible' : 'Todo el claustro (tiene clase o no está)';
+    else if (c.retocada && !c.nivel) etiqueta = `${DISPONIBILIDAD_INFO[c.disponibilidad].nombre} · puesto a mano`;
     else etiqueta = `${DISPONIBILIDAD_INFO[c.disponibilidad].nombre} · ${nombreNivel(c.nivel, cfg)}`;
     grupos.set(etiqueta, [...(grupos.get(etiqueta) ?? []), c]);
   }
-  return [...grupos].map(([etiqueta, lista]) => ({ etiqueta, candidatos: lista }));
+  const lista = [...grupos].map(([etiqueta, cs]) => ({ etiqueta, candidatos: cs }));
+  const aMano = lista.findIndex((g) => g.etiqueta === ETIQUETA_NO_A_MANO);
+  if (aMano !== -1) lista.push(...lista.splice(aMano, 1));
+  return lista;
 }
+
+const ETIQUETA_NO_A_MANO = 'Marcados «No» en Disponibilidad';
 
 // ─── La rejilla de disponibilidad (decisión 15) ─────────────────────────────
 

@@ -50,6 +50,7 @@ import {
   aplicarCoberturas,
   aulaVisible,
   claveGrupo,
+  bloqueosDeSalidas,
   marcarGruposFuera,
   type SalidaGrupos,
   claveSesion,
@@ -331,10 +332,10 @@ interface Cargado {
 /** Las salidas activas de un rango, como las entiende la propuesta. */
 export async function salidasEnRango(desde: string, hasta: string): Promise<SalidaGrupos[]> {
   const filas = await db
-    .select({ fecha: sustSalidas.fecha, horaInicio: sustSalidas.horaInicio, horaFin: sustSalidas.horaFin, grupos: sustSalidas.grupos })
+    .select({ fecha: sustSalidas.fecha, horaInicio: sustSalidas.horaInicio, horaFin: sustSalidas.horaFin, grupos: sustSalidas.grupos, acompanantes: sustSalidas.acompanantes })
     .from(sustSalidas)
     .where(and(eq(sustSalidas.estado, 'activa'), gte(sustSalidas.fecha, desde), lte(sustSalidas.fecha, hasta)));
-  return filas.map((f) => ({ fecha: f.fecha, horaInicio: f.horaInicio, horaFin: f.horaFin, grupos: f.grupos.map((g) => claveGrupo(g.curso, g.letra)) }));
+  return filas.map((f) => ({ fecha: f.fecha, horaInicio: f.horaInicio, horaFin: f.horaFin, grupos: f.grupos.map((g) => claveGrupo(g.curso, g.letra)), acompanantes: f.acompanantes.map((a) => a.id) }));
 }
 
 /** Ventanas de otras ausencias: de la primera a la última hora de cada una cada día. */
@@ -426,7 +427,7 @@ async function cargar(desde: string, hasta: string, excluirAusencia?: string | n
     ctx: {
       profes,
       horario,
-      ausencias: ventanasDeAusencias(sustFilas),
+      ausencias: [...ventanasDeAusencias(sustFilas), ...bloqueosDeSalidas(salidas)],
       cubriendo: sustFilas.flatMap((s) => [
         ...(s.sustitutoId ? [{ profeId: s.sustitutoId, fecha: s.fecha, horaInicio: s.sustitutoHoraInicio ?? s.horaInicio, horaFin: s.sustitutoHoraFin ?? s.horaFin }] : []),
         ...(s.sustituto2Id ? [{ profeId: s.sustituto2Id, fecha: s.fecha, horaInicio: s.sustituto2HoraInicio ?? s.horaInicio, horaFin: s.sustituto2HoraFin ?? s.horaFin }] : []),
@@ -634,7 +635,7 @@ function sumar(a: ResultadoAvisos, b: ResultadoAvisos): ResultadoAvisos {
 }
 
 function aHora(s: SustSesion & { avisoSecundario?: boolean }, profes?: Map<string, ProfeSust>): HoraBloque {
-  const quien = [s.sustitutoId ? (profes?.get(s.sustitutoId)?.pila ?? s.sustitutoNombre) : null, !s.avisoSecundario ? s.sustituto2Nombre : null].filter(Boolean).join(' y ') || null;
+  const quien = [s.sustitutoId ? (profes?.get(s.sustitutoId)?.nombre ?? s.sustitutoNombre) : null, !s.avisoSecundario ? s.sustituto2Nombre : null].filter(Boolean).join(' y ') || null;
   return {
     fecha: s.fecha,
     horaInicio: s.avisoSecundario ? s.sustituto2HoraInicio ?? s.horaInicio : s.sustitutoHoraInicio ?? s.horaInicio,

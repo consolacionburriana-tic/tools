@@ -331,6 +331,18 @@ describe('proponer sustitutos (decisiones 6 y 8)', () => {
       'Todo el claustro (tiene clase o no está)',
     ]);
   });
+
+  it('lo puesto a mano en Disponibilidad se nota: los «No» juntos y al final', () => {
+    const c = (id: string, extra: object) => ({ id, nombre: id, nivel: null, disponibilidad: 'no' as const, ocupacion: [], enCuadro: false, continua: false, carga: 0, esteMes: 0, ...extra });
+    const g = agruparCandidatos([
+      c('a', { nivel: 'codocencia', disponibilidad: 'no', retocada: true }),
+      c('b', { disponibilidad: 'si', retocada: true }),
+      c('c', {}),
+      c('d', { nivel: 'libre', disponibilidad: 'no', retocada: true }),
+    ] as never);
+    expect(g.map((x) => x.etiqueta)).toEqual(['Sí · puesto a mano', 'Todo el claustro (tiene clase o no está)', 'Marcados «No» en Disponibilidad']);
+    expect(g[2].candidatos.map((x) => x.id)).toEqual(['a', 'd']);
+  });
 });
 
 describe('horario recortado para la pantalla', () => {
