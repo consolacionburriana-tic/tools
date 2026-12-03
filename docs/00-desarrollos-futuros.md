@@ -12,6 +12,7 @@ Reglas para quien lo toque (personas o agentes):
 
 ## Para decidir (David)
 
+- **Licencias · Informe para secretaría: decisiones tomadas al construirlo (3-dic-2026)** ([`11`](./11-licencias-v2.md), Fase 5c). Revisar: (1) el enlace es **abierto**, sin login: quien lo tenga ve nombres, IDs Educamos e importes hasta que caduca (3 meses) o se anula; (2) es una **foto**: si cambian los pedidos no se actualiza solo, el panel avisa y hay que pulsar «Actualizar datos» (mismo enlace, y lo descargado antes deja de contar); (3) «Anular» **borra la foto** de la BBDD, no solo corta el enlace; (4) una descarga hecha con sesión del claustro también cuenta como descargada (se apunta quién); (5) solo entra un alumno si su pedido tiene importe > 0, y quien no tiene ID Educamos sale en los informes con aviso pero no en el fichero de subida.
 - **Dispositivos 1:1 · cómo se cobra** ([`29`](./29-dispositivos.md)): pendiente de secretaría y Jose Miguel. ¿Listado cada mes o una vez al curso (¿10 €/mes de septiembre a junio?), se prorratea un cambio a mitad de curso, y el «pagado / no pagado» se lleva aquí o en Educamos?
 - **Dispositivos 1:1 · categorías de iPads del cole** ([`29`](./29-dispositivos.md), decisión 12): ¿hace falta poder **mover** un iPad de una categoría a otra? Hoy no se puede: su código lleva el prefijo.
 - **Protección de datos · de dónde salen los noes** ([`21`](./21-alumnado.md)): se arrancó con todo en «sí». Importar la lista de secretaría, preguntarlo a las familias con magic link, o seguir marcando a mano.

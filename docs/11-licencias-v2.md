@@ -20,8 +20,9 @@ Todo lo definido está construido, verificado y desplegado en `main`:
   abrir/cerrar campaña, listado descargable, exportaciones CSV (ENVIAR/GRATIS/pagos/Educamos/
   por libro), gestión económica, editor de packs y envío de correos masivos.
 - **Ciclo completo de la campaña** (Fase 3): informe a editoriales de las licencias de pago
-  **y** de las gratis del banco de libros, seguimiento 🧾/📤/💰 por pedido, cobro con el CSV de
-  Educamos, y un **esquema del proceso** en `/gestion/licencias/proceso` para el equipo.
+  **y** de las gratis del banco de libros, seguimiento 🧾/📤/💰 por pedido, cobro con el
+  **informe para secretaría** (Fase 5c: enlace abierto con los .xlsx de Educamos, el Excel y el
+  PDF), y un **esquema del proceso** en `/gestion/licencias/proceso` para el equipo.
 - **Magic links de familias** (Fase 2b): enlaces personales por familia (`/licencias?t=tok_…`)
   y correo masivo por cursos y clases con esos enlaces. Queda generar los de la campaña real
   en Neon (ver "Inputs pendientes de David").
@@ -97,7 +98,7 @@ Pendiente **solo por credenciales/accesos externos** (no por código):
   NEW") mandaba los correos. Los CSV de `/exportar` **siguen estando** como salvavidas.
 - **Educamos:** importar la BBDD ahora, dejar capa "proveedor de alumnos" lista para enganchar
   su API después (el `ID Educamos` ya viaja en los datos). XLS Educamos = un fichero por curso,
-  col E = `ID Educamos`, col F = importe (coma decimal). Para fase posterior.
+  col E = `ID Educamos`, col F = importe. Hecho en la Fase 5c (informe para secretaría).
 - **Login gestores (histórico):** login propio por cookie, retirado en el hito 2 — ver
   `01-auth-roles.md`. La credencial que figuraba aquí se considera quemada (queda en el
   historial de git): no reutilizarla en ningún sistema.
@@ -664,6 +665,61 @@ profesor, asigno a este. Esto se usa MUY MUY poco, mucho menos que alumnos».
       activos, guardar un código de prueba con profe, rechazar el mismo código al repetirlo
       («ya está anotado a…»), listarlo con su profe y borrarlo; no quedó nada de la prueba
 - [ ] Probar la pantalla con sesión real: anotar dos códigos, repartirlos y mandarse uno a `david@`
+
+## Fase 5c · Informe de cobro para secretaría (dic-2026)
+
+Lo pidió David el 3-dic-2026 con los ficheros del año pasado (`Cobros Lista Individual.pdf`,
+`Pedidos por editorial y libro.pdf` y un `1ESO.xlsx`/`2ESO.xlsx`/`3ESO.xlsx` para Educamos): un
+botón que genere un enlace para secretaría con todo lo que necesitan para cobrar, sin pasar por él.
+
+**Pantalla:** tarjeta **«Informe para secretaría»** en `/gestion/licencias/economia`. El enlace
+público es `/cobro-licencias/cob_…`.
+
+### Decisiones cerradas
+
+- **Un botón, un enlace.** «Generar informe para secretaría» guarda una **foto** de lo que hay
+  que cobrar (`lic_cobro_informes.datos`, jsonb validado con Zod) y da un enlace abierto, sin
+  login, que caduca a los **3 meses**. «Ampliar 3 meses» suma desde la caducidad (o desde hoy si
+  ya caducó); «Anular enlace» lo corta y borra la foto (datos personales fuera de la BBDD).
+- **Foto, no datos en vivo.** Lo que secretaría sube a Educamos tiene que ser lo mismo que ve en
+  el PDF y en el Excel, aunque mañana se edite un pedido. Si los pedidos cambian, el panel avisa
+  («3 alumnos con cambios…») y **«Actualizar datos»** rehace la foto **con el mismo enlace**: lo
+  descargado antes deja de contar como descargado.
+- **Qué entra:** cada pedido no archivado con importe > 0, una fila por alumno. Los PDC van al
+  fichero de su ESO (`3PDC` → `3ESO`), como en Educamos. Importes en céntimos enteros.
+- **Ficheros** (se generan al vuelo desde la foto):
+  - `Educamos-{curso}-licencias-2026-27.xlsx`, uno por curso, con el mismo formato que los del año
+    pasado: hoja con el nombre del curso, sin cabecera, E = ID Educamos (texto), F = importe
+    (número). También van todos juntos en un `.zip`.
+  - `Cobro-licencias-2026-27.xlsx`: Resumen (por curso y comprobaciones), Todos los alumnos (con
+    filtro y subtotal), una hoja por curso, Por licencia y Para Educamos.
+  - `Cobro-licencias-2026-27.pdf`: portada con cifras e índice que salta a cada curso, una ficha
+    por alumno (licencias con precio, total e ID Educamos), y el resumen por licencia y editorial.
+    Lleva marcadores.
+- **Descargas:** cada una queda en `lic_cobro_descargas` (`por` = correo si había sesión, si no
+  null). Bajar el `.zip` cuenta como bajados todos los de curso.
+- **Comprobaciones** (en la página, en el Excel y en el PDF): alumnos sin ID Educamos (no van en
+  el fichero de subida), descuadres entre la suma de licencias y el total, e IDs repetidos.
+- La página pública tiene `noindex` y `no-referrer`, valida la forma del token antes de ir a
+  la BBDD, y cada fichero sale con `Cache-Control: private, no-store`.
+- Las mismas tres descargas, con los datos del momento y sin enlace, están en las tarjetas de
+  Económica (`/api/licencias/admin/export?tipo=cobro-educamos|cobro-xlsx|cobro-pdf`).
+
+### Checklist
+
+- [x] `lic_cobro_informes` y `lic_cobro_descargas` en `schema.ts` + SQL aditivo `licencias-cobro-secretaria.sql`
+- [x] **`licencias-cobro-secretaria.sql` aplicado en Neon** (3-dic-2026, `pnpm db:sql --pendientes`)
+- [x] Helpers puros (`src/lib/licencias-cobro.ts`: foto, resúmenes, comprobaciones, filas de
+      Educamos, cambios, caducidad, descargas) y generadores (`licencias-cobro-ficheros.ts`)
+- [x] Tests con datos inventados (`licencias-cobro.test.ts`, 20 casos, incluido releer el .xlsx de
+      Educamos con SheetJS y abrir el Excel y el PDF)
+- [x] Ruta de gestión `POST /api/licencias/admin/cobro` (generar / actualizar / ampliar / anular) y
+      ruta pública de ficheros `/api/licencias/cobro/[token]/[fichero]`
+- [x] Tarjeta en Económica con el estado de cada fichero y enlaces anteriores; página pública
+      con descargas, búsqueda por alumno, filtro por curso y vista por licencia
+- [x] Comprobado contra Neon con la campaña 2026/27: 242 alumnos, 324 licencias, 8.609,20 €,
+      ningún aviso; el .xlsx de Educamos con la misma estructura que los de 2025
+- [x] **Informe de la campaña 2026/27 generado** (3-dic-2026, caduca el 3-mar-2027)
 
 ## Fase 4 · Enganche a la BBDD central Educamos (= hito 3 del roadmap)
 
