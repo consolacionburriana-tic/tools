@@ -59,7 +59,7 @@ const GRUPOS: { titulo: string; enlaces: { href: string; titulo: string; descrip
     enlaces: [
       { href: '/gestion/licencias/editoriales', titulo: 'Editoriales', descripcion: 'Generar y mandar los pedidos', icono: <BookMarked /> },
       { href: '/gestion/licencias/envios', titulo: 'Envío de licencias', descripcion: 'Pegar los códigos y mandárselos a cada alumno', icono: <Send /> },
-      { href: '/gestion/licencias/economia', titulo: 'Económica', descripcion: 'Ingresos, cobros y ficheros para Educamos', icono: <PiggyBank /> },
+      { href: '/gestion/licencias/economia', titulo: 'Económica', descripcion: 'Ingresos, cobros e informe para secretaría', icono: <PiggyBank /> },
       { href: '/gestion/licencias/exportar', titulo: 'Exportar', descripcion: 'Las descargas CSV de las hojas de siempre', icono: <Download /> },
     ],
   },
@@ -256,7 +256,7 @@ export function PanelLicencias({ campaign, stats }: { campaign: CampanaPanel | n
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
           La escritura directa en el Google Sheet está en «Sincronizar» (a falta de comprobarla de punta a punta con la
           cuenta de servicio). La sincronización con la API de Educamos sigue pendiente de acceso: hoy el cobro se pasa
-          con el CSV de «Económica».
+          con el informe para secretaría de «Económica».
         </p>
       )}
     </div>

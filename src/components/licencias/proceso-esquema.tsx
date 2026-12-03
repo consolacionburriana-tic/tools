@@ -246,12 +246,12 @@ const FASES: Fase[] = [
     pasos: [
       {
         n: 17,
-        titulo: 'Sacar el fichero para Educamos',
+        titulo: 'Pasarle el cobro a secretaría',
         donde: 'Económica',
-        boton: 'Educamos',
+        boton: 'Generar informe para secretaría',
         href: '/gestion/licencias/economia',
-        que: 'CSV con el ID de Educamos de cada alumno y su importe (con coma decimal), listo para cargar el cobro.',
-        ojo: 'Solo salen los alumnos con importe mayor que cero. Quien solo tenga licencias del banco no paga nada y no aparece.',
+        que: 'Crea un enlace (caduca a los 3 meses, ampliable) con un .xlsx por curso para subir a Educamos, el informe en Excel y PDF y la lista por alumno. Se manda el enlace a secretaría y en Económica se ve qué han descargado.',
+        ojo: 'Solo salen los alumnos con importe mayor que cero. Si cambia un pedido después, «Actualizar datos» rehace todo con el mismo enlace.',
       },
       {
         n: 18,

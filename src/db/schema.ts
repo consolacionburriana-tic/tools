@@ -849,6 +849,45 @@ export const licEnvios = pgTable(
 );
 export type LicEnvio = typeof licEnvios.$inferSelect;
 
+// Informe de cobro para secretaría: una FOTO de lo que hay que cobrar (alumno → licencias →
+// importe) en el momento de generarla, servida por un enlace abierto con caducidad. La foto
+// (`datos`) hace que el Excel, el PDF y los ficheros de Educamos digan lo mismo aunque luego
+// cambie un pedido; «Actualizar datos» la rehace con el mismo enlace. Ver
+// `src/lib/licencias-cobro.ts` y docs/11-licencias-v2.md (Fase 3 · cobro).
+export const licCobroInformes = pgTable(
+  'lic_cobro_informes',
+  {
+    id: uuid('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+    campaignId: uuid('campaign_id').notNull().references(() => licCampaigns.id, { onDelete: 'cascade' }),
+    token: text('token').notNull().unique(), // cob_<aleatorio>: es la credencial del enlace
+    // La foto (`InformeCobro`). Se vacía al anular el enlace: lo anulado no guarda datos personales.
+    datos: jsonb('datos'),
+    generadoAt: timestamp('generado_at').notNull(),
+    generadoPor: text('generado_por'),
+    caducaAt: timestamp('caduca_at').notNull(),
+    anuladoAt: timestamp('anulado_at'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (t) => [index('lic_cobro_informes_campaign_idx').on(t.campaignId, t.createdAt)],
+);
+export type LicCobroInforme = typeof licCobroInformes.$inferSelect;
+
+// Cada descarga de un fichero del informe. «Descargado» = hay una fila posterior a la última
+// vez que se generaron los datos. `por` = correo si quien descarga tenía sesión; null si entró
+// solo con el enlace.
+export const licCobroDescargas = pgTable(
+  'lic_cobro_descargas',
+  {
+    id: uuid('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+    informeId: uuid('informe_id').notNull().references(() => licCobroInformes.id, { onDelete: 'cascade' }),
+    fichero: text('fichero').notNull(), // 'educamos.zip' | 'educamos-1ESO.xlsx' | 'informe.xlsx' | 'informe.pdf'
+    por: text('por'),
+    at: timestamp('at').defaultNow().notNull(),
+  },
+  (t) => [index('lic_cobro_descargas_informe_idx').on(t.informeId, t.at)],
+);
+export type LicCobroDescarga = typeof licCobroDescargas.$inferSelect;
+
 // ─── Types Licencias ──────────────────────────────────────────────────────────
 export type LicCampaign = typeof licCampaigns.$inferSelect;
 export type NewLicCampaign = typeof licCampaigns.$inferInsert;

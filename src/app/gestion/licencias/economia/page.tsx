@@ -7,21 +7,59 @@ import { Cifra, Cifras } from '@/components/ui/cifra';
 import { Rotulo } from '@/components/ui/rotulo';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { Vacio } from '@/components/ui/vacio';
+import { CobroEnlace, type EnlaceCobroVista } from '@/components/licencias/cobro-enlace';
 import { getCurrentCampaign, getDashboardStats } from '@/lib/licencias-server';
 import { euros } from '@/lib/licencias';
+import { appBaseUrl } from '@/lib/constants';
+import {
+  diferencias,
+  estadoEnlace,
+  ficherosDelInforme,
+  hayDiferencias,
+  rutaInformeCobro,
+  ultimasDescargas,
+} from '@/lib/licencias-cobro';
+import { construirInformeCobro, informesDeCampania } from '@/lib/licencias-cobro-server';
 
 export const metadata = { title: 'Gestión económica · Licencias' };
 
 const FICHEROS = [
-  { tipo: 'educamos', titulo: 'Educamos', desc: 'ID + importe, para cargar el cobro' },
-  { tipo: 'pagos', titulo: 'Pagos consolidado', desc: 'Total por alumno' },
-  { tipo: 'libros', titulo: 'Pagos por libro', desc: 'Unidades por libro/editorial' },
+  { tipo: 'cobro-educamos', titulo: 'Educamos', desc: 'Un .xlsx por curso, para subir el cobro' },
+  { tipo: 'cobro-xlsx', titulo: 'Informe de cobro', desc: 'Excel por alumno, curso y licencia' },
+  { tipo: 'cobro-pdf', titulo: 'Informe de cobro (PDF)', desc: 'La ficha de cada alumno, curso a curso' },
+  { tipo: 'pagos', titulo: 'Pagos consolidado', desc: 'CSV · total por alumno' },
+  { tipo: 'libros', titulo: 'Pagos por libro', desc: 'CSV · unidades por libro y editorial' },
 ];
 
 export default async function EconomiaPage() {
   const campaign = await getCurrentCampaign();
-  const stats = campaign ? await getDashboardStats(campaign.id) : null;
+  const [stats, informes, ahora] = campaign
+    ? await Promise.all([getDashboardStats(campaign.id), informesDeCampania(campaign.id), construirInformeCobro(campaign.id)])
+    : [null, [], null];
   const conIngresos = stats?.porCurso.filter((c) => c.conPedido > 0) ?? [];
+
+  const enlaces: EnlaceCobroVista[] = informes.map(({ informe, datos, descargas }) => {
+    const estado = estadoEnlace(informe);
+    const ficheros = datos ? ficherosDelInforme(datos) : [];
+    const ultimas = ultimasDescargas(ficheros, descargas, informe.generadoAt);
+    const dif = estado === 'vigente' && datos && ahora ? diferencias(datos, ahora) : null;
+    return {
+      id: informe.id,
+      url: `${appBaseUrl()}${rutaInformeCobro(informe.token)}`,
+      estado,
+      generadoAt: informe.generadoAt.toISOString(),
+      caducaAt: informe.caducaAt.toISOString(),
+      anuladoAt: informe.anuladoAt?.toISOString() ?? null,
+      ficheros: ficheros.map((f) => ({
+        id: f.id,
+        titulo: f.titulo,
+        grupo: f.tipo === 'educamos' || f.tipo === 'educamos-zip' ? 'educamos' : 'informe',
+        descargadoAt: ultimas[f.id]?.at.toISOString() ?? null,
+        por: ultimas[f.id]?.por ?? null,
+      })),
+      cambios: dif && hayDiferencias(dif) ? dif : null,
+    };
+  });
 
   return (
     <Subpantalla ancho="medio" titulo="Gestión económica" descripcion={campaign?.name}>
@@ -43,6 +81,8 @@ export default async function EconomiaPage() {
               tono={stats.ingresos - stats.cobrado > 0 ? 'aviso' : 'ok'}
             />
           </Cifras>
+
+          <CobroEnlace enlaces={enlaces} hayPedidos={(ahora?.alumnos.length ?? 0) > 0} />
 
           <section aria-labelledby="eco-curso">
             <Rotulo id="eco-curso" className="mb-2">
@@ -87,7 +127,7 @@ export default async function EconomiaPage() {
             <Rotulo id="eco-ficheros" className="mb-2">
               Ficheros
             </Rotulo>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {FICHEROS.map((f) => (
                 <a
                   key={f.tipo}

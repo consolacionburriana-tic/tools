@@ -75,7 +75,7 @@ export default async function ExportarPage() {
 
         <Rotulo className="pt-3">Pagos</Rotulo>
         <ExportCard tipo="pagos" titulo="Pagos consolidado" desc="Total por alumno" n={pagos.length} />
-        <ExportCard tipo="educamos" titulo="Educamos" desc="ID Educamos + importe (por curso)" n={educamos.length} />
+        <ExportCard tipo="educamos" titulo="Educamos (CSV)" desc="ID Educamos + importe en una lista; para subir, los .xlsx de Económica" n={educamos.length} />
         <ExportCard tipo="libros" titulo="Pagos por libro" desc="Unidades por libro/editorial" n={libros.length} />
 
         <p className="pt-3 text-sm text-zinc-500 dark:text-zinc-400">

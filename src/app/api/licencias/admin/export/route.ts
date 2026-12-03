@@ -11,6 +11,9 @@ import {
   getPagosPorLibro,
   toCsv,
 } from '@/lib/licencias-exports';
+import { ficheroPorId } from '@/lib/licencias-cobro';
+import { generarFichero } from '@/lib/licencias-cobro-ficheros';
+import { construirInformeCobro } from '@/lib/licencias-cobro-server';
 
 const ENVIAR_HEADER = [
   'COD ALU', 'COD LIBRO', 'Licencia Activación', 'Curso', 'Asignatura', 'Editorial',
@@ -29,6 +32,16 @@ export async function GET(request: Request) {
   const tipo = new URL(request.url).searchParams.get('tipo') ?? '';
   const campaign = await getCurrentCampaign();
   if (!campaign) return new Response('Sin campaña', { status: 404 });
+
+  // Los ficheros del cobro (los de Educamos y el informe), con los datos de este momento. Son los
+  // mismos que salen por el enlace de secretaría, sin enlace ni registro de descargas.
+  const COBRO: Record<string, string> = { 'cobro-educamos': 'educamos.zip', 'cobro-xlsx': 'informe.xlsx', 'cobro-pdf': 'informe.pdf' };
+  if (COBRO[tipo]) {
+    const informe = await construirInformeCobro(campaign.id);
+    const f = ficheroPorId(informe, COBRO[tipo]);
+    if (!f) return new Response('No hay nada que cobrar', { status: 404 });
+    return generarFichero(informe, f);
+  }
 
   let header: string[] = [];
   let rows: (string | number)[][] = [];
