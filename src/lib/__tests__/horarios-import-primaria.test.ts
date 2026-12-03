@@ -304,6 +304,19 @@ describe('prepararImportacion con un fichero de primaria e infantil', () => {
     expect(p.horasProfe[0].etiqueta).toBe('INFANTIL 3 AÑOS');
   });
 
+  it("si la celda de la clase pone primero a quien en SU hoja es 'COD.', pasa a ser el segundo (no es titular ni principal)", () => {
+    const p = prepararImportacion([
+      clase('4PRIB: 4º EP-B', [
+        ['De 09:00 a 09:45', 'MAT4 - BBBB0\nAAAA0', 'MAT4 - BBBB0\nAAAA0', '', '', ''],
+      ], LEY_EP),
+      // El lunes es codocente; el martes no lo dice su hoja y se queda como estaba.
+      profe('BEATRIZ BLANCO BAEZA', [['De 09:00 a 09:45', 'COD. MAT4: 4PRIB', 'MAT4: 4PRIB', '', '', '']]),
+    ], []);
+    const [lunes, martes] = [1, 2].map((d) => p.clases[0].sesiones.find((s) => s.dia === d)!);
+    expect(lunes.profeCodigos).toEqual(['AAAA0', 'BBBB0']);
+    expect(martes.profeCodigos).toEqual(['BBBB0', 'AAAA0']);
+  });
+
   it('la codocencia sí entra como segundo profe, y solo si hay UNA clase a esa hora', () => {
     const p = prepararImportacion([
       clase('4PRIB: 4º EP-B', [['De 09:00 a 09:45', 'MAT4 - AAAA0', '', '', '', '']], LEY_EP),

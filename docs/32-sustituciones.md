@@ -525,6 +525,11 @@ El plan de partida era bueno en lo funcional; estos fallos habrían salido en pr
     antes no): el selector de «Profe que falta» los **bloqueaba** por el estado de hoy; ahora se pueden elegir y el
     servidor decide día a día. Para los días anteriores a que llegara el sustituto hay que poner su **fecha de llegada**
     en Bajas («Llega el»); el aviso de «su baja ya está cubierta» lo explica y enlaza a Bajas.
+37. **Santi «tiene clase» siendo codocente (3-dic-2026).** El horario subido SÍ estaba en Neon; el fallo era el orden: la
+    celda `TUT3 - SDOM0` + `CSEO0` pone a Santi primero y el importador toma al primero como titular y `principal`
+    (→ «tiene clase», nivel `null`), aunque su hoja diga `COD. TUT3: 3PRIB`. Ahora `reconciliarClase` pasa al final al
+    que en su hoja es `COD.` (`horarios-import.ts`). Afectaba a 20 asignaciones de Primaria (Santi, Jenny, Rocío, Javier…).
+    Hay que **corregir lo ya importado** (reimportar o ajustar `principal`/`rol` de `hor_asignacion_profes`).
 
 ## 3. Preguntas para David
 
