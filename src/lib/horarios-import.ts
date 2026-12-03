@@ -1285,7 +1285,21 @@ function reconciliarClase(
   const enHueco = suyos.flatMap((b) =>
     b.sesiones.filter((s) => s.dia === dia && s.horaInicio === horaInicio).map((s) => ({ b, s })),
   );
-  if (enHueco.some(({ s }) => s.profeCodigos.includes(profe))) return 'ya_estaba';
+  if (enHueco.some(({ s }) => s.profeCodigos.includes(profe))) {
+    // «COD.» en SU hoja manda sobre el orden de la celda de la clase: Educamos escribe 'TUT3 - SDOM0CSEO0'
+    // con Santi primero aunque él sea el codocente (su hoja dice 'COD. TUT3: 3PRIB'), y el primero de la
+    // celda es el titular (y el `principal`, el que «tiene clase» para Sustituciones). Se pasa al final.
+    // Solo si la materia casa y hay otro profe: sin eso no hay a quién ceder el puesto.
+    if (clase.codocencia) {
+      for (const { b, s } of enHueco) {
+        if (s.profeCodigos.length < 2 || s.profeCodigos[0] !== profe || s.actividadCodigo !== 'clase' || !s.materiaCodigo) continue;
+        if (clase.materiaTexto && !casaMateria(clase.materiaTexto, s.materiaCodigo, b.leyendas)) continue;
+        s.profeCodigos.splice(0, 1);
+        s.profeCodigos.push(profe);
+      }
+    }
+    return 'ya_estaba';
+  }
   const clases = enHueco.filter(({ s }) => s.actividadCodigo === 'clase' && s.materiaCodigo);
   if (clases.length === 0) return 'sin_clase';
   // Un grupo suelto sin materia ('5ºB', 'INFANTIL 3 AÑOS') no dice en qué clase entra: no se cruza.

@@ -586,6 +586,10 @@ Lo que enseñó el fichero, por orden de importancia — lo primero metía datos
    `EFI4: 4PRIB -`) no se reconocían como clase y entraban como hora suelta **además** de la clase
    de verdad (la hora duplicada en Mi horario). Igual `LEN3: 3PRIA y B`. Y `COD. LCO5: 5PRIA`
    (**codocencia**) tampoco cruzaba: ahora entra como segundo profe si la clase no lo nombra.
+   Y si la clase SÍ lo nombra pero **primero** (`TUT3 - SDOM0` + `CSEO0`) y su hoja dice `COD.`, pasa al final
+   (3-dic-2026): el primero de la celda es el titular y el `principal`, y Sustituciones decía de Santi «tiene
+   clase» en horas donde solo acompaña. Limitación: `principal` es por asignación; si la misma pareja de profes
+   tiene una hora con `COD.` y otra sin él, se juntan y manda el orden de la primera.
 4. **Dos profes en la misma línea** (`MAT4 - MGUE0 YCAR0`, sin salto): se leía como un código que no
    está en la leyenda y la celda se quedaba **sin profes**.
 5. **Las hojas traen su propia leyenda `Reuniones:`** (`PAST: Pastoral (PBOR0, MRUB0, …)`,
