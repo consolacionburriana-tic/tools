@@ -1,4 +1,5 @@
 import { after } from 'next/server';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/lib/auth-guards';
 import { vistaActiva } from '@/lib/jefaturas-server';
@@ -24,7 +25,8 @@ export default async function SustitucionesPage({ searchParams }: { searchParams
   const hoy = hoyEnEspana();
   const lunes = lunesDe(sp.semana && FECHA.test(sp.semana) ? sp.semana : hoy);
   after(repasarEnviosSilencioso); // cuadra los correos programados con Resend, sin cron
-  const [{ vista, modo, propia }, profes] = await Promise.all([vistaActiva(user.email), profesConHorario(hoy)]);
+  const [{ vista, modo, propia }, profes, galletas] = await Promise.all([vistaActiva(user.email), profesConHorario(hoy), cookies()]);
+  const color = galletas.get('sust_color')?.value;
   const datos = await datosSemana(lunes, vista, hoy);
 
   const abrir: AbrirAlCargar = {};
@@ -46,7 +48,7 @@ export default async function SustitucionesPage({ searchParams }: { searchParams
   return (
     <>
       <h1 className="sr-only">Sustituciones: la semana</h1>
-      <Calendario inicial={datos} hoy={hoy} modoInicial={modo} propia={propia} profes={profes} abrir={abrir} />
+      <Calendario inicial={datos} hoy={hoy} modoInicial={modo} colorInicial={color === 'curso' || color === 'estado' ? color : null} propia={propia} profes={profes} abrir={abrir} />
     </>
   );
 }
