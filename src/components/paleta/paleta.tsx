@@ -222,7 +222,11 @@ export function Paleta() {
         if (!o) setQ('');
       }}
     >
-      <DialogContent showCloseButton={false} className="top-[12%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl">
+      {/* Sin animación al abrir ni al cerrar: se abre con ⌘K decenas de veces al día y tiene que estar ya. */}
+      <DialogContent
+        showCloseButton={false}
+        className="top-[12%] translate-y-0 gap-0 overflow-hidden p-0 data-open:animate-none data-closed:animate-none sm:max-w-xl"
+      >
         <DialogTitle className="sr-only">Ir a o crear</DialogTitle>
         <DialogDescription className="sr-only">Busca una herramienta, un tablero, un aula o un alumno, o escribe «t» y la tarea para apuntarla.</DialogDescription>
         <Command shouldFilter={false} loop label="Ir a o crear" className="flex max-h-[min(70dvh,560px)] flex-col">

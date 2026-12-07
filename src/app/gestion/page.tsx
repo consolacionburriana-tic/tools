@@ -194,7 +194,7 @@ export default async function EscritorioPage({ searchParams }: { searchParams: P
   const fecha = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: ZONA }).format(ahora);
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+    <div className="min-h-dvh bg-zinc-50 dark:bg-zinc-950">
       <BarraSuperior
         ancho="ancho"
         izquierda={

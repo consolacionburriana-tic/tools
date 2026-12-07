@@ -19,7 +19,7 @@ export default async function LoginPage({
   if (session?.user) redirect(destino);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 dark:bg-zinc-950">
+    <div className="flex min-h-dvh items-center justify-center bg-zinc-50 px-4 dark:bg-zinc-950">
       <div className="anim-stagger w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center">
           <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200/70">
@@ -45,7 +45,7 @@ export default async function LoginPage({
             </svg>
             Entrar con Google
           </Button>
-          <p className="mt-3 text-center text-xs text-zinc-500 dark:text-zinc-400">Solo cuentas @{COLEGIO.dominio} · la sesión dura todo el curso</p>
+          <p className="mt-3 text-center text-xs text-zinc-500 dark:text-zinc-400">Solo cuentas @{COLEGIO.dominio}. La sesión dura todo el curso.</p>
         </form>
       </div>
     </div>
