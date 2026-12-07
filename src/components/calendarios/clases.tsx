@@ -167,10 +167,10 @@ export function PanelClases({ iniciales }: { iniciales: ClaseFila[] }) {
       }
       if (fallos) {
         haptic.warning();
-        toast.warning(`${ok} hechas · ${fallos} con error (el motivo sale en cada clase)`);
+        toast.warning(`${ok === 1 ? '1 hecha' : `${ok} hechas`} · ${fallos} con error (el motivo sale en cada clase)`);
       } else {
         haptic.success();
-        toast.success(`${ok} hechas`);
+        toast.success(ok === 1 ? '1 clase hecha' : `${ok} clases hechas`);
       }
       setSeleccion(new Set());
     } catch (e) {
@@ -297,7 +297,7 @@ export function PanelClases({ iniciales }: { iniciales: ClaseFila[] }) {
           {seleccionables.length > 0 && (
             <div className="border-b border-zinc-100 px-4 py-1 dark:border-zinc-800">
               <Casilla marcada={seleccionables.every((c) => seleccion.has(c.id))} onCambio={alternarTodas}>
-                Elegir las {seleccionables.length} que se ven
+                {seleccionables.length === 1 ? 'Elegir la única que se ve' : `Elegir las ${seleccionables.length} que se ven`}
               </Casilla>
             </div>
           )}
@@ -397,27 +397,27 @@ function FilaClase({
       {onAlternar && <CasillaFila marcada={marcada} onCambio={onAlternar} etiqueta={`Elegir ${nombre}`} />}
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-zinc-900 dark:text-zinc-100">
-          <span className="truncate">{nombre}</span>
+          <span className="min-w-0 break-words">{nombre}</span>
           {c.seccion && <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">{c.seccion}</span>}
           {c.curso && <Etiqueta>{c.curso}</Etiqueta>}
           {c.estado && (
             <Estado tono={c.estado === 'ACTIVE' ? 'ok' : 'neutro'}>{ESTADO_CLASE_LABELS[c.estado] ?? c.estado}</Estado>
           )}
         </p>
-        <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="mt-0.5 text-xs text-zinc-500 wrap-anywhere dark:text-zinc-400">
           {c.ownerEmail ?? 'Propietario desconocido'} · creada el {fecha(c.creadaAt)} · último cambio {fecha(c.actualizadaAt)}
           {c.calendarioVivo && ' · su calendario sigue vivo'}
         </p>
         {c.borradoAt && (
-          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="mt-0.5 text-xs text-zinc-500 wrap-anywhere dark:text-zinc-400">
             Borrada el {fecha(c.borradoAt)} por {c.borradoPor}
           </p>
         )}
         {!c.borradoAt && c.borradoError && !resultado && (
-          <p className="mt-0.5 text-xs text-red-700 dark:text-red-400">No se pudo borrar: {c.borradoError}</p>
+          <p className="mt-0.5 text-xs text-red-700 wrap-anywhere dark:text-red-400">No se pudo borrar: {c.borradoError}</p>
         )}
         {resultado && (
-          <p className={cn('mt-0.5 text-xs', resultado.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400')}>
+          <p className={cn('mt-0.5 text-xs wrap-anywhere', resultado.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400')}>
             {resultado.mensaje}
           </p>
         )}
