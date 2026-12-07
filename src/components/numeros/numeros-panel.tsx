@@ -271,7 +271,12 @@ export function NumerosPanel({ datos, permisos, etapasPropias, preferencias, pue
 
   const materialActual = datos.materiales.find((m) => m.id === materialId) ?? datos.materiales[0];
   const kpis: { etiqueta: string; valor: number; sub: string; punto: string; barra?: [number, number] }[] = [
-    { etiqueta: 'Alumnos', valor: g(total, 'alumnos'), sub: `${datos.filas.length} clases`, punto: COLOR.resumen.punto },
+    {
+      etiqueta: 'Alumnos',
+      valor: g(total, 'alumnos'),
+      sub: datos.filas.length === 1 ? '1 clase' : `${datos.filas.length} clases`,
+      punto: COLOR.resumen.punto,
+    },
     {
       etiqueta: 'Familias',
       valor: g(total, clavePapeles(etapasPropias.length ? 'etapa' : 'cole')),
@@ -315,7 +320,7 @@ export function NumerosPanel({ datos, permisos, etapasPropias, preferencias, pue
 
       {/* Cabecera: qué es, de cuándo, y Hoy | Histórico */}
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           {/* Sin título a la vista (ya lo dice la cabecera); en papel sí, que la hoja va suelta. */}
           <h1 className="sr-only print:not-sr-only print:text-xl print:font-bold print:text-zinc-900">
             Números del cole<span className="hidden print:inline"> · {pestana.titulo}</span>
@@ -346,7 +351,9 @@ export function NumerosPanel({ datos, permisos, etapasPropias, preferencias, pue
             <b className="font-semibold">
               Estás viendo {etapasPropias.map((e) => ETAPA_NOMBRE[e]).join(' y ')}, tu etapa.
             </b>{' '}
-            {datos.filas.length} clases, {g(total, 'alumnos')} alumnos. Lo de las otras etapas no te sale.
+            {datos.filas.length === 1 ? '1 clase' : `${datos.filas.length} clases`},{' '}
+            {g(total, 'alumnos') === 1 ? '1 alumno' : `${g(total, 'alumnos').toLocaleString('es-ES')} alumnos`}. Lo de las otras etapas no
+            te sale.
           </p>
         </div>
       )}
@@ -743,7 +750,9 @@ function QuienesSon({ pedida, onCerrar }: { pedida: Pedida; onCerrar: () => void
               {pedida.titulo} · {pedida.donde}
             </h2>
             <p className="text-sm text-zinc-500">
-              {estado.cargando ? `${pedida.total} alumnos` : `${alumnos.length} ${alumnos.length === 1 ? 'alumno' : 'alumnos'}`}
+              {(estado.cargando ? pedida.total : alumnos.length) === 1
+                ? '1 alumno'
+                : `${(estado.cargando ? pedida.total : alumnos.length).toLocaleString('es-ES')} alumnos`}
             </p>
           </div>
           <Button type="button" variant="ghost" size="icon-sm" onClick={onCerrar} aria-label="Cerrar">
@@ -767,7 +776,7 @@ function QuienesSon({ pedida, onCerrar }: { pedida: Pedida; onCerrar: () => void
                     href={`/gestion/alumnado?alumno=${a.id}`}
                     className="flex items-center justify-between gap-3 px-4 py-2.5 text-[14.5px] text-zinc-800 hover:bg-blue-50 dark:text-zinc-200 dark:hover:bg-blue-500/10"
                   >
-                    <span>{a.nombre}</span>
+                    <span className="min-w-0 break-words">{a.nombre}</span>
                     <span className="flex shrink-0 items-center gap-2 text-xs text-zinc-400">
                       {varias && nombreClase(a.curso, a.letra)}
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -838,7 +847,11 @@ function Aviso({
     return (
       <div className={`${caja} bg-amber-50 text-zinc-800 dark:bg-amber-500/10 dark:text-zinc-200`}>
         <p>
-          <b className="font-semibold">{g(total, 'banco.fuera')} alumnos tienen el banco marcado en un curso que no lo tiene</b>{' '}
+          <b className="font-semibold">
+            {g(total, 'banco.fuera') === 1
+              ? '1 alumno tiene el banco marcado en un curso que no lo tiene'
+              : `${g(total, 'banco.fuera')} alumnos tienen el banco marcado en un curso que no lo tiene`}
+          </b>{' '}
           (Infantil o 1º-2º EP). Aquí no cuentan; se desmarcan desde Alumnado.
         </p>
       </div>
