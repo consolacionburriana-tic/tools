@@ -239,7 +239,7 @@ function EditorTipo({ e, tipo, onClose }: { e: Estado; tipo: TipoMomento | null;
             <Input id="ora-tipo-correo" value={f.nombreCorreo} onChange={(ev) => set('nombreCorreo', ev.target.value)} placeholder={f.nombre.toLowerCase()} />
           </Campo>
           <Campo etiqueta="Objetivo" id="ora-tipo-cantidad">
-            <Input id="ora-tipo-cantidad" type="number" min={1} max={20} value={f.cantidad} onChange={(ev) => set('cantidad', Number(ev.target.value) || 1)} />
+            <Input id="ora-tipo-cantidad" type="number" inputMode="numeric" min={1} max={20} value={f.cantidad} onChange={(ev) => set('cantidad', Number(ev.target.value) || 1)} />
           </Campo>
           <Campo etiqueta="por clase" id="ora-tipo-frecuencia" className="col-span-3">
             <Selector id="ora-tipo-frecuencia" value={f.frecuencia} onChange={(ev) => set('frecuencia', ev.target.value as EntradaTipo['frecuencia'])}>
@@ -278,7 +278,7 @@ function EditorTipo({ e, tipo, onClose }: { e: Estado; tipo: TipoMomento | null;
             {!fijas && <p className="text-xs text-zinc-500">{automaticas.length} clases</p>}
           </div>
           <Campo etiqueta="Calendario de Google (id)" id="ora-tipo-calendario" className="col-span-4">
-            <Input id="ora-tipo-calendario" value={f.calendarioId ?? ''} onChange={(ev) => set('calendarioId', ev.target.value || null)} placeholder="c_…@group.calendar.google.com" className="font-mono text-sm sm:text-sm" />
+            <Input id="ora-tipo-calendario" value={f.calendarioId ?? ''} onChange={(ev) => set('calendarioId', ev.target.value || null)} placeholder="c_…@group.calendar.google.com" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="font-mono sm:text-sm" />
           </Campo>
           <Campo etiqueta="Texto extra del correo" id="ora-tipo-texto" className="col-span-4">
             <Textarea id="ora-tipo-texto" value={f.textoCorreo ?? ''} onChange={(ev) => set('textoCorreo', ev.target.value || null)} rows={3} />
@@ -292,7 +292,7 @@ function EditorTipo({ e, tipo, onClose }: { e: Estado; tipo: TipoMomento | null;
             />
           </div>
           <Campo etiqueta="Aviso, días antes" id="ora-tipo-aviso" className="col-span-2">
-            <Input id="ora-tipo-aviso" type="number" min={0} max={60} value={f.avisoDias} onChange={(ev) => set('avisoDias', Number(ev.target.value) || 0)} />
+            <Input id="ora-tipo-aviso" type="number" inputMode="numeric" min={0} max={60} value={f.avisoDias} onChange={(ev) => set('avisoDias', Number(ev.target.value) || 0)} />
           </Campo>
           <div className="col-span-2 flex items-end">
             <Interruptor activo={f.activo} onChange={(v) => set('activo', v)} etiqueta="Activo" />

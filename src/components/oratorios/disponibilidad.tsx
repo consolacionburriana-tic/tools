@@ -220,7 +220,7 @@ export function EditorDisponibilidad({ e }: { e: Estado }) {
       )}
       {!profeId && <Aviso tono="aviso">{email} no está en la BBDD central de profes: no se puede pintar su horario.</Aviso>}
 
-      <div className="-mx-4 overflow-x-auto px-4">
+      <div className="-mx-4 overflow-x-auto overscroll-x-contain px-4">
         <div className="grid min-w-[560px] gap-1" style={{ gridTemplateColumns: '3.5rem repeat(5, minmax(0, 1fr))' }}>
           <div />
           {[1, 2, 3, 4, 5].map((d) => (

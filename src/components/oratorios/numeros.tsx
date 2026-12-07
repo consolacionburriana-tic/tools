@@ -74,7 +74,7 @@ export function Numeros({ e }: { e: Estado }) {
       </Cifras>
 
       {/* Clase × unidad */}
-      <div className="-mx-4 overflow-x-auto px-4">
+      <div className="-mx-4 overflow-x-auto overscroll-x-contain px-4">
         <table className={cn(claseTarjeta, 'w-full min-w-max overflow-hidden text-sm')}>
           <thead className="bg-zinc-50 text-xs text-zinc-500 dark:bg-zinc-800/60">
             <tr>
@@ -144,7 +144,7 @@ export function Numeros({ e }: { e: Estado }) {
         {molestias.length === 0 ? (
           <p className="text-sm text-zinc-500">Todavía a nadie.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain">
             <table className="w-full min-w-max text-sm">
               <thead className="text-xs text-zinc-500">
                 <tr>

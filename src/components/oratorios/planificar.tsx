@@ -452,7 +452,7 @@ export function Planificar({ e }: { e: Estado }) {
         </span>
       </div>
 
-      <div className="-mx-4 overflow-x-auto px-4">
+      <div className="-mx-4 overflow-x-auto overscroll-x-contain px-4">
         <div className="grid min-w-[680px] gap-1" style={{ gridTemplateColumns: '3.5rem repeat(5, minmax(0, 1fr))' }}>
           <div />
           {dias.map((d) => {
@@ -515,7 +515,7 @@ function BarraObjetivo({ progreso, unidades, sinHorario }: { progreso: ReturnTyp
   if (progreso.length === 0 || unidades === 0) return null;
   const pendientes = progreso.reduce((n, f) => n + f.total.porHacer, 0);
   return (
-    <div className="-mx-4 overflow-x-auto px-4">
+    <div className="-mx-4 overflow-x-auto overscroll-x-contain px-4">
       <div className="flex gap-1.5">
         <span className={cn('inline-flex shrink-0 items-center rounded-full px-2.5 text-sm font-semibold', pendientes ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300')} title="Por hacer en el rango">
           <Target className="mr-1 h-3.5 w-3.5" aria-hidden /> {pendientes ? `${pendientes} por hacer` : <><Check className="mr-1 h-3.5 w-3.5" aria-hidden /> Todo hecho</>}
@@ -752,7 +752,7 @@ function DialogoHueco({
   const visibles = verTodas || utiles.length === 0 ? candidatos : utiles;
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
+      <DialogContent className="max-h-[85dvh] overflow-y-auto overscroll-contain sm:max-w-md">
         <DialogTitle className="flex flex-wrap items-center gap-x-2 pr-10">
           <span>{capital(fechaLarga(fecha))}</span>
           <span className="text-zinc-500 tabular-nums">
