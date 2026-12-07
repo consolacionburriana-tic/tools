@@ -63,7 +63,7 @@ export function Numeros({ e }: { e: Estado }) {
     <div className="space-y-5">
       <SelectorTipo e={e} />
       <p className="text-sm text-zinc-500">
-        Objetivo: {tipo.cantidad} {FRECUENCIA_LABELS[tipo.frecuencia]} por clase · {clases.length} clases
+        Objetivo: {tipo.cantidad} {FRECUENCIA_LABELS[tipo.frecuencia]} por clase · {clases.length === 1 ? '1 clase' : `${clases.length} clases`}
       </p>
 
       <Cifras>
@@ -129,7 +129,8 @@ export function Numeros({ e }: { e: Estado }) {
                   <span aria-hidden>{tipo.emoji}</span> S{p.n}
                 </b>{' '}
                 <span className="text-zinc-600 tabular-nums dark:text-zinc-400">
-                  {p.hechas} hechas · {p.programadas} programadas{p.borradores > 0 && ` · ${p.borradores} borradores`} · faltan {p.faltan}
+                  {p.hechas === 1 ? '1 hecha' : `${p.hechas} hechas`} · {p.programadas === 1 ? '1 programada' : `${p.programadas} programadas`}
+                  {p.borradores > 0 && ` · ${p.borradores === 1 ? '1 borrador' : `${p.borradores} borradores`}`} · {p.faltan === 1 ? 'falta 1' : `faltan ${p.faltan}`}
                 </span>
               </div>
             ))}

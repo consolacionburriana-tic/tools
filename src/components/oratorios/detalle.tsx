@@ -92,7 +92,8 @@ export function DetalleSesion({ e, id, onClose }: { e: Estado; id: string | null
           ))}
           {profesDe(s).length === 0 && <div className="text-amber-700 dark:text-amber-300">Sin profe: no se invitará a nadie</div>}
           <div className="flex items-center gap-1.5 text-zinc-500">
-            <User className="h-4 w-4" /> {s.responsableNombre ?? s.responsableEmail}
+            <User className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="min-w-0 wrap-anywhere">{s.responsableNombre ?? s.responsableEmail}</span>
           </div>
         </dl>
 
@@ -124,8 +125,16 @@ export function DetalleSesion({ e, id, onClose }: { e: Estado; id: string | null
           </div>
         )}
 
-        {s.calendarioError && <Aviso tono="aviso">Calendar: {s.calendarioError}</Aviso>}
-        {s.avisoError && <Aviso tono="aviso">Correo: {s.avisoError}</Aviso>}
+        {s.calendarioError && (
+          <Aviso tono="aviso">
+            <span className="wrap-anywhere">Calendar: {s.calendarioError}</span>
+          </Aviso>
+        )}
+        {s.avisoError && (
+          <Aviso tono="aviso">
+            <span className="wrap-anywhere">Correo: {s.avisoError}</span>
+          </Aviso>
+        )}
 
         {/* Estado */}
         <div className="flex flex-wrap gap-2">
@@ -228,7 +237,7 @@ export function DetalleSesion({ e, id, onClose }: { e: Estado; id: string | null
         {s.historial.length > 0 && (
           <details className="text-xs text-zinc-500">
             <summary className="flex min-h-10 cursor-pointer items-center">Historial · {s.historial.length}</summary>
-            <ul className="mt-1 space-y-0.5">
+            <ul className="mt-1 space-y-0.5 wrap-anywhere">
               {[...s.historial].reverse().map((h, i) => (
                 <li key={i}>
                   {new Date(h.at).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {h.que} · {h.por}

@@ -269,7 +269,7 @@ export function Planificar({ e }: { e: Estado }) {
       const nuevas = await api.crear(propuestas.map((p) => ({ ...p, responsableEmail: e.responsable })));
       e.guardarSesiones(nuevas);
       haptic.success();
-      toast.success(`${nuevas.length} borradores`, {
+      toast.success(nuevas.length === 1 ? '1 borrador' : `${nuevas.length} borradores`, {
         action: {
           label: 'Deshacer',
           onClick: () => void e.lote('descartar', nuevas.map((n) => n.id)),
@@ -820,7 +820,7 @@ function DialogoHueco({
                   if (!delAbanico) return null;
                   return delAbanico.sesion ? (
                     <span className="flex items-center gap-1 text-xs text-zinc-500">
-                      <BookOpenText className="h-3.5 w-3.5 shrink-0" aria-hidden /> <span className="truncate">{delAbanico.sesion.nombre}</span>
+                      <BookOpenText className="h-3.5 w-3.5 shrink-0" aria-hidden /> <span className="min-w-0 break-words">{delAbanico.sesion.nombre}</span>
                     </span>
                   ) : (
                     <span className="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-300">

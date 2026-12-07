@@ -74,12 +74,16 @@ export function Ajustes({ e }: { e: Estado }) {
               >
                 <span aria-hidden className="text-2xl">{t.emoji}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-medium">
+                  <span className="block font-medium break-words">
                     {t.nombre}
                     {!t.activo && <span className="ml-2 text-sm font-normal text-zinc-500">· inactivo</span>}
                   </span>
-                  <span className="block truncate text-xs text-zinc-500">
-                    {t.cantidad} {FRECUENCIA_LABELS[t.frecuencia]} · {t.clases?.length ? `${t.clases.length} clases` : t.etapas.map((x) => ETAPA_LABELS[x]).join(' + ') || '—'} · aviso {t.avisoDias} días antes ·{' '}
+                  <span className="block text-xs text-zinc-500">
+                    {t.cantidad} {FRECUENCIA_LABELS[t.frecuencia]} ·{' '}
+                    {t.clases?.length
+                      ? `${t.clases.length} ${t.clases.length === 1 ? 'clase' : 'clases'}`
+                      : t.etapas.map((x) => ETAPA_LABELS[x]).join(' + ') || '—'}{' '}
+                    · {t.avisoDias === 0 ? 'aviso el mismo día' : `aviso ${t.avisoDias} ${t.avisoDias === 1 ? 'día' : 'días'} antes`} ·{' '}
                     {t.calendarioId ? 'con calendario' : 'sin calendario'}
                   </span>
                 </span>

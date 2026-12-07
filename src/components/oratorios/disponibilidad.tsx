@@ -136,7 +136,9 @@ export function EditorDisponibilidad({ e }: { e: Estado }) {
       else nuevos.push(hueco);
     }
     guardar(nuevos);
-    toast.success(`${deEstaVez.size} horas de tu horario marcadas como óptimas`);
+    toast.success(
+      deEstaVez.size === 1 ? '1 hora de tu horario marcada como óptima' : `${deEstaVez.size} horas de tu horario marcadas como óptimas`,
+    );
   }
 
   // Si se sale con un cambio sin guardar (el guardado espera 0,7 s), el navegador pregunta.

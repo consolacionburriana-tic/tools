@@ -185,7 +185,7 @@ export function ListaSesiones({ e }: { e: Estado }) {
                     </span>
                     <span aria-hidden>{t?.emoji}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">
+                      <span className="block text-sm font-medium break-words">
                         {nombreClases(s)} <span className="text-zinc-500">· S{s.numero}</span>
                       </span>
                       <span className="block truncate text-xs text-zinc-500">
