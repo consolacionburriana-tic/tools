@@ -12,7 +12,7 @@ arrancada con sesión ni datos para medir con el script.
 - [x] Escritorio, login, sin acceso y paleta — 2039e31
 
 ## Pendiente (de lo más diario a lo menos)
-- [ ] Sustituciones (gestión, `/sustituciones` y Mis sustituciones)
+- [x] Sustituciones (gestión, `/sustituciones` y Mis sustituciones)
 - [ ] Mi horario y Horarios
 - [ ] Puntualidad (gestión y pública)
 - [ ] Tareas y Tableros

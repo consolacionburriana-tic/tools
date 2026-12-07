@@ -238,7 +238,7 @@ export function Calendario({
     function tecla(e: KeyboardEvent) {
       if (panel || e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || t.getAttribute('role') === 'tab')) return; // en las pestañas de día, las flechas cambian de día
       if (e.key === 'ArrowLeft') irA(sumarDias(lunes, -7));
       else if (e.key === 'ArrowRight') irA(sumarDias(lunes, 7));
       else if (e.key.toLowerCase() === 'n') abrirNueva({ desde: hoy >= lunes && hoy <= sumarDias(lunes, 4) ? hoy : lunes });
@@ -397,7 +397,21 @@ export function Calendario({
 
       {/* Móvil: un día */}
       <div className="md:hidden">
-        <div role="tablist" aria-label="Día" className="mb-3 grid grid-cols-5 gap-1">
+        <div
+          role="tablist"
+          aria-label="Día"
+          className="mb-3 grid grid-cols-5 gap-1"
+          onKeyDown={(e) => {
+            // Como unas pestañas de verdad: las flechas cambian de día y llevan el foco con él.
+            const paso = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+            if (!paso) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const i = Math.min(4, Math.max(0, diaMovil + paso));
+            setDiaMovil(i);
+            (e.currentTarget.children[i] as HTMLElement | undefined)?.focus();
+          }}
+        >
           {datos.dias.map((d, i) => {
             const r = rotuloDia(d.fecha);
             const del = datos.bloques.filter((b) => b.fecha === d.fecha);
@@ -408,6 +422,7 @@ export function Calendario({
                 type="button"
                 role="tab"
                 aria-selected={i === diaMovil}
+                tabIndex={i === diaMovil ? 0 : -1}
                 onClick={() => setDiaMovil(i)}
                 className={cn(
                   'flex h-14 flex-col items-center justify-center rounded-xl border text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
