@@ -184,7 +184,7 @@ export function Numeros({ datos }: { datos: DatosNumeros }) {
           <DialogHeader>
             <DialogTitle>{mayuscula(inf.asunto)}</DialogTitle>
           </DialogHeader>
-          <iframe title="Vista previa del informe" srcDoc={inf.html} sandbox="" className="h-[65vh] w-full rounded-xl border border-zinc-200 bg-white dark:border-zinc-800" />
+          <iframe title="Vista previa del informe" srcDoc={inf.html} sandbox="" className="h-[65dvh] w-full rounded-xl border border-zinc-200 bg-white dark:border-zinc-800" />
         </DialogContent>
       </Dialog>
     </div>
