@@ -12,7 +12,7 @@ import { Calendar as CalendarIcon, AlertTriangle, TrendingUp, FileText, ChevronR
 import { buttonVariants, Button } from '@/components/ui/button';
 import { Cifra, Cifras } from '@/components/ui/cifra';
 import { Etiqueta } from '@/components/ui/etiqueta';
-import { SkeletonCard, Skeleton } from '@/components/ui/skeleton';
+import { EsqueletoInforme } from './esqueleto-informe';
 import { Tarjeta, TarjetaCabecera, TarjetaCuerpo } from '@/components/ui/tarjeta';
 import { Vacio } from '@/components/ui/vacio';
 import { BEHAVIORS, REASONS, TIME_SLOTS, CONTEXTS, PRESENT_PEOPLE, STAGE_LABELS, type StageValue } from '@/lib/constants';
@@ -185,14 +185,9 @@ export default function RegistrosCharts({
 
   if (loading) {
     return (
-      <div role="status" aria-busy="true" className="grid gap-4 lg:grid-cols-2">
+      <div role="status" aria-busy="true">
         <span className="sr-only">Cargando datos…</span>
-        {[0, 1, 2, 3].map((i) => (
-          <SkeletonCard key={i}>
-            <Skeleton className="h-4 w-36" />
-            <Skeleton className="mt-4 h-44 w-full rounded-xl" />
-          </SkeletonCard>
-        ))}
+        <EsqueletoInforme />
       </div>
     );
   }

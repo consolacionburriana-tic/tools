@@ -2,8 +2,9 @@
 
 import { useEffect, useTransition } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { PERIODOS, FILTROS_ABC_KEY, PERIODO_POR_DEFECTO, type Periodo } from '@/lib/abc';
+import { PERIODOS, PERIODO_POR_DEFECTO, type Periodo } from '@/lib/abc';
 import { Filtro, Filtros } from '@/components/ui/filtro';
+import { guardarFiltrosAbc } from './filtros-guardados';
 
 export interface AlumnoFiltro {
   id: string;
@@ -13,7 +14,7 @@ export interface AlumnoFiltro {
 
 // Los filtros del panel viven en la URL (`?periodo=30&alumnos=id1,id2`): el panel es de servidor,
 // así que cambiar un filtro es navegar, y el enlace se puede compartir o guardar. Además se dejan
-// anotados en el navegador con la misma clave que usa la lista de Registros, para que «Ver todos»
+// anotados en el navegador (galleta) con la misma clave que usa la lista de Registros, para que «Ver todos»
 // abra la lista con lo mismo que se está mirando aquí.
 export function PanelFiltros({
   alumnos,
@@ -29,11 +30,7 @@ export function PanelFiltros({
   const [pendiente, empezar] = useTransition();
 
   useEffect(() => {
-    try {
-      localStorage.setItem(FILTROS_ABC_KEY, JSON.stringify({ timePreset: periodo, selectedStudentIds: alumnoIds }));
-    } catch {
-      // sin localStorage: la lista de Registros se abre con sus propios filtros, sin más
-    }
+    guardarFiltrosAbc({ periodo, alumnoIds });
   }, [periodo, alumnoIds]);
 
   const ir = (nuevoPeriodo: Periodo, nuevosAlumnos: string[]) => {

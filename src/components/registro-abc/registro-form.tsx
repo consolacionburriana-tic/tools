@@ -587,7 +587,9 @@ export function RegistroForm({ alumnos, registradoPor, onSuccess }: RegistroForm
           form={FORM_ID}
           size="lg"
           cargando={submitting}
-          className="bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 dark:bg-emerald-600 dark:hover:bg-emerald-700"
+          // Ancho fijo para «Guardar registro» y «Guardando…» con la ruedecita: sin él, el botón
+          // encogía bajo el dedo al pulsarlo.
+          className="min-w-48 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 dark:bg-emerald-600 dark:hover:bg-emerald-700"
         >
           {submitting ? 'Guardando…' : 'Guardar registro'}
         </Button>
