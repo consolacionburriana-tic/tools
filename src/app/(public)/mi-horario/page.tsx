@@ -16,6 +16,7 @@ import { titularesCubiertosPor } from '@/lib/coberturas-baja-server';
 import { buttonVariants } from '@/components/ui/button';
 import { puedeVerMisSustituciones, fechaCorta as fechaCortaSust, hora } from '@/lib/sustituciones';
 import { avisoMisSustituciones } from '@/lib/sustituciones-server';
+import { diaLectivoDeHoy } from '@/lib/horarios-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -153,6 +154,7 @@ export default async function MiHorarioPage({ searchParams }: { searchParams: Pr
             franjas={franjasVistas}
             titulo={viendo ? viendo.nombre : 'tu horario'}
             editable={{ periodoId: periodo.id }}
+            diaHoy={diaLectivoDeHoy()}
           />
 
           <Exportador key={viendo?.id ?? 'yo'} periodoId={periodo.id} deProfeId={viendo?.id} />

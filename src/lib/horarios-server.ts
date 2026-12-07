@@ -11,6 +11,7 @@ import { and, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
 import { db } from '@/db';
+import { diaSemana, hoyEnEspana } from '@/lib/oratorios';
 import {
   eduTeachers,
   horActividades,
@@ -1577,4 +1578,10 @@ export async function getTramosNoLectivos(
       grupos: [],
       notas: null,
     }));
+}
+
+/** El día de hoy en España para la rejilla (1 lunes … 5 viernes), o null en fin de semana. */
+export function diaLectivoDeHoy(): number | null {
+  const d = diaSemana(hoyEnEspana());
+  return d <= 5 ? d : null;
 }
