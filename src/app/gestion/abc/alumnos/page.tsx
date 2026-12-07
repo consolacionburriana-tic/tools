@@ -11,6 +11,7 @@ import { Rotulo } from '@/components/ui/rotulo';
 import { SkeletonRows } from '@/components/ui/skeleton';
 import { claseTarjeta } from '@/components/ui/tarjeta';
 import { Vacio } from '@/components/ui/vacio';
+import { Aviso } from '@/components/ui/aviso';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -104,14 +105,15 @@ function AvisosManager({ student, onUpdated }: { student: AbcStudentPanel; onUpd
                 return (
                   <span
                     key={email}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-full border border-zinc-200 bg-white pl-3.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                    className="inline-flex max-w-full min-h-10 items-center gap-1.5 rounded-full border border-zinc-200 bg-white pl-3.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                   >
-                    <span className="font-medium text-zinc-800 dark:text-zinc-100">{p?.nombre ?? email}</span>
-                    {p && <span className="text-xs text-zinc-500 dark:text-zinc-400">{p.etiqueta}</span>}
+                    {/* Un correo suelto (familia, externo) no tiene dónde partirse: se parte donde haga falta. */}
+                    <span className="min-w-0 py-1 font-medium wrap-anywhere text-zinc-800 dark:text-zinc-100">{p?.nombre ?? email}</span>
+                    {p && <span className="shrink-0 text-xs text-zinc-500 dark:text-zinc-400">{p.etiqueta}</span>}
                     <button
                       type="button"
                       onClick={() => quitar(email)}
-                      className="flex size-10 items-center justify-center rounded-full text-zinc-500 outline-none transition-colors hover:text-red-600 focus-visible:ring-3 focus-visible:ring-ring/50"
+                      className="flex size-10 shrink-0 items-center justify-center rounded-full text-zinc-500 outline-none transition-colors hover:text-red-600 focus-visible:ring-3 focus-visible:ring-ring/50"
                       aria-label={`Quitar a ${p?.nombre ?? email}`}
                     >
                       <X aria-hidden className="size-4" />
@@ -132,10 +134,10 @@ function AvisosManager({ student, onUpdated }: { student: AbcStudentPanel; onUpd
                     key={p.email}
                     type="button"
                     onClick={() => añadir(p.email, p.nombre)}
-                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                    className={buttonVariants({ variant: 'outline', size: 'sm', className: 'h-auto min-h-10 max-w-full py-2 text-left whitespace-normal' })}
                   >
                     <Plus aria-hidden />
-                    <span>{p.nombre}</span>
+                    <span className="min-w-0 break-words">{p.nombre}</span>
                     <span className="font-normal text-zinc-500 dark:text-zinc-400">{p.etiqueta}</span>
                   </button>
                 ))}
@@ -300,7 +302,7 @@ function AltaAlumno({ onCreado }: { onCreado: (s: AbcStudentPanel) => void }) {
                   onClick={() => alta(r)}
                   className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm outline-none transition-colors hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-zinc-800"
                 >
-                  <span className="min-w-0 truncate text-zinc-900 dark:text-zinc-100">{r.nombre}</span>
+                  <span className="min-w-0 break-words text-zinc-900 dark:text-zinc-100">{r.nombre}</span>
                   <span className="shrink-0 text-xs text-zinc-500 dark:text-zinc-400">
                     {r.yaEnSeguimiento ? 'ya en seguimiento' : r.clase || 'sin clase'}
                   </span>
@@ -318,11 +320,18 @@ function AltaAlumno({ onCreado }: { onCreado: (s: AbcStudentPanel) => void }) {
 export default function AlumnosPage() {
   const [students, setStudents] = useState<AbcStudentPanel[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
+  // Sin el catch, un fallo de red dejaba el esqueleto puesto para siempre.
   useEffect(() => {
     fetch('/api/students')
-      .then((r) => r.json())
-      .then((data: AbcStudentPanel[]) => { setStudents(data); setLoading(false); });
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      })
+      .then((data: AbcStudentPanel[]) => setStudents(data))
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
   }, []);
 
   const actualizar = useCallback((s: AbcStudentPanel) => {
@@ -355,6 +364,8 @@ export default function AlumnosPage() {
 
       {loading ? (
         <SkeletonRows n={4} />
+      ) : error ? (
+        <Aviso tono="error">No se ha podido cargar el alumnado. Recarga la página para intentarlo de nuevo.</Aviso>
       ) : students.length === 0 ? (
         <Vacio titulo="Sin alumnos.">Añade el primero por su NIA.</Vacio>
       ) : (

@@ -52,7 +52,7 @@ function Bloque({ titulo, children, className }: { titulo: string; children: Rea
 }
 
 function Texto({ children }: { children: React.ReactNode }) {
-  return <p className="text-sm leading-relaxed whitespace-pre-line text-zinc-800 dark:text-zinc-200">{children}</p>;
+  return <p className="text-sm leading-relaxed whitespace-pre-line wrap-anywhere text-zinc-800 dark:text-zinc-200">{children}</p>;
 }
 
 /** El contenido de la ficha: pensado para leerse de arriba abajo, sin saltos de lado. */
@@ -67,7 +67,7 @@ export function FichaRegistro({ f }: { f: FichaRegistroData }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{dondeCuando}</p>
+        <p className="min-w-0 text-sm font-medium wrap-anywhere text-zinc-800 dark:text-zinc-200">{dondeCuando}</p>
         {eff !== null && (
           <Estado tono={effTono}>
             Efectividad {eff.toFixed(1)} / 5 · {eff < 2.5 ? 'baja' : eff < 3.5 ? 'media' : 'alta'}
@@ -84,7 +84,7 @@ export function FichaRegistro({ f }: { f: FichaRegistroData }) {
           ))}
         </div>
         {f.involvedWith && (
-          <p className="pt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="pt-1 text-sm wrap-anywhere text-zinc-600 dark:text-zinc-400">
             Producido con: <span className="font-medium text-zinc-800 dark:text-zinc-200">{f.involvedWith}</span>
           </p>
         )}
@@ -96,7 +96,7 @@ export function FichaRegistro({ f }: { f: FichaRegistroData }) {
             {f.presentPeople.map((p) => (
               <Etiqueta key={p}>{etiquetaDe(PRESENT_PEOPLE, p)}</Etiqueta>
             ))}
-            {f.presentNames && <span className="text-xs text-zinc-500 italic dark:text-zinc-400">({f.presentNames})</span>}
+            {f.presentNames && <span className="min-w-0 text-xs wrap-anywhere text-zinc-500 italic dark:text-zinc-400">({f.presentNames})</span>}
           </div>
         </Bloque>
       )}

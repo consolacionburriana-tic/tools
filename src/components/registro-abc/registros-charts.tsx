@@ -231,7 +231,7 @@ export default function RegistrosCharts({
         <Cifra
           etiqueta="Conducta más frecuente"
           valor={stats.topBehavior?.count || 0}
-          nota={stats.topBehavior?.label}
+          nota={stats.topBehavior?.count ? stats.topBehavior.label : 'ninguna'}
         />
       </Cifras>
 
@@ -397,7 +397,9 @@ export default function RegistrosCharts({
             <Button variant="outline" className="w-full" onClick={() => setShowAllRecords(!showAllRecords)}>
               {showAllRecords
                 ? `Mostrar solo los 20 más recientes`
-                : `Mostrar los ${reports.length - 20} registros restantes`}
+                : reports.length === 21
+                  ? 'Mostrar el registro restante'
+                  : `Mostrar los ${reports.length - 20} registros restantes`}
             </Button>
           )}
         </div>
@@ -441,7 +443,7 @@ function RecordDetail({
     <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
       {/* Cabecera del registro */}
       <div className="flex items-center gap-3 border-b border-zinc-100 bg-zinc-50 px-4 py-2 dark:border-zinc-800 dark:bg-zinc-900/50">
-        <div className="flex flex-col">
+        <div className="flex min-w-0 flex-col">
           <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 capitalize">
             {format(dateObj, "EEE d 'de' MMM yyyy", { locale: es })}
           </span>
@@ -510,7 +512,7 @@ function RecordDetail({
                 <p className="mb-0.5 text-xs font-medium tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
                   {f.label}
                 </p>
-                <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap">
+                <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap wrap-anywhere">
                   {f.value}
                 </p>
               </div>
@@ -544,7 +546,8 @@ function ProgressBar({ label, count, max }: { label: string; count: number; max:
   const pct = max > 0 ? (count / max) * 100 : 0;
   return (
     <div className="flex items-center gap-3">
-      <span className="w-32 shrink-0 truncate text-sm text-zinc-700 sm:w-40 dark:text-zinc-300">{label}</span>
+      {/* Se parte en dos líneas antes que cortarse: «Sentirse integrado con los compañeros» no cabe en 128 px. */}
+      <span className="w-32 shrink-0 text-sm leading-snug break-words text-zinc-700 sm:w-40 dark:text-zinc-300">{label}</span>
       <div aria-hidden className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
         <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: SERIE }} />
       </div>

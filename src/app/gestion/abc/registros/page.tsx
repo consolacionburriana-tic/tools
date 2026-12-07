@@ -143,10 +143,10 @@ export default function RegistrosPage() {
 
       <FiltersBar
         timePreset={timePreset}
-        onTimePresetChange={setTimePreset}
+        onTimePresetChange={(v) => { setTimePreset(v); setPage(1); }}
         students={students}
         selectedStudentIds={selectedStudentIds}
-        onStudentsChange={setSelectedStudentIds}
+        onStudentsChange={(ids) => { setSelectedStudentIds(ids); setPage(1); }}
       />
 
       {error && <Aviso tono="error">{error}</Aviso>}
@@ -301,7 +301,8 @@ function ListView({
       {loading ? (
         <SkeletonRows n={6} />
       ) : reports.length === 0 ? (
-        <Vacio titulo="Sin registros para estos filtros." />
+        // Con 20 justos, «Siguiente» lleva a una página vacía: ahí no es que no haya registros.
+        <Vacio titulo={page > 1 ? 'No hay más registros.' : 'Sin registros para estos filtros.'} />
       ) : (
         <ul className={cn(claseTarjeta, 'divide-y divide-zinc-100 overflow-hidden dark:divide-zinc-800')}>
           {reports.map((r) => {
@@ -353,15 +354,18 @@ function ListView({
 
       <FichaRegistroModal fichas={fichas} abierto={abierto} onCambiar={setAbierto} />
 
-      <div className="flex items-center justify-center gap-3">
-        <Button variant="outline" size="sm" onClick={() => onPageChange(Math.max(1, page - 1))} disabled={page === 1}>
-          Anterior
-        </Button>
-        <span className="text-sm text-zinc-500 tabular-nums dark:text-zinc-400">Página {page}</span>
-        <Button variant="outline" size="sm" onClick={() => onPageChange(page + 1)} disabled={reports.length < 20}>
-          Siguiente
-        </Button>
-      </div>
+      {/* Con todo en una página, los dos botones apagados solo estorban. */}
+      {(page > 1 || reports.length >= 20) && (
+        <div className="flex items-center justify-center gap-3">
+          <Button variant="outline" size="sm" onClick={() => onPageChange(Math.max(1, page - 1))} disabled={page === 1}>
+            Anterior
+          </Button>
+          <span className="text-sm text-zinc-500 tabular-nums dark:text-zinc-400">Página {page}</span>
+          <Button variant="outline" size="sm" onClick={() => onPageChange(page + 1)} disabled={loading || reports.length < 20}>
+            Siguiente
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

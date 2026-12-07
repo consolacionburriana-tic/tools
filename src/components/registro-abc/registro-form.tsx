@@ -314,7 +314,7 @@ export function RegistroForm({ alumnos, registradoPor, onSuccess }: RegistroForm
           <p className="text-sm text-emerald-900/80 dark:text-emerald-200/80">
             Con lo marcado con * ya se puede guardar; lo demás es opcional y puedes completarlo después.
           </p>
-          <p className="truncate text-sm text-emerald-900/80 dark:text-emerald-200/80">Registras como {registradoPor}</p>
+          <p className="text-sm break-words text-emerald-900/80 dark:text-emerald-200/80">Registras como {registradoPor}</p>
         </div>
       </div>
 
@@ -557,7 +557,7 @@ export function RegistroForm({ alumnos, registradoPor, onSuccess }: RegistroForm
 
       {errorGuardado && (
         <Aviso tono="error" titulo="No se ha guardado el registro">
-          <p className="break-words">{errorGuardado}</p>
+          <p className="wrap-anywhere">{errorGuardado}</p>
           <p className="mt-1">Lo que has escrito sigue aquí: pulsa «Guardar registro» para reintentarlo.</p>
         </Aviso>
       )}
@@ -575,7 +575,7 @@ export function RegistroForm({ alumnos, registradoPor, onSuccess }: RegistroForm
             ) : (
               <>
                 <span aria-hidden className={cn('size-2 shrink-0 rounded-full bg-amber-500')} />
-                <span className="truncate sm:hidden">Faltan {pendientes.length}</span>
+                <span className="truncate sm:hidden">{pendientes.length === 1 ? 'Falta 1' : `Faltan ${pendientes.length}`}</span>
                 <span className="hidden truncate sm:inline">Falta: {pendientes.join(' · ')}</span>
               </>
             )}
