@@ -91,7 +91,7 @@ export function FichaEstado({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onCerrar()}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
+      <DialogContent variante="hoja" className="sm:max-w-xl">
         <div className="space-y-5">
           <div className="space-y-1 pr-8">
             <DialogTitle className="text-lg font-semibold">{a.nombre}</DialogTitle>
@@ -123,7 +123,7 @@ export function FichaEstado({
               ))}
             </div>
             {modalidad && (
-              <button type="button" onClick={() => setModalidad(null)} className="cursor-pointer text-xs text-zinc-500 underline">
+              <button type="button" onClick={() => setModalidad(null)} className="inline-flex min-h-10 cursor-pointer items-center text-xs text-zinc-500 underline">
                 Volver a «sin informar»
               </button>
             )}
@@ -222,7 +222,7 @@ export function FichaEstado({
                 </label>
               </div>
               {libres.length === 0 && (
-                <button type="button" onClick={() => acciones.irA('cole')} className="cursor-pointer text-xs text-blue-700 underline dark:text-blue-300">
+                <button type="button" onClick={() => acciones.irA('cole')} className="inline-flex min-h-10 cursor-pointer items-center text-xs text-blue-700 underline dark:text-blue-300">
                   Dar de alta iPads de sustitución en «iPads del cole»
                 </button>
               )}
@@ -250,6 +250,9 @@ export function FichaEstado({
                 </span>
                 <input
                   className={cn(claseCampo, 'uppercase')}
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  spellCheck={false}
                   value={numeroSerie}
                   onChange={(ev) => setNumeroSerie(ev.target.value.toUpperCase())}
                   autoComplete="off"

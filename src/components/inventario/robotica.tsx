@@ -144,7 +144,7 @@ export function Robotica({ inv, kitInicial }: { inv: Inventario; kitInicial: str
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative w-full sm:w-72">
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-500" />
-          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Material, código o kit (L3)…" aria-label="Buscar material o kit" className="pl-9" />
+          <Input type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Material, código o kit (L3)…" aria-label="Buscar material o kit" className="pl-9" />
         </div>
         <Filtros etiqueta="Mostrar">
           <Filtro activo={filtro === 'pedido'} onClick={() => setFiltro('pedido')} cuenta={pedidos.length}>
@@ -382,7 +382,7 @@ function DetalleModelo({
           </ul>
         )}
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Input aria-label="Enlace del recurso" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Pega el enlace (guía, sesiones, curso…)" />
+          <Input type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-label="Enlace del recurso" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Pega el enlace (guía, sesiones, curso…)" />
           <Input aria-label="Título del recurso" value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder={url ? tituloDeUrl(url) : 'Título'} className="sm:max-w-64" />
           <Button variant="suave" onClick={anadirRecurso} cargando={ocupado} disabled={!url.trim() && !titulo.trim()}>
             <Plus aria-hidden /> Añadir
@@ -431,7 +431,7 @@ function HojaRecibir({ modelo, inv, filas, onCerrar }: { modelo: ModeloRob; inv:
           </Campo>
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo etiqueta="Letra de los kits" id="rec-prefijo" ayuda="La etiqueta que se les pone: L → L1, L2…">
-              <Input id="rec-prefijo" value={prefijo} onChange={(e) => setPrefijo(e.target.value.toUpperCase())} className="font-mono" maxLength={8} />
+              <Input id="rec-prefijo" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={prefijo} onChange={(e) => setPrefijo(e.target.value.toUpperCase())} className="font-mono" maxLength={8} />
             </Campo>
             <Campo etiqueta="Dónde se dejan" id="rec-aula">
               <Selector id="rec-aula" value={aulaId} onChange={(e) => setAulaId(e.target.value)}>
@@ -481,7 +481,7 @@ function HojaKit({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onCerrar()}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
+      <DialogContent variante="hoja" className="sm:max-w-xl">
         <DialogTitle>
           <span className="font-mono">{kit.codigo}</span> · {modelo?.nombre}
         </DialogTitle>
@@ -495,7 +495,7 @@ function HojaKit({
           </Campo>
           <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
             <Campo etiqueta="Código" id="kit-codigo">
-              <Input id="kit-codigo" value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} className="font-mono" />
+              <Input id="kit-codigo" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} className="font-mono" />
             </Campo>
             <Campo etiqueta="Dónde está" id="kit-aula">
               <Selector id="kit-aula" value={aulaId} onChange={(e) => setAulaId(e.target.value)}>
@@ -559,7 +559,7 @@ function HojaModelo({ modelo, onCerrar }: { modelo: ModeloRob | null; onCerrar: 
           </Campo>
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo etiqueta="Código de artículo" id="mod-cod" opcional>
-              <Input id="mod-cod" value={codigoArticulo} onChange={(e) => setCodigoArticulo(e.target.value)} />
+              <Input id="mod-cod" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={codigoArticulo} onChange={(e) => setCodigoArticulo(e.target.value)} />
             </Campo>
             <Campo etiqueta="Tipo" id="mod-cat">
               <Selector id="mod-cat" value={categoria} onChange={(e) => setCategoria(e.target.value as CategoriaRob)}>
@@ -576,7 +576,7 @@ function HojaModelo({ modelo, onCerrar }: { modelo: ModeloRob | null; onCerrar: 
               <Contador valor={pedidas} onChange={setPedidas} etiqueta="Unidades pedidas" />
             </Campo>
             <Campo etiqueta="Letra de los kits" id="mod-pref" opcional>
-              <Input id="mod-pref" value={prefijo} onChange={(e) => setPrefijo(e.target.value.toUpperCase())} placeholder={prefijoSugerido(nombre || 'K')} className="w-28 font-mono" maxLength={8} />
+              <Input id="mod-pref" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={prefijo} onChange={(e) => setPrefijo(e.target.value.toUpperCase())} placeholder={prefijoSugerido(nombre || 'K')} className="w-28 font-mono" maxLength={8} />
             </Campo>
           </div>
           <Campo etiqueta="Notas" id="mod-notas" opcional ayuda="Lo del pedido: «el proveedor dice que llega en enero»…">

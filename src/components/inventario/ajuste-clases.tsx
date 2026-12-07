@@ -189,7 +189,7 @@ export function AjusteClases({ inv, curso, opciones }: { inv: Inventario; curso:
         </Aviso>
       )}
 
-      <Tarjeta className="overflow-x-auto">
+      <Tarjeta className="overflow-x-auto overscroll-x-contain">
         <table className="w-full min-w-[40rem] text-sm">
           <thead className="border-b border-zinc-100 text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
             <tr>

@@ -92,7 +92,7 @@ export function Mobiliario({ inv }: { inv: Inventario }) {
       {visibles.length === 0 ? (
         <Vacio titulo="Nada con ese filtro" />
       ) : (
-        <Tarjeta className="overflow-x-auto">
+        <Tarjeta className="overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[44rem] text-sm">
             <thead className="border-b border-zinc-100 text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
               <tr>

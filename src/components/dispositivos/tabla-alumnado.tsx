@@ -137,6 +137,9 @@ export function TablaAlumnado({
           <span className="sr-only">Buscar alumno</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
+            type="search"
+            enterKeyHint="search"
+            autoCorrect="off"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar en todo el alcance…"
@@ -382,7 +385,7 @@ function Detalle({
         </span>
       )}
       {e.modalidad === 'hermano' && (
-        <button type="button" onClick={() => acciones.abrirFicha(a.id)} className="cursor-pointer text-xs text-teal-700 underline dark:text-teal-300">
+        <button type="button" onClick={() => acciones.abrirFicha(a.id)} className="inline-flex min-h-10 cursor-pointer items-center text-xs text-teal-700 underline dark:text-teal-300">
           {hermano ? `de ${hermano.nombre.split(' ')[0]}` : '¿de quién?'}
         </button>
       )}

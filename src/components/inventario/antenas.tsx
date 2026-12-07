@@ -171,10 +171,10 @@ function HojaAntena({ antena, filas, onCerrar }: { antena: AntenaInv | null; fil
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo etiqueta="Nombre actual" id="ant-actual">
-              <Input id="ant-actual" value={nombreActual} onChange={(e) => setNombreActual(e.target.value)} className="font-mono" />
+              <Input id="ant-actual" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={nombreActual} onChange={(e) => setNombreActual(e.target.value)} className="font-mono" />
             </Campo>
             <Campo etiqueta="Nombre nuevo" id="ant-nuevo" opcional ayuda={propuesto && nombreNuevo !== propuesto ? `Por su aula le tocaría ${propuesto}` : undefined}>
-              <Input id="ant-nuevo" value={nombreNuevo} onChange={(e) => setNombreNuevo(e.target.value)} className="font-mono" />
+              <Input id="ant-nuevo" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={nombreNuevo} onChange={(e) => setNombreNuevo(e.target.value)} className="font-mono" />
             </Campo>
           </div>
           <Campo etiqueta="En qué aula está" id="ant-aula">

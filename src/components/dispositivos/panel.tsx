@@ -137,7 +137,7 @@ export function PanelDispositivos({
         </p>
       </div>
 
-      <nav className="flex gap-1 overflow-x-auto rounded-2xl bg-zinc-200/60 p-1 dark:bg-zinc-800/60" aria-label="Pestañas">
+      <nav className="flex gap-1 overflow-x-auto overscroll-x-contain rounded-2xl bg-zinc-200/60 p-1 dark:bg-zinc-800/60" aria-label="Pestañas">
         {pestanas.map((p) => (
           <button
             key={p.v}

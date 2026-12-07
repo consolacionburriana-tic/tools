@@ -137,7 +137,7 @@ export function IpadsDelCole({ panel, acciones }: { panel: PanelDispositivos; ac
           <ul className="mt-1.5 flex flex-wrap gap-2">
             {sinDevolver.map((a) => (
               <li key={a.id}>
-                <button type="button" onClick={() => setAbiertoId(a.id)} className="cursor-pointer underline">
+                <button type="button" onClick={() => setAbiertoId(a.id)} className="inline-flex min-h-10 cursor-pointer items-center underline">
                   {a.codigo} · {a.titular!.nombre}
                 </button>
               </li>
@@ -187,6 +187,9 @@ export function IpadsDelCole({ panel, acciones }: { panel: PanelDispositivos; ac
           <span className="sr-only">Buscar iPad</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
+            type="search"
+            enterKeyHint="search"
+            autoCorrect="off"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Código, nº de serie o persona…"
@@ -324,7 +327,7 @@ function ProfesSinIpad({ panel, acciones }: { panel: PanelDispositivos; acciones
         <p className="font-semibold text-zinc-900 dark:text-zinc-100">
           {todos ? 'Profes sin iPad del cole' : 'Les toca (desde 5º EP) y no tienen iPad'} <span className="font-normal text-zinc-500">{lista.length}</span>
         </p>
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
           <input type="checkbox" checked={todos} onChange={(e) => setTodos(e.target.checked)} className="h-4 w-4" /> Ver todo el claustro
         </label>
       </div>
@@ -490,7 +493,7 @@ function FormCategoria({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onCerrar()}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent variante="hoja" className="sm:max-w-lg">
         <form onSubmit={guardar} className="space-y-4">
           <div className="space-y-1 pr-8">
             <DialogTitle className="text-lg font-semibold">{categoria ? `Categoría ${categoria.nombre}` : 'Categoría nueva de iPads'}</DialogTitle>
@@ -526,6 +529,7 @@ function FormCategoria({
                   setPrefijo(e.target.value.replace(/[^a-zA-Z]/g, '').slice(0, 4).toUpperCase());
                 }}
                 placeholder="TEC"
+                autoCapitalize="characters" autoCorrect="off" spellCheck={false}
                 disabled={bloqueada}
                 required
                 autoComplete="off"
@@ -617,7 +621,7 @@ function AltaAparatos({ categoria, panel, acciones, onCerrar }: { categoria: Cat
 
   return (
     <Dialog open onOpenChange={(o) => !o && onCerrar()}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent variante="hoja" className="sm:max-w-lg">
         <div className="space-y-4">
           <div className="space-y-1 pr-8">
             <DialogTitle className="text-lg font-semibold">Dar de alta iPads de {nombreEnFrase(categoria)}</DialogTitle>
@@ -651,6 +655,7 @@ function AltaAparatos({ categoria, panel, acciones, onCerrar }: { categoria: Cat
               <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Cuántos</span>
               <input
                 type="number"
+                inputMode="numeric"
                 min={1}
                 max={200}
                 className={claseCampo}
@@ -663,6 +668,7 @@ function AltaAparatos({ categoria, panel, acciones, onCerrar }: { categoria: Cat
               <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Números de serie, uno por línea</span>
               <textarea
                 className={cn(claseCampo, 'h-36 py-2 font-mono text-sm uppercase')}
+                autoCapitalize="characters" autoCorrect="off" spellCheck={false}
                 value={texto}
                 onChange={(e) => setTexto(e.target.value)}
                 placeholder={'Pega aquí la columna del Excel'}
@@ -688,7 +694,7 @@ function AltaAparatos({ categoria, panel, acciones, onCerrar }: { categoria: Cat
             </span>
             <input className={claseCampo} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Comprados en 2026, con funda…" />
           </label>
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
             <input type="checkbox" checked={conCargador} onChange={(e) => setConCargador(e.target.checked)} className="h-4 w-4" />
             Cada iPad con su cargador (mismo código)
           </label>
@@ -827,7 +833,7 @@ function FichaAparato({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onCerrar()}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent variante="hoja" className="sm:max-w-lg">
         <div className="space-y-4">
           <div className="space-y-1 pr-8">
             <DialogTitle className="text-lg font-semibold">
@@ -879,7 +885,7 @@ function FichaAparato({
                     <span className="text-xs font-normal text-zinc-500">Sigue como está; solo se apunta que lo tiene</span>
                   </button>
                 </div>
-                <button type="button" className="cursor-pointer text-xs text-zinc-500 underline" onClick={() => setElegido(null)}>
+                <button type="button" className="inline-flex min-h-10 cursor-pointer items-center text-xs text-zinc-500 underline" onClick={() => setElegido(null)}>
                   Elegir a otra persona
                 </button>
               </div>
@@ -888,6 +894,9 @@ function FichaAparato({
                 <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Dárselo a…</span>
                 <input
                   className={claseCampo}
+                  type="search"
+                  enterKeyHint="search"
+                  autoCorrect="off"
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                   placeholder={titularTipo === 'ambos' ? 'Nombre del profe o del alumno' : titularTipo === 'profe' ? 'Nombre del profe' : 'Nombre del alumno'}
@@ -923,11 +932,11 @@ function FichaAparato({
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block space-y-1.5">
               <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Código</span>
-              <input className={cn(claseCampo, 'uppercase')} value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} />
+              <input className={cn(claseCampo, 'uppercase')} autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} />
             </label>
             <label className="block space-y-1.5">
               <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Nº de serie</span>
-              <input className={cn(claseCampo, 'uppercase')} value={numeroSerie} onChange={(e) => setNumeroSerie(e.target.value.toUpperCase())} autoComplete="off" />
+              <input className={cn(claseCampo, 'uppercase')} autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={numeroSerie} onChange={(e) => setNumeroSerie(e.target.value.toUpperCase())} autoComplete="off" />
             </label>
           </div>
           <label className="block space-y-1.5">
@@ -971,7 +980,7 @@ function FichaAparato({
           {/* Su cargador */}
           <fieldset className="space-y-2 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/50">
             <legend className="sr-only">Cargador</legend>
-            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
               <input type="checkbox" checked={tieneCargador} onChange={(e) => setTieneCargador(e.target.checked)} className="h-4 w-4" />
               <Plug className="h-4 w-4" /> Tiene cargador
             </label>
@@ -980,7 +989,7 @@ function FichaAparato({
                 <div className="grid gap-2 sm:grid-cols-2">
                   <label className="block space-y-1.5">
                     <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Lo que lleva escrito</span>
-                    <input className={cn(claseCampo, 'uppercase')} value={cargadorCodigo} onChange={(e) => setCargadorCodigo(e.target.value.toUpperCase())} />
+                    <input className={cn(claseCampo, 'uppercase')} autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={cargadorCodigo} onChange={(e) => setCargadorCodigo(e.target.value.toUpperCase())} />
                   </label>
                   <div className="grid grid-cols-3 gap-2 self-end">
                     {ESTADOS_CARGADOR.map((s) => (
