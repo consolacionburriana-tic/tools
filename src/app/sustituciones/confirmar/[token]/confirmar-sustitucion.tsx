@@ -97,8 +97,8 @@ function Hecho({ nueva, horas }: { nueva: boolean; horas: HoraDeEnlace[] }) {
             />
           )}
           <motion.span
-            initial={quieto ? false : { scale: 0 }}
-            animate={{ scale: 1 }}
+            initial={quieto ? false : { scale: 0.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 260, damping: 15 }}
             className="flex size-20 items-center justify-center rounded-full bg-emerald-500 text-white"
           >
@@ -130,7 +130,8 @@ function Hecho({ nueva, horas }: { nueva: boolean; horas: HoraDeEnlace[] }) {
             key={`${h.fecha}-${h.horaInicio}-${i}`}
             initial={quieto ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7 + i * 0.12, type: 'spring', stiffness: 200, damping: 20 }}
+            // Detrás del titular y con poco escalonado: con cinco horas, la última no espera más de un segundo.
+            transition={{ delay: 0.55 + Math.min(i, 5) * 0.06, type: 'spring', stiffness: 200, damping: 20 }}
           >
             <TarjetaHora h={h} destacada={i === 0} />
           </motion.li>
