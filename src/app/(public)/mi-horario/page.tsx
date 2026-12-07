@@ -104,7 +104,7 @@ export default async function MiHorarioPage({ searchParams }: { searchParams: Pr
       )}
       {!profe ? (
         <Vacio icono={<UserX />} titulo="Tu correo no está enlazado a ningún profesor">
-          <span className="[overflow-wrap:anywhere]">{user.email}</span> no aparece en la BBDD central. Habla con TIC para que lo revisen.
+          <span className="wrap-anywhere">{user.email}</span> no aparece en la BBDD central. Habla con TIC para que lo revisen.
         </Vacio>
       ) : !periodo ? (
         <Vacio icono={<CalendarDays />} titulo="Todavía no hay ningún horario importado" />
@@ -112,7 +112,7 @@ export default async function MiHorarioPage({ searchParams }: { searchParams: Pr
         <>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+              <h2 className="text-lg font-semibold break-words text-zinc-900 dark:text-zinc-100">
                 {viendo ? viendo.nombre : [profe.nombre, profe.apellido1].filter(Boolean).join(' ')}
               </h2>
               <p className="text-sm text-zinc-500 dark:text-zinc-400">

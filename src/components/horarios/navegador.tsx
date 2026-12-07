@@ -580,7 +580,11 @@ function Detalle({
             <span className="capitalize">{celda.actividad.replace(/_/g, ' ')}</span>
             <Etiqueta className="ml-2">{celda.lectiva ? 'lectiva' : 'no lectiva'}</Etiqueta>
           </Dato>
-          {celda.notas && <Dato titulo="Notas">{celda.notas}</Dato>}
+          {celda.notas && (
+            <Dato titulo="Notas">
+              <span className="whitespace-pre-line wrap-anywhere">{celda.notas}</span>
+            </Dato>
+          )}
         </dl>
 
         {onAnadir && (
