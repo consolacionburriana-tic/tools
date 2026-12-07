@@ -231,12 +231,12 @@ export function IpadsDelCole({ panel, acciones }: { panel: PanelDispositivos; ac
               }}
               className="flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 border-b border-zinc-100 px-4 py-3 text-left last:border-b-0 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/50"
             >
-              <span className="w-14 text-lg font-bold text-zinc-900 dark:text-zinc-100">{a.codigo}</span>
+              <span className="min-w-14 shrink-0 text-lg font-bold text-zinc-900 dark:text-zinc-100">{a.codigo}</span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm text-zinc-700 dark:text-zinc-300">
+                <span className="block text-sm break-words text-zinc-700 dark:text-zinc-300">
                   {[a.modeloId ? modelo.get(a.modeloId) : null, a.numeroSerie].filter(Boolean).join(' · ') || 'Sin modelo ni nº de serie'}
                 </span>
-                {a.notas && <span className="block truncate text-xs text-zinc-500">{a.notas}</span>}
+                {a.notas && <span className="line-clamp-2 block text-xs break-words text-zinc-500">{a.notas}</span>}
               </span>
               <span className={cn('rounded-md px-2 py-0.5 text-xs font-medium', COLOR_ESTADO[a.estado])}>{ESTADO_APARATO_LABEL[a.estado]}</span>
               <span
@@ -248,7 +248,7 @@ export function IpadsDelCole({ panel, acciones }: { panel: PanelDispositivos; ac
                 <Plug className="h-3 w-3" />
                 {a.cargador ? (a.cargador.estado === 'activo' ? 'Cargador' : `Cargador ${ESTADO_CARGADOR_LABEL[a.cargador.estado].toLowerCase()}`) : 'Sin cargador'}
               </span>
-              <span className="w-full text-sm sm:w-64 sm:text-right">
+              <span className="w-full text-sm break-words sm:w-64 sm:text-right">
                 {a.titular ? (
                   <span className={cn(!a.titular.activo && 'font-semibold text-red-700 dark:text-red-300')}>
                     {a.titular.nombre}
@@ -338,8 +338,8 @@ function ProfesSinIpad({ panel, acciones }: { panel: PanelDispositivos; acciones
           {lista.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-2 py-2">
               <span className="min-w-0 flex-1 text-sm">
-                <span className="font-medium">{p.nombre}</span>
-                <span className="block truncate text-xs text-zinc-500">{p.email}</span>
+                <span className="font-medium break-words">{p.nombre}</span>
+                <span className="block text-xs wrap-anywhere text-zinc-500">{p.email}</span>
               </span>
               {libres.length ? (
                 <select
@@ -443,7 +443,7 @@ function FormCategoria({
   const motivo = fija
     ? 'Una de las dos de siempre: se puede renombrar, pero el prefijo y a quién se le da no cambian.'
     : nIpads > 0
-      ? `Ya tiene ${nIpads} iPads: el prefijo y a quién se le dan no se pueden cambiar.`
+      ? `Ya tiene ${nIpads === 1 ? '1 iPad' : `${nIpads} iPads`}: el prefijo y a quién se le dan no se pueden cambiar.`
       : null;
 
   async function guardar(e: React.FormEvent) {
@@ -561,7 +561,7 @@ function FormCategoria({
                 icono={<Trash2 className="h-4 w-4" />}
                 pregunta={
                   nVivos > 0
-                    ? `${categoria.nombre} todavía tiene ${nVivos} iPads: no se puede quitar hasta darlos de baja.`
+                    ? `${categoria.nombre} todavía tiene ${nVivos === 1 ? '1 iPad' : `${nVivos} iPads`}: no se puede quitar hasta darlos de baja.`
                     : nIpads > 0
                       ? `Todos sus iPads están de baja: se archiva ${categoria.nombre} (se puede recuperar).`
                       : `¿Borrar la categoría ${categoria.nombre}? No tiene ningún iPad.`
@@ -605,7 +605,7 @@ function AltaAparatos({ categoria, panel, acciones, onCerrar }: { categoria: Cat
       });
       acciones.mezclarAparatos(r.aparatos);
       haptic.success();
-      toast.success(`${r.aparatos.length} iPads dados de alta`);
+      toast.success(r.aparatos.length === 1 ? `${r.aparatos[0].codigo} dado de alta` : `${r.aparatos.length} iPads dados de alta`);
       onCerrar();
     } catch (error) {
       haptic.warning();
@@ -848,7 +848,7 @@ function FichaAparato({
           <div className="space-y-2 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/50">
             {a.titular ? (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="min-w-0 flex-1 text-sm">
+                <span className="min-w-0 flex-1 text-sm break-words">
                   <span className="font-semibold">{a.titular.nombre}</span>
                   <span className={cn('block text-xs', a.titular.activo ? 'text-zinc-500' : 'font-semibold text-red-700 dark:text-red-300')}>
                     {a.titular.activo ? detalle : 'Ya no está en el cole: hay que recogerlo'}
@@ -909,8 +909,8 @@ function FichaAparato({
                           }
                           className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-left text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800"
                         >
-                          <span className="font-medium">{c.nombre}</span>
-                          <span className="text-xs text-zinc-500">{c.detalle}</span>
+                          <span className="min-w-0 font-medium break-words">{c.nombre}</span>
+                          <span className="min-w-0 text-right text-xs wrap-anywhere text-zinc-500">{c.detalle}</span>
                         </button>
                       </li>
                     ))}

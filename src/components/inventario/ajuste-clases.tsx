@@ -270,7 +270,7 @@ export function AjusteClases({ inv, curso, opciones }: { inv: Inventario; curso:
         </table>
       </Tarjeta>
 
-      <BarraAcciones ancho="ancho" resumen={`${usadas.size} clases en ${filas.length} aulas`}>
+      <BarraAcciones ancho="ancho" resumen={`${usadas.size === 1 ? '1 clase' : `${usadas.size} clases`} en ${filas.length === 1 ? '1 aula' : `${filas.length} aulas`}`}>
         <Button
           variant="outline"
           onClick={() => setEleccion(Object.fromEntries(filas.map((f) => [f.aula.id, deSugerencia(sugerenciaDe.get(f.aula.id))])))}

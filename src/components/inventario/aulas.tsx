@@ -92,6 +92,7 @@ export function Aulas({ inv }: { inv: Inventario }) {
   }
 
   const pendientes = inv.arreglos.filter((a) => !a.hechoAt);
+  const urgentes = pendientes.filter((a) => a.prioridad === 'urgente').length;
   const porRenombrar = inv.antenas.filter(antenaPorRenombrar).length;
   const recibidos = inv.kits.filter((k) => k.estado !== 'baja').length;
 
@@ -102,15 +103,15 @@ export function Aulas({ inv }: { inv: Inventario }) {
         <Cifra
           etiqueta="Arreglos pendientes"
           valor={pendientes.length}
-          nota={`${pendientes.filter((a) => a.prioridad === 'urgente').length} urgentes`}
-          tono={pendientes.some((a) => a.prioridad === 'urgente') ? 'error' : undefined}
+          nota={urgentes === 1 ? '1 urgente' : `${urgentes} urgentes`}
+          tono={urgentes ? 'error' : undefined}
           icono={<Wrench />}
           href="/gestion/inventario/arreglos"
         />
         <Cifra
           etiqueta="Audiovisual por cambiar"
           valor={inv.av.filter((a) => a.accion === 'cambiar' || a.accion === 'reparar').length}
-          nota={`de ${inv.av.length} aulas`}
+          nota={inv.av.length === 1 ? 'de 1 aula' : `de ${inv.av.length} aulas`}
           icono={<Projector />}
           href="/gestion/inventario/audiovisual"
         />
@@ -233,19 +234,19 @@ function TarjetaAula({ f }: { f: FilaAula }) {
         </span>
         <span className="min-w-0 flex-1 space-y-1.5">
           <span className="block">
-            <span className="block truncate font-semibold text-zinc-900 dark:text-zinc-100">
+            <span className="block font-semibold break-words text-zinc-900 dark:text-zinc-100">
               {f.aula.nombre ?? (f.cartel || 'Sin clase este curso')}
             </span>
-            <span className="block truncate text-sm text-zinc-500 dark:text-zinc-400">
+            <span className="block text-sm break-words text-zinc-500 dark:text-zinc-400">
               {f.aula.tipo === 'clase'
-                ? [f.tutores.join(' y '), f.alumnos !== null ? `${f.alumnos} alumnos` : null].filter(Boolean).join(' · ') || '\u00a0'
+                ? [f.tutores.join(' y '), f.alumnos !== null ? (f.alumnos === 1 ? '1 alumno' : `${f.alumnos} alumnos`) : null].filter(Boolean).join(' · ') || '\u00a0'
                 : TIPO_ESPACIO_LABEL[f.aula.tipo as TipoEspacio]}
             </span>
           </span>
           {f.av && (
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-zinc-700 dark:text-zinc-300">
               {pantalla === 'tv' ? <Tv aria-hidden className="size-4 text-zinc-500" /> : <Projector aria-hidden className="size-4 text-zinc-500" />}
-              <span className="truncate">{[pantalla ? PANTALLA_LABEL[pantalla] : null, f.av.marca].filter(Boolean).join(' ')}</span>
+              <span className="min-w-0 break-words">{[pantalla ? PANTALLA_LABEL[pantalla] : null, f.av.marca].filter(Boolean).join(' ')}</span>
               <Estrellas valor={f.av.valoracion} />
               {f.av.accion !== 'correcto' && (
                 <Estado tono={ACCION_AV_TONO[f.av.accion as AccionAv]}>{ACCION_AV_LABEL[f.av.accion as AccionAv]}</Estado>
@@ -263,15 +264,15 @@ function TarjetaAula({ f }: { f: FilaAula }) {
               </span>
             )}
             {f.antenas.map((a) => (
-              <span key={a.id} className="inline-flex items-center gap-1">
-                <Wifi aria-hidden className={cn('size-4', antenaPorRenombrar(a) ? 'text-amber-500' : 'text-zinc-500')} />
-                <span className="font-mono text-xs">{a.nombreActual}</span>
+              <span key={a.id} className="inline-flex min-w-0 items-center gap-1">
+                <Wifi aria-hidden className={cn('size-4 shrink-0', antenaPorRenombrar(a) ? 'text-amber-500' : 'text-zinc-500')} />
+                <span className="min-w-0 font-mono text-xs wrap-anywhere">{a.nombreActual}</span>
               </span>
             ))}
             {f.kits.length > 0 && (
               <span className="inline-flex items-center gap-1">
                 <Bot aria-hidden className="size-4 text-zinc-500" />
-                {f.kits.length} kits
+                {f.kits.length === 1 ? '1 kit' : `${f.kits.length} kits`}
               </span>
             )}
           </span>

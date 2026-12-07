@@ -27,6 +27,7 @@ import { COLOR_MODALIDAD, COLOR_SEGURO, normalizar, pedir } from './comun';
 import { buttonVariants } from '@/components/ui/button';
 import { claseCampo } from '@/components/ui/input';
 import { Filtro, Filtros } from '@/components/ui/filtro';
+import { Vacio } from '@/components/ui/vacio';
 
 export type FiltroAlumnado = 'todos' | 'sin' | Modalidad | 'vencido' | 'falta';
 
@@ -184,7 +185,9 @@ export function TablaAlumnado({
 
       <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         {filas.length === 0 ? (
-          <p className="px-4 py-10 text-center text-sm text-zinc-500">Nadie con ese filtro aquí.</p>
+          <Vacio icono={<Search />} titulo="Nadie con ese filtro aquí" className="rounded-none border-0">
+            {q ? 'Prueba con otra parte del nombre o del apellido.' : 'Cambia de clase o quita el filtro.'}
+          </Vacio>
         ) : (
           filas.map((a) => (
             <Fila
@@ -248,8 +251,8 @@ function Fila({
   return (
     <div className="flex flex-col gap-2.5 border-b border-zinc-100 px-4 py-3 last:border-b-0 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_84px] lg:items-center lg:gap-4 dark:border-zinc-800">
       <button type="button" onClick={() => acciones.abrirFicha(a.id)} className="min-w-0 cursor-pointer text-left">
-        <span className="block truncate font-medium text-zinc-900 hover:underline dark:text-zinc-100">{a.nombre}</span>
-        <span className="block truncate text-xs text-zinc-500">
+        <span className="block font-medium break-words text-zinc-900 hover:underline dark:text-zinc-100">{a.nombre}</span>
+        <span className="block text-xs break-words text-zinc-500">
           {conClase ? `${a.clase} · ` : ''}iPad
           {delCole && e?.modalidad !== 'prestado' ? ` · con el ${delCole.codigo} mientras arreglan el suyo` : ''}
         </span>
@@ -285,7 +288,7 @@ function Fila({
           <span className="font-semibold text-amber-700 dark:text-amber-300">¿?</span>
         ) : cuota?.concepto ? (
           <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-            {cuota.importe} €/{cuota.concepto === 'mensual' ? 'mes' : 'año'}
+            {cuota.importe.toLocaleString('es-ES')} €/{cuota.concepto === 'mensual' ? 'mes' : 'año'}
           </span>
         ) : (
           <span className="text-zinc-400">{e ? '—' : ''}</span>
@@ -425,7 +428,8 @@ function EnBloque({
       });
       onHecho(r.estados, r.aparatos);
       haptic.success();
-      toast.success(`${Object.keys(r.estados).length} alumnos actualizados`);
+      const hechos = Object.keys(r.estados).length;
+      toast.success(hechos === 1 ? '1 alumno actualizado' : `${hechos} alumnos actualizados`);
       setConfirmar(false);
       setModalidad('');
     } catch (error) {
@@ -443,14 +447,14 @@ function EnBloque({
       {confirmar ? (
         <>
           <span className="font-medium text-amber-950 dark:text-amber-100">
-            ¿{texto} a los {n} sin informar de {donde}?
+            ¿{texto} {n === 1 ? 'al único' : `a los ${n}`} sin informar de {donde}?
           </span>
           <div className="ml-auto flex gap-2">
             <button type="button" className={buttonVariants({ variant: 'outline' })} onClick={() => setConfirmar(false)} disabled={ocupado}>
               Cancelar
             </button>
             <button type="button" className={buttonVariants()} onClick={() => void aplicar()} disabled={ocupado}>
-              {ocupado && <Loader2 className="h-4 w-4 animate-spin" />} Sí, a los {n}
+              {ocupado && <Loader2 className="h-4 w-4 animate-spin" />} {n === 1 ? 'Sí, a ese' : `Sí, a los ${n}`}
             </button>
           </div>
         </>

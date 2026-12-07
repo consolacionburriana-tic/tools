@@ -193,9 +193,9 @@ export function Robotica({ inv, kitInicial }: { inv: Inventario; kitInicial: str
                         className="flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:bg-zinc-800/50"
                       >
                         <span className="min-w-0 flex-1">
-                          <span className="block font-medium text-zinc-900 dark:text-zinc-100">{m.nombre}</span>
+                          <span className="block font-medium break-words text-zinc-900 dark:text-zinc-100">{m.nombre}</span>
                           <span className="block text-xs text-zinc-500 dark:text-zinc-400">
-                            {[m.codigoArticulo && `Art. ${m.codigoArticulo}`, m.prefijo && `Kits ${m.prefijo}1, ${m.prefijo}2…`, recursos.length ? `${recursos.length} recursos` : null]
+                            {[m.codigoArticulo && `Art. ${m.codigoArticulo}`, m.prefijo && `Kits ${m.prefijo}1, ${m.prefijo}2…`, recursos.length ? (recursos.length === 1 ? '1 recurso' : `${recursos.length} recursos`) : null]
                               .filter(Boolean)
                               .join(' · ') || ' '}
                           </span>
@@ -213,7 +213,7 @@ export function Robotica({ inv, kitInicial }: { inv: Inventario; kitInicial: str
                               </span>
                             </span>
                           ) : kits.length ? (
-                            <span className="block text-right text-sm tabular-nums">{kits.length} kits</span>
+                            <span className="block text-right text-sm tabular-nums">{kits.length === 1 ? '1 kit' : `${kits.length} kits`}</span>
                           ) : null}
                         </span>
                         <Estado tono={TONO_PEDIDO[est]}>{est === 'parcial' ? `Faltan ${(m.pedidas ?? 0) - kits.length}` : ESTADO_PEDIDO_LABEL[est]}</Estado>
@@ -288,7 +288,7 @@ function DetalleModelo({
 
   return (
     <div className="space-y-4 border-t border-zinc-100 bg-zinc-50/60 px-4 py-4 dark:border-zinc-800 dark:bg-zinc-950/40">
-      {m.notas && <p className="text-sm whitespace-pre-line text-zinc-600 dark:text-zinc-400">{m.notas}</p>}
+      {m.notas && <p className="text-sm break-words whitespace-pre-line text-zinc-600 dark:text-zinc-400">{m.notas}</p>}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant={faltan ? 'default' : 'outline'} onClick={onRecibir}>
           <PackageCheck aria-hidden /> Ha llegado{faltan ? ` (faltan ${faltan})` : ''}
@@ -363,11 +363,11 @@ function DetalleModelo({
             {recursos.map((r) => (
               <li key={r.id} className="flex items-center gap-2 text-sm">
                 {r.url ? (
-                  <a href={r.url} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-1.5 font-medium text-blue-700 underline-offset-4 hover:underline dark:text-blue-400">
-                    {r.titulo} <ExternalLink aria-hidden className="size-3.5" />
+                  <a href={r.url} target="_blank" rel="noreferrer" className="inline-flex min-h-10 min-w-0 items-center gap-1.5 font-medium wrap-anywhere text-blue-700 underline-offset-4 hover:underline dark:text-blue-400">
+                    {r.titulo} <ExternalLink aria-hidden className="size-3.5 shrink-0" />
                   </a>
                 ) : (
-                  <span className="min-h-10 py-2">{r.titulo}</span>
+                  <span className="min-h-10 min-w-0 py-2 break-words">{r.titulo}</span>
                 )}
                 <Button
                   variant="ghost"

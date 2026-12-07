@@ -73,12 +73,12 @@ export function Modelos({ modelos, acciones }: { modelos: ModeloDis[]; acciones:
               className={cn('flex flex-wrap items-center gap-3 border-b border-zinc-100 px-4 py-3 last:border-b-0 dark:border-zinc-800', !m.activo && 'opacity-60')}
             >
               <span className="min-w-0 flex-1">
-                <span className="block font-medium text-zinc-900 dark:text-zinc-100">
+                <span className="block font-medium break-words text-zinc-900 dark:text-zinc-100">
                   {m.etiqueta}
                   {!m.activo && <span className="ml-2 text-xs font-normal text-zinc-500">archivado</span>}
                 </span>
-                <span className="block text-xs text-zinc-500">
-                  {m.enUso ? `${m.enUso} iPads lo usan` : 'Nadie lo usa todavía'}
+                <span className="block text-xs break-words text-zinc-500">
+                  {m.enUso === 1 ? '1 iPad lo usa' : m.enUso ? `${m.enUso} iPads lo usan` : 'Nadie lo usa todavía'}
                   {m.notas ? ` · ${m.notas}` : ''}
                 </span>
               </span>

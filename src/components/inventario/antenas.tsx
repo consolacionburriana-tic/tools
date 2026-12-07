@@ -5,7 +5,8 @@
 // obsoleta, y el aula de una antena se lee de su número de puerta.
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Pencil, Plus, Printer, Trash2 } from 'lucide-react';
+import { ArrowRight, Check, Pencil, Plus, Printer, Trash2, Wifi } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { PISOS, PISO_LABEL, antenaPorRenombrar, etiquetaPiso, nombreAntenaDeAula, type Piso } from '@/lib/inventario';
 import type { AntenaInv, Inventario } from '@/lib/inventario-server';
@@ -20,6 +21,7 @@ import { Estado } from '@/components/ui/estado';
 import { Cifra, Cifras } from '@/components/ui/cifra';
 import { Rotulo } from '@/components/ui/rotulo';
 import { Tarjeta } from '@/components/ui/tarjeta';
+import { Vacio } from '@/components/ui/vacio';
 import { ConfirmarEnLinea } from '@/components/ui/confirmar';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { OpcionesAulas, etiquetaAula, useAccion, useIndice, type FilaAula } from './comun';
@@ -65,6 +67,11 @@ export function Antenas({ inv }: { inv: Inventario }) {
         </div>
       </div>
 
+      {visibles.length === 0 && (
+        <Vacio icono={<Wifi />} titulo={soloPendientes ? 'Ninguna por renombrar' : 'Todavía no hay antenas'}>
+          {soloPendientes ? 'Todas tienen ya el nombre que les toca.' : 'Añade la primera con «Añadir antena».'}
+        </Vacio>
+      )}
       {orden
         .filter((p) => pisos.has(p))
         .map((piso) => (
@@ -79,17 +86,17 @@ export function Antenas({ inv }: { inv: Inventario }) {
                     <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
                       <div className="min-w-0 flex-1">
                         <p className="flex flex-wrap items-center gap-2 font-mono text-sm">
-                          <span className={porRenombrar ? 'text-zinc-500 line-through decoration-zinc-400 dark:text-zinc-400' : 'font-semibold text-zinc-900 dark:text-zinc-100'}>
+                          <span className={cn('min-w-0 wrap-anywhere', porRenombrar ? 'text-zinc-500 line-through decoration-zinc-400 dark:text-zinc-400' : 'font-semibold text-zinc-900 dark:text-zinc-100')}>
                             {a.nombreActual}
                           </span>
                           {porRenombrar && (
                             <>
-                              <ArrowRight aria-label="pasa a llamarse" className="size-4 text-zinc-400" />
-                              <span className="font-semibold text-zinc-900 dark:text-zinc-100">{a.nombreNuevo}</span>
+                              <ArrowRight aria-label="pasa a llamarse" className="size-4 shrink-0 text-zinc-400" />
+                              <span className="min-w-0 font-semibold wrap-anywhere text-zinc-900 dark:text-zinc-100">{a.nombreNuevo}</span>
                             </>
                           )}
                         </p>
-                        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
+                        <p className="mt-0.5 text-sm break-words text-zinc-500 dark:text-zinc-400">
                           {aula ? (
                             <Link href={`/gestion/inventario/aulas/${aula.aula.id}`} className="underline-offset-4 hover:underline">
                               {etiquetaAula(aula)}
