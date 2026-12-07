@@ -205,7 +205,7 @@ export function DashboardPanel({
               <XAxis dataKey="fecha" tick={EJE} tickLine={false} axisLine={false} />
               <YAxis allowDecimals={false} tick={EJE} tickLine={false} axisLine={false} />
               <Tooltip content={<TooltipCard />} cursor={CURSOR} />
-              <Area type="monotone" dataKey="total" name="Retrasos" stroke={SERIE} strokeWidth={2} fill="url(#gradPuntualidad)" />
+              <Area type="monotone" dataKey="total" name="Retrasos" stroke={SERIE} strokeWidth={2} fill="url(#gradPuntualidad)" isAnimationActive={false} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -220,7 +220,7 @@ export function DashboardPanel({
                 <XAxis dataKey="dia" tick={EJE} tickLine={false} axisLine={false} />
                 <YAxis allowDecimals={false} tick={EJE} tickLine={false} axisLine={false} />
                 <Tooltip content={<TooltipCard />} cursor={CURSOR} />
-                <Bar dataKey="total" name="Retrasos" radius={[6, 6, 0, 0]}>
+                <Bar dataKey="total" name="Retrasos" radius={[6, 6, 0, 0]} isAnimationActive={false}>
                   {datos.porDiaSemana.map((d) => (
                     <Cell key={d.dia} fill={d.total === maxDia ? SERIE : SERIE_SUAVE} />
                   ))}
@@ -238,7 +238,7 @@ export function DashboardPanel({
                 <XAxis dataKey="hora" tick={EJE} tickLine={false} axisLine={false} />
                 <YAxis allowDecimals={false} tick={EJE} tickLine={false} axisLine={false} />
                 <Tooltip content={<TooltipCard />} cursor={CURSOR} />
-                <Bar dataKey="total" name="Retrasos" fill={SERIE} radius={[4, 4, 0, 0]} />
+                <Bar dataKey="total" name="Retrasos" fill={SERIE} radius={[4, 4, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>

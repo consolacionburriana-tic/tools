@@ -92,6 +92,10 @@ const detalleVacio = (): Detalle => ({
   abierto: false,
 });
 
+// Lo que entra y sale en el formulario (la tarjeta de cada alumno, «Más datos»): corto y con
+// la curva fuerte (`--ease-fuerte`), porque se hace decenas de veces cada mañana.
+const MOVIMIENTO = { duration: 0.2, ease: [0.23, 1, 0.32, 1] } as const;
+
 const fechaCorta = (iso: string) => {
   try {
     return format(parseISO(iso), "d 'de' MMMM", { locale: es });
@@ -376,50 +380,43 @@ export function PuntualidadForm({
           )}
         </div>
 
-        <AnimatePresence>
-          {resultados.length > 0 && (
-            <motion.ul
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              id="pun-resultados"
-              role="listbox"
-              className={cn(claseTarjeta, 'divide-y divide-zinc-100 overflow-hidden dark:divide-zinc-800')}
-            >
-              {resultados.map((a, i) => {
-                const activo = i === resaltado;
-                return (
-                  <li key={a.eduStudentId} role="option" aria-selected={activo}>
-                    <button
-                      type="button"
-                      onClick={() => añadir(a)}
-                      onMouseEnter={() => setResaltado(i)}
-                      className={cn(
-                        'flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset',
-                        activo ? 'bg-zinc-100 dark:bg-zinc-800' : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/60',
-                      )}
-                    >
-                      <UserPlus aria-hidden className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400" />
-                      <span className="min-w-0 flex-1 text-sm font-medium break-words text-zinc-900 dark:text-zinc-100">
-                        {a.nombre}
-                      </span>
-                      <Etiqueta>{a.clase}</Etiqueta>
-                    </button>
-                  </li>
-                );
-              })}
-            </motion.ul>
-          )}
-          {!buscando && query.trim().length >= 2 && resultados.length === 0 && (
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="rounded-xl border border-dashed border-zinc-300 px-4 py-3 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"
-            >
-              Nadie de secundaria con ese nombre. (El módulo lleva solo secundaria.)
-            </motion.p>
-          )}
-        </AnimatePresence>
+        {/* Sin animación: los resultados cambian a cada tecla, y la lista que se iba
+            desvaneciendo al elegir seguía ocupando sitio y empujaba la tarjeta nueva. */}
+        {resultados.length > 0 && (
+          <ul
+            id="pun-resultados"
+            role="listbox"
+            className={cn(claseTarjeta, 'divide-y divide-zinc-100 overflow-hidden dark:divide-zinc-800')}
+          >
+            {resultados.map((a, i) => {
+              const activo = i === resaltado;
+              return (
+                <li key={a.eduStudentId} role="option" aria-selected={activo}>
+                  <button
+                    type="button"
+                    onClick={() => añadir(a)}
+                    onMouseEnter={() => setResaltado(i)}
+                    className={cn(
+                      'flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset',
+                      activo ? 'bg-zinc-100 dark:bg-zinc-800' : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/60',
+                    )}
+                  >
+                    <UserPlus aria-hidden className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400" />
+                    <span className="min-w-0 flex-1 text-sm font-medium break-words text-zinc-900 dark:text-zinc-100">
+                      {a.nombre}
+                    </span>
+                    <Etiqueta>{a.clase}</Etiqueta>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {!buscando && query.trim().length >= 2 && resultados.length === 0 && (
+          <p className="rounded-xl border border-dashed border-zinc-300 px-4 py-3 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+            Nadie de secundaria con ese nombre. (El módulo lleva solo secundaria.)
+          </p>
+        )}
         {resultados.length > 1 && (
           <p className="hidden text-xs text-zinc-500 sm:block dark:text-zinc-400">
             ↑ ↓ para moverte · Enter para añadir · se pueden añadir varios
@@ -437,10 +434,10 @@ export function PuntualidadForm({
               return (
                 <motion.div
                   key={e.alumno.eduStudentId}
-                  layout
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, height: 0 }}
+                  transition={MOVIMIENTO}
                   className={cn(
                     claseTarjeta,
                     'overflow-hidden',
@@ -515,6 +512,7 @@ export function PuntualidadForm({
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
+                        transition={MOVIMIENTO}
                         className="overflow-hidden"
                       >
                         <div className="space-y-3 border-t border-zinc-100 p-4 dark:border-zinc-800">
