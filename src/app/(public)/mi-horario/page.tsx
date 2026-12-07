@@ -89,16 +89,22 @@ export default async function MiHorarioPage({ searchParams }: { searchParams: Pr
             </Link>
           }
         >
-          {cubro
-            .slice(0, 4)
-            .map((s) => [`${fechaCortaSust(s.fecha)} ${hora(s.horaInicio)}`, s.grupos, s.aula].filter(Boolean).join(' · '))
-            .join(' — ')}
-          {cubro.length > 4 ? ` y ${cubro.length - 4} más` : ''}
+          {/* Una hora por línea: en una sola fila, con puntos y rayas, no había quien la leyera. */}
+          <ul className="mt-0.5 space-y-0.5">
+            {cubro.slice(0, 4).map((s, i) => (
+              <li key={i}>
+                {fechaCortaSust(s.fecha)}, a las {hora(s.horaInicio)}
+                {s.grupos ? ` en ${s.grupos}` : ''}
+                {s.aula ? `, ${s.aula}` : ''}
+              </li>
+            ))}
+            {cubro.length > 4 && <li>y {cubro.length - 4} más</li>}
+          </ul>
         </Aviso>
       )}
       {!profe ? (
         <Vacio icono={<UserX />} titulo="Tu correo no está enlazado a ningún profesor">
-          {user.email} no aparece en la BBDD central. Habla con TIC para que lo revisen.
+          <span className="[overflow-wrap:anywhere]">{user.email}</span> no aparece en la BBDD central. Habla con TIC para que lo revisen.
         </Vacio>
       ) : !periodo ? (
         <Vacio icono={<CalendarDays />} titulo="Todavía no hay ningún horario importado" />
