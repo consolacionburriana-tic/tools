@@ -281,7 +281,7 @@ export function Exportador({ periodoId, deProfeId }: { periodoId: string; deProf
                   onChange={(id) => setColores((prev) => ({ ...prev, [c.clave]: id }))}
                   etiqueta={c.etiqueta}
                 />
-                <span className="min-w-0 truncate text-sm text-zinc-700 dark:text-zinc-300">{c.etiqueta}</span>
+                <span className="min-w-0 text-sm break-words text-zinc-700 dark:text-zinc-300">{c.etiqueta}</span>
               </div>
             ))}
           </TarjetaCuerpo>
