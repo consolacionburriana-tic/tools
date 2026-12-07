@@ -33,6 +33,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
+  // En Android el teclado encoge la vista (como en iOS): lo fijado abajo sube con él.
+  interactiveWidget: 'resizes-content',
   // El color de la barra de estado sigue al tema del sistema para que se funda con la
   // cabecera de la app (blanca en claro, casi negra en oscuro). El azul de marca sigue
   // en `manifest.json`, que es lo que se ve al instalar y en el conmutador de apps.

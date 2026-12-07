@@ -131,6 +131,9 @@
   }
   html {
     @apply font-sans;
+    /* El hueco de la barra de desplazamiento siempre reservado: la página no se corre de lado
+       cuando una lista crece hasta desplazarse ni cuando un diálogo bloquea el scroll. */
+    scrollbar-gutter: stable;
     /* Que Safari no agrande la letra a su aire al girar el iPad. */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -213,6 +216,19 @@ button,
 [role='button'] {
   -webkit-user-select: none;
   user-select: none;
+}
+
+/* Campos a 16 px en el teléfono. Con menos, Safari del iPhone acerca la página al tocar un
+   campo y no la devuelve al salir. `Input`, `Textarea` y `Selector` ya lo hacen; esto cubre los
+   campos escritos a mano (horas, fechas, buscadores) y los que bajan la letra con `text-sm`.
+   Va fuera de @layer a propósito, para ganar a esas utilidades. Solo por debajo de `sm` y con
+   el dedo: en el iPad y en el ordenador cada campo conserva su tamaño. */
+@media (pointer: coarse) and (max-width: 639px) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='button'], [type='submit'], [type='reset']),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
 }
 
 /* Hundido sutil al pulsar. Deliberadamente SIN transición: el feedback tiene que
