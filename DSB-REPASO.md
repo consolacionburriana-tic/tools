@@ -1,0 +1,27 @@
+# DSB-REPASO · pulido de Emil (`/dsb-repaso-pulido-emil`)
+
+Modo en masa sobre la app entera: una pantalla (o módulo) cada vez, los 5 pasos (romper ·
+saltos · movil · animaciones · criterio), un commit por paso con cambios. Si la sesión se
+corta, se sigue por la primera casilla sin marcar.
+
+El paso 2 (saltos) se hace por lectura de código con su `CATALOG.md`: en la nube no hay app
+arrancada con sesión ni datos para medir con el script.
+
+## Hecho
+- [x] Base común (`src/components/ui/` y `globals.css`) — 8ba5d44
+- [x] Escritorio, login, sin acceso y paleta — 2039e31
+
+## Pendiente (de lo más diario a lo menos)
+- [ ] Sustituciones (gestión, `/sustituciones` y Mis sustituciones)
+- [ ] Mi horario y Horarios
+- [ ] Puntualidad (gestión y pública)
+- [ ] Tareas y Tableros
+- [ ] Registro ABC (gestión y `/registro-abc`)
+- [ ] Evaluaciones (gestión y encuesta)
+- [ ] Salidas (gestión y familias)
+- [ ] Licencias (gestión, familias y cobro)
+- [ ] Inventario y Dispositivos
+- [ ] Banco de libros
+- [ ] Nouvinguts, Alumnado, Profes, Cuaderno
+- [ ] Calendarios, Oratorios, Números, Educamos, Autoasm, Cuentas
+- [ ] Ajustes, Usuarios, Diseño

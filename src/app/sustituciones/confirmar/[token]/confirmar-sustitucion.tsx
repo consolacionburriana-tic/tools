@@ -160,7 +160,7 @@ function TarjetaHora({ h, destacada }: { h: HoraDeEnlace; destacada: boolean }) 
       </div>
       <div className="space-y-3 p-5">
         <div>
-          <p className="flex items-center gap-2 text-4xl font-semibold tracking-tight text-zinc-900 tabular-nums dark:text-zinc-50">
+          <p className="flex items-center gap-2 text-3xl font-semibold min-[360px]:text-4xl tracking-tight text-zinc-900 tabular-nums dark:text-zinc-50">
             <Clock aria-hidden className="size-6 text-zinc-400" />
             <span>
               {hora(h.horaInicio)} <span className="text-zinc-400">–</span> {hora(h.horaFin)}
@@ -178,7 +178,7 @@ function TarjetaHora({ h, destacada }: { h: HoraDeEnlace; destacada: boolean }) 
           <UserRound aria-hidden className="mt-0.5 size-5 shrink-0 text-zinc-500" />
           {h.enAula ? `Ya estás en el aula: te quedas con el grupo (falta ${h.cubreA}).` : `Cubres a ${h.cubreA}.`}
         </p>
-        {h.indicaciones && <p className="rounded-xl bg-blue-50 px-3 py-2 text-sm whitespace-pre-line text-blue-950 dark:bg-blue-500/10 dark:text-blue-100">{h.indicaciones}</p>}
+        {h.indicaciones && <p className="rounded-xl bg-blue-50 px-3 py-2 text-sm whitespace-pre-line wrap-anywhere text-blue-950 dark:bg-blue-500/10 dark:text-blue-100">{h.indicaciones}</p>}
         <a href={enlace} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: destacada ? 'default' : 'suave' }), 'w-full')}>
           <CalendarPlus aria-hidden /> Añadir a mi Google Calendar
         </a>

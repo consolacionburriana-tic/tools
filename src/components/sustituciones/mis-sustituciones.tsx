@@ -59,7 +59,7 @@ export function TarjetaMia({ s, hoy }: { s: MiSustitucion; hoy: string }) {
         </p>
       )}
       <p className="text-sm text-zinc-600 dark:text-zinc-300">{s.enAula ? `Ya estás en el aula: te quedas con el grupo (falta ${s.cubreA}).` : `Cubres a ${s.cubreA}.`}</p>
-      {s.indicaciones && <p className="rounded-xl bg-blue-50 px-3 py-2 text-sm whitespace-pre-line text-blue-950 dark:bg-blue-500/10 dark:text-blue-100">{s.indicaciones}</p>}
+      {s.indicaciones && <p className="rounded-xl bg-blue-50 px-3 py-2 text-sm whitespace-pre-line wrap-anywhere text-blue-950 dark:bg-blue-500/10 dark:text-blue-100">{s.indicaciones}</p>}
       <div className="flex flex-wrap gap-2">
         {!confirmada && (
           <Button onClick={() => void confirmar()} cargando={cargando}>

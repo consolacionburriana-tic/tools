@@ -80,7 +80,7 @@ export function Salidas({
             {importables.map((t) => (
               <div key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-zinc-900 dark:text-zinc-100">{t.nombre}</p>
+                  <p className="font-medium break-words text-zinc-900 dark:text-zinc-100">{t.nombre}</p>
                   <p className="text-sm text-zinc-500 dark:text-zinc-400">
                     {mayuscula(fechaLarga(t.fecha))} · {t.grupos.map((g) => g.etiqueta).join(', ')}
                   </p>

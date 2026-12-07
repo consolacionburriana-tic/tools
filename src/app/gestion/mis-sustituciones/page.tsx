@@ -25,7 +25,7 @@ export default async function MisSustitucionesPage() {
       <h1 className="sr-only">Mis sustituciones</h1>
       {!datos.profeId ? (
         <Vacio icono={<UserX />} titulo="Tu correo no está enlazado a ningún profe">
-          {user.email} no aparece en la BBDD central. Habla con TIC para que lo revisen.
+          <span className="wrap-anywhere">{user.email}</span> no aparece en la BBDD central. Habla con TIC para que lo revisen.
         </Vacio>
       ) : (
         <>

@@ -748,7 +748,7 @@ function FilaHora({
                     })}
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="w-28 shrink-0 truncate font-medium">{elegido.nombre}</span>
+                    <span className="w-28 shrink-0 truncate font-medium" title={elegido.nombre}>{elegido.nombre}</span>
                     <Franja rango={rango1} onCambiar={onRango1} etiqueta={`Franja de ${elegido.nombre}`} />
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-sm">
