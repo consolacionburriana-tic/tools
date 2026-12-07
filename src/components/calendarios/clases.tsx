@@ -194,6 +194,7 @@ export function PanelClases({ iniciales }: { iniciales: ClaseFila[] }) {
           </Casilla>
           <Input
             type="number"
+            inputMode="numeric"
             min={1}
             max={20}
             value={anios}
@@ -470,6 +471,9 @@ function DialogoProfe({
             type="email"
             inputMode="email"
             autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="done"
             autoComplete="off"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
