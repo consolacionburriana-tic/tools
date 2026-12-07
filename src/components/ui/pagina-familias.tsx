@@ -19,7 +19,7 @@ export function PaginaFamilias({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+    <div className="min-h-dvh bg-zinc-50 dark:bg-zinc-950">
       <main className={cn('anim-stagger mx-auto w-full max-w-xl px-4 pt-8 pb-16', className)}>
         <div className="mb-6 flex flex-col items-center text-center">
           <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-zinc-200/70 dark:ring-zinc-800">

@@ -92,11 +92,14 @@ export function TarjetaEnlace({
           {icono}
         </span>
       )}
-      <span className="min-w-0 flex-1">
-        <span className="block font-semibold text-zinc-900 dark:text-zinc-100">{titulo}</span>
-        {descripcion && <span className="mt-0.5 block text-sm text-zinc-500 dark:text-zinc-400">{descripcion}</span>}
+      {/* En el móvil, lo de `extra` baja bajo la frase para no estrujar el título. */}
+      <span className="flex min-w-0 flex-1 flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-zinc-900 dark:text-zinc-100">{titulo}</span>
+          {descripcion && <span className="mt-0.5 block text-sm text-zinc-500 dark:text-zinc-400">{descripcion}</span>}
+        </span>
+        {extra}
       </span>
-      {extra}
       <NavPending />
       <ChevronRight
         aria-hidden

@@ -1,5 +1,6 @@
 'use client';
 
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
@@ -16,6 +17,35 @@ const SEGMENTO =
   'inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3.5 text-sm whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-4 [&_svg]:shrink-0';
 const ACTIVO = 'bg-white font-semibold text-zinc-900 shadow-sm dark:bg-zinc-950 dark:text-zinc-100';
 const INACTIVO = 'font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100';
+
+/**
+ * Cuando la pista no cabe y se desplaza, difumina el lado por el que queda algo: sin eso, la
+ * última opción se corta en seco contra el borde y no parece que se pueda deslizar.
+ */
+function useDifuminado<E extends HTMLElement>() {
+  const ref = useRef<E>(null);
+  const [lados, setLados] = useState({ inicio: false, fin: false });
+  const medir = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const inicio = el.scrollLeft > 1;
+    const fin = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+    setLados((l) => (l.inicio === inicio && l.fin === fin ? l : { inicio, fin }));
+  }, []);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [medir]);
+  const mascara =
+    lados.inicio || lados.fin
+      ? `linear-gradient(to right, ${lados.inicio ? 'transparent, black 2rem' : 'black'}, ${lados.fin ? 'black calc(100% - 2rem), transparent' : 'black'})`
+      : undefined;
+  return { ref, onScroll: medir, style: mascara ? { maskImage: mascara, WebkitMaskImage: mascara } : undefined };
+}
 
 export interface OpcionSegmentado<T extends string> {
   valor: T;
@@ -54,8 +84,9 @@ export function Segmentado<T extends string>({
   disabled?: boolean;
   className?: string;
 }) {
+  const difuminado = useDifuminado<HTMLDivElement>();
   return (
-    <div role="group" aria-label={etiqueta} className={cn(PISTA, lleno ? 'flex w-full' : 'inline-flex', className)}>
+    <div role="group" aria-label={etiqueta} {...difuminado} className={cn(PISTA, lleno ? 'flex w-full' : 'inline-flex', className)}>
       {opciones.map((o) => {
         const activo = o.valor === valor;
         return (
@@ -113,8 +144,9 @@ export function Secciones({
   const casa = (href: string) => ruta === href || ruta.startsWith(`${href}/`);
   const mejor = secciones.filter((s) => casa(s.href)).sort((a, b) => b.href.length - a.href.length)[0];
   const activa = (s: Seccion) => s === mejor;
+  const difuminado = useDifuminado<HTMLElement>();
   return (
-    <nav aria-label={etiqueta} className={cn(PISTA, 'inline-flex', className)}>
+    <nav aria-label={etiqueta} {...difuminado} className={cn(PISTA, 'inline-flex', className)}>
       {secciones.map((s) => {
         const es = activa(s);
         return (

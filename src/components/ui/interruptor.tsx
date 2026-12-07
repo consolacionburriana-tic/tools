@@ -9,7 +9,7 @@ function Pista({ activo }: { activo: boolean }) {
       aria-hidden
       className={cn('relative h-6 w-10 shrink-0 rounded-full transition-colors', activo ? 'bg-blue-600' : 'bg-zinc-300 dark:bg-zinc-600')}
     >
-      <span className={cn('absolute top-0.5 size-5 rounded-full bg-white shadow transition-all', activo ? 'left-[1.125rem]' : 'left-0.5')} />
+      <span className={cn('absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform duration-150 ease-fuerte', activo && 'translate-x-4')} />
     </span>
   );
 }

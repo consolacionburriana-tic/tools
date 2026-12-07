@@ -3,7 +3,8 @@
 // El escritorio de /gestion (ficha: docs/03-escritorio-admin.md). Pensado primero para el iPad en
 // horizontal, que es como se usa casi siempre: saludo con las cifras, lo que pide atención hoy,
 // «Tu día» en grande y el resto de herramientas en grupos, a tres columnas. En el móvil todo va
-// en una; en el iPad en vertical, a dos. El buscador encuentra cualquier herramienta («/» o ⌘K).
+// en una; en el iPad en vertical, a dos. El buscador encuentra cualquier herramienta («/»; ⌘K es
+// de la paleta, que sirve en todo /gestion).
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -27,6 +28,7 @@ import { ACENTO_GRUPO, ICONOS_MODULO, acentoDe } from '@/components/ui/icono-mod
 import { Estado, type TonoEstado } from '@/components/ui/estado';
 import { Input } from '@/components/ui/input';
 import { Rotulo } from '@/components/ui/rotulo';
+import { Vacio } from '@/components/ui/vacio';
 import { claseTarjeta } from '@/components/ui/tarjeta';
 import { FiestaDePantalla } from '@/components/ui/estallido';
 
@@ -111,11 +113,13 @@ export function Escritorio({
   const buscador = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
-  // «/» o ⌘K / Ctrl+K llevan al buscador desde cualquier parte de la pantalla.
+  // «/» lleva al buscador desde cualquier parte de la pantalla. ⌘K / Ctrl+K no: abre la paleta
+  // (components/paleta), y si también enfocara esto harían dos cosas a la vez.
   useEffect(() => {
     function alPulsar(e: KeyboardEvent) {
-      const escribiendo = e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
-      if ((e.key === '/' && !escribiendo) || (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey))) {
+      const escribiendo =
+        e.target instanceof HTMLElement && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable);
+      if (e.key === '/' && !escribiendo && !e.metaKey && !e.ctrlKey && !e.altKey) {
         e.preventDefault();
         buscador.current?.focus();
       }
@@ -355,10 +359,12 @@ function Tesela({ h }: { h: Herramienta }) {
       )}
     >
       <span className="flex items-start justify-between gap-2">
-        <span className={cn('flex h-11 w-11 items-center justify-center rounded-xl', acentoDe(h.icono, h.grupo))}>
+        <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl', acentoDe(h.icono, h.grupo))}>
           <Icono className="h-5.5 w-5.5" />
         </span>
-        <Insignia badge={h.badge} />
+        {/* En una tesela de 170 px no cabe «12 vencidas · 3 para hoy · 1 para mañana»: aquí va solo
+            lo más urgente, y la frase entera ya sale arriba, en «Ahora». */}
+        <Insignia badge={h.badge && { ...h.badge, texto: h.badge.texto.split(' · ')[0] }} />
       </span>
       <span className="min-w-0">
         <span className="flex items-center gap-1.5 font-semibold text-zinc-900 dark:text-zinc-100">
@@ -486,11 +492,7 @@ function GrupoPanel({ grupo, lista }: { grupo: Exclude<Grupo, 'dia'>; lista: Her
 
 function Resultados({ resultados, consulta }: { resultados: Herramienta[]; consulta: string }) {
   if (resultados.length === 0) {
-    return (
-      <p className="rounded-2xl border border-dashed border-zinc-300 bg-white px-4 py-10 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">
-        Ninguna herramienta casa con «{consulta.trim()}».
-      </p>
-    );
+    return <Vacio icono={<Search />} titulo={`Ninguna herramienta casa con «${consulta.trim()}»`} />;
   }
   return (
     <section aria-label="Resultados de la búsqueda" className="space-y-3">
@@ -500,7 +502,10 @@ function Resultados({ resultados, consulta }: { resultados: Herramienta[]; consu
       </Rotulo>
       <ul className={cn(claseTarjeta, 'grid gap-x-4 overflow-hidden md:grid-cols-2')}>
         {resultados.map((h) => (
-          <li key={h.clave} className="border-b border-zinc-100 last:border-b-0 dark:border-zinc-800">
+          <li
+            key={h.clave}
+            className="border-b border-zinc-100 last:border-b-0 md:[&:nth-last-child(2):nth-child(odd)]:border-b-0 dark:border-zinc-800"
+          >
             <Fila h={h} conGrupo />
           </li>
         ))}

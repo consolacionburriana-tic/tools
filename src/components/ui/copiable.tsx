@@ -80,10 +80,20 @@ export function Copiable({ valor, children, etiqueta, className = '', mono, mult
         mono ? 'font-mono tabular-nums' : ''
       } ${className}`}
     >
-      <span
-        className={`min-w-0 ${multilinea ? '' : 'truncate'} ${copiado ? 'text-emerald-600 dark:text-emerald-400' : ''}`}
-      >
-        {copiado ? 'copiado' : (children ?? valor)}
+      {/* El valor y «copiado» ocupan la misma casilla: el botón no cambia de ancho al copiar. */}
+      <span className="grid min-w-0 grid-cols-[minmax(0,1fr)]">
+        <span className={`col-start-1 row-start-1 min-w-0 ${multilinea ? '' : 'truncate'} ${copiado ? 'invisible' : ''}`}>
+          {children ?? valor}
+        </span>
+        <span
+          aria-hidden
+          className={`col-start-1 row-start-1 truncate text-emerald-600 dark:text-emerald-400 ${copiado ? '' : 'invisible'}`}
+        >
+          copiado
+        </span>
+      </span>
+      <span aria-live="polite" className="sr-only">
+        {copiado ? 'Copiado' : ''}
       </span>
       {copiado ? (
         <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -153,15 +163,21 @@ export function CopiarLista({
         temporizador.current = setTimeout(() => setCopiado(false), 1400);
       }}
     >
-      {copiado ? (
-        <>
-          <Check className="text-emerald-600 dark:text-emerald-400" /> Copiado
-        </>
-      ) : (
-        <>
+      {/* Las dos caras en la misma casilla: el botón no encoge al decir «Copiado». */}
+      <span className="grid">
+        <span className={`col-start-1 row-start-1 inline-flex items-center gap-2 ${copiado ? 'invisible' : ''}`}>
           <Copy /> {etiqueta} ({valores.length})
-        </>
-      )}
+        </span>
+        <span
+          aria-hidden
+          className={`col-start-1 row-start-1 inline-flex items-center justify-center gap-2 ${copiado ? '' : 'invisible'}`}
+        >
+          <Check className="text-emerald-600 dark:text-emerald-400" /> Copiado
+        </span>
+      </span>
+      <span aria-live="polite" className="sr-only">
+        {copiado ? 'Copiado' : ''}
+      </span>
     </Button>
   );
 }

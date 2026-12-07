@@ -31,7 +31,7 @@ export function Progreso({
         className="h-1.5 min-w-12 flex-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
       >
         <div
-          className={cn('h-full rounded-full transition-all duration-300', lleno ? 'bg-emerald-500' : 'bg-blue-600 dark:bg-blue-500')}
+          className={cn('h-full rounded-full transition-[width,background-color] duration-300 ease-fuerte', lleno ? 'bg-emerald-500' : 'bg-blue-600 dark:bg-blue-500')}
           style={{ width: `${pct}%` }}
         />
       </div>

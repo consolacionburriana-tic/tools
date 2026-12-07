@@ -100,7 +100,7 @@ function Insignia({ children, animar }: { children: React.ReactNode; animar?: bo
       aria-hidden
       className={cn(
         'flex size-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300 [&_svg]:size-6',
-        animar && 'animate-in zoom-in-50 fade-in duration-300 motion-reduce:animate-none',
+        animar && 'animate-in zoom-in-90 fade-in duration-300 ease-fuerte motion-reduce:animate-none',
       )}
     >
       {children}
@@ -347,7 +347,7 @@ function Hecho({
             <Icono className="size-4 shrink-0 text-blue-600 dark:text-blue-300" />
             <span className="truncate">{archivo.nombre}</span>
           </span>
-          <ArrowRight className="size-4 shrink-0 text-blue-600 motion-safe:animate-pulse dark:text-blue-300" />
+          <ArrowRight className="size-4 shrink-0 text-blue-600 dark:text-blue-300" />
           <span className="flex shrink-0 items-center gap-1.5 rounded-lg border border-dashed border-blue-300 px-2.5 py-1.5 text-blue-700 dark:border-blue-500/40 dark:text-blue-200">
             <Folder className="size-4" />
             Tu carpeta

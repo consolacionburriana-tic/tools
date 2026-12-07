@@ -119,7 +119,7 @@ export function PaginaModulo({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 print:min-h-0 print:bg-white">
+    <div className="min-h-dvh bg-zinc-50 dark:bg-zinc-950 print:min-h-0 print:bg-white">
       <CabeceraModulo modulo={modulo} titulo={titulo} accion={accion} aviso={aviso} ancho={ancho} />
       <main className={cn('mx-auto w-full px-4 pt-5 pb-20 sm:px-6 print:max-w-none print:p-0', ANCHO_PAGINA[ancho])}>
         {secciones && secciones.length > 1 && <Secciones secciones={secciones} className="mb-5 print:hidden" />}
@@ -161,7 +161,7 @@ export function TituloPagina({
     <div className={cn('mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-3', className)}>
       <div className="min-w-0">
         {antes && <div className="mb-1 text-sm text-zinc-500 dark:text-zinc-400">{antes}</div>}
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">{children}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight break-words text-zinc-900 dark:text-zinc-100">{children}</h1>
         {descripcion && <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{descripcion}</p>}
       </div>
       {acciones && <div className="flex flex-wrap items-center gap-2">{acciones}</div>}

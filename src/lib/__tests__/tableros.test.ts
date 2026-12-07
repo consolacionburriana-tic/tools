@@ -78,6 +78,11 @@ describe('personas y enlaces', () => {
     expect(iniciales('Ana Pérez Gil')).toBe('AP');
     expect(iniciales('David')).toBe('DA');
     expect(iniciales('', 'tic@colegio.es')).toBe('TI');
+    expect(iniciales('María de la Cruz')).toBe('MC');
+    expect(iniciales('🦊 Fox')).toBe('FO');
+    expect(iniciales("Seán O'Brien")).toBe('SO');
+    expect(iniciales('  dana  ')).toBe('DA');
+    expect(iniciales('Ben Smith')).toBe('BS');
   });
 
   it('normaliza lo que se pega', () => {

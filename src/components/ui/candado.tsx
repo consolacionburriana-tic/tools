@@ -74,7 +74,7 @@ export function Candado({
         cerrar();
       }}
     >
-      <LockOpen aria-hidden /> Editando · bloquear
+      <LockOpen aria-hidden /> Bloquear
     </Button>
   ) : (
     <Button
@@ -88,7 +88,7 @@ export function Candado({
         abrir();
       }}
     >
-      <Lock aria-hidden /> Bloqueado · desbloquear
+      <Lock aria-hidden /> Desbloquear
     </Button>
   );
 }
