@@ -3,7 +3,7 @@
 // Planificar: el asistente. Semana a semana, los huecos de quien lo lleva y quién cabe en
 // cada uno (con la materia y el profe que pierde la hora y sus avisos). Dos
 // toques por sesión: el hueco y la clase. Ficha: docs/26-oratorios.md
-import { ArrowRightLeft, BookOpen, BookOpenText, CalendarClock, CalendarOff, ChevronLeft, ChevronRight, Check, CheckCheck, Link2, Plus, Sparkles, Target, Trash2, X } from 'lucide-react';
+import { ArrowRightLeft, BookOpen, BookOpenText, CalendarClock, CalendarOff, ChevronLeft, ChevronRight, Check, CheckCheck, Link2, Plus, Sparkles, Square, SquareCheck, Target, Trash2, X } from 'lucide-react';
 import { Fragment, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from '@/components/ui/dialog';
@@ -808,7 +808,12 @@ function DialogoHueco({
                 )}
               >
                 <span className="flex items-center gap-2">
-                  {juntando && <span aria-hidden>{marcadas.includes(c.clave) ? '☑️' : '⬜'}</span>}
+                  {juntando &&
+                    (marcadas.includes(c.clave) ? (
+                      <SquareCheck className="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden />
+                    ) : (
+                      <Square className="h-5 w-5 shrink-0 text-zinc-400" aria-hidden />
+                    ))}
                   <b className="text-base">{etiquetaClase(c.clase)}</b>
                   <span className="text-xs text-zinc-500 tabular-nums">
                     {horaBonita(c.hora.horaInicio)}–{horaBonita(c.hora.horaFin)}

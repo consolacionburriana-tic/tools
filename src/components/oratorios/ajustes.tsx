@@ -129,7 +129,7 @@ export function Ajustes({ e }: { e: Estado }) {
         <h2 className="text-base font-semibold">Qué le llega al profe y cuándo</h2>
         <div className={cn(claseTarjeta, 'space-y-1 p-3 text-sm')}>
           <p>
-            <b>Al confirmar</b> · con «Confirmar y enviar invitación», Google manda la invitación al profe y con ella te confirma (✅ verde en la app). Con «Solo confirmar», el evento aparece en su calendario sin correo.
+            <b>Al confirmar</b> · con «Confirmar y enviar invitación», Google manda la invitación al profe y con ella te confirma (sale «Aceptada» en verde). Con «Solo confirmar», el evento aparece en su calendario sin correo.
           </p>
           <p>
             <b>3, 7 o 10 días antes</b> (por defecto {diasAviso}, según el tipo) · sale tu correo con tu texto. También puedes mandarlo ya con 📨 en Sesiones.
