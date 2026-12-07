@@ -213,7 +213,12 @@ export function tildesProbables(texto: string): string {
 export function iniciales(nombre: string | null | undefined, email?: string | null): string {
   const limpio = (nombre ?? '').trim();
   if (limpio) {
-    const trozos = limpio.split(/\s+/).filter((t) => /\p{L}/u.test(t));
+    // Solo las letras de cada palabra (un emoji o un signo delante no rompen el círculo) y sin
+    // partículas: «María de la Cruz» es MC, no MD.
+    const trozos = limpio
+      .split(/\s+/)
+      .map((t) => t.match(/\p{L}/gu)?.join('') ?? '')
+      .filter((t, i) => t && !(i > 0 && PARTICULAS.has(t.toLowerCase())));
     if (trozos.length >= 2) return (trozos[0][0] + trozos[1][0]).toUpperCase();
     if (trozos.length === 1) return trozos[0].slice(0, 2).toUpperCase();
   }

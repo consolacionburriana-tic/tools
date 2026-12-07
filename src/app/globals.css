@@ -46,6 +46,10 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* Curvas de movimiento (las de serie se quedan flojas): `ease-fuerte` para lo que entra o
+     sale, `ease-hoja` para las hojas que suben desde abajo o entran por un lado. */
+  --ease-fuerte: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-hoja: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root {
@@ -127,6 +131,16 @@
   }
   html {
     @apply font-sans;
+    /* Que Safari no agrande la letra a su aire al girar el iPad. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  /* Títulos sin una palabra suelta en la última línea; párrafos sin huérfanas. */
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 }
 /* ── Animaciones de entrada (sencillas pero bellas) ─────────────────────────
@@ -137,20 +151,19 @@
   to { opacity: 1; transform: translateY(0); }
 }
 .anim-up {
-  animation: anim-up-kf 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: anim-up-kf 0.3s var(--ease-fuerte) both;
 }
+/* Pantallas que se abren muchas veces al día: entrada corta y escalonado de 40 ms que se
+   corta en el sexto hijo, para que nada espere más de un cuarto de segundo. */
 .anim-stagger > * {
-  animation: anim-up-kf 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: anim-up-kf 0.3s var(--ease-fuerte) both;
 }
-.anim-stagger > *:nth-child(1) { animation-delay: 0.03s; }
-.anim-stagger > *:nth-child(2) { animation-delay: 0.09s; }
-.anim-stagger > *:nth-child(3) { animation-delay: 0.15s; }
-.anim-stagger > *:nth-child(4) { animation-delay: 0.21s; }
-.anim-stagger > *:nth-child(5) { animation-delay: 0.27s; }
-.anim-stagger > *:nth-child(6) { animation-delay: 0.33s; }
-.anim-stagger > *:nth-child(7) { animation-delay: 0.39s; }
-.anim-stagger > *:nth-child(8) { animation-delay: 0.45s; }
-.anim-stagger > *:nth-child(n + 9) { animation-delay: 0.5s; }
+.anim-stagger > *:nth-child(1) { animation-delay: 0.02s; }
+.anim-stagger > *:nth-child(2) { animation-delay: 0.06s; }
+.anim-stagger > *:nth-child(3) { animation-delay: 0.1s; }
+.anim-stagger > *:nth-child(4) { animation-delay: 0.14s; }
+.anim-stagger > *:nth-child(5) { animation-delay: 0.18s; }
+.anim-stagger > *:nth-child(n + 6) { animation-delay: 0.22s; }
 @media (prefers-reduced-motion: reduce) {
   .anim-up, .anim-stagger > * { animation: none; }
 }
@@ -194,6 +207,12 @@ label[for],
 summary {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+/* Mantener el dedo en un botón no selecciona su texto (los enlaces y el contenido, sí). */
+button,
+[role='button'] {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* Hundido sutil al pulsar. Deliberadamente SIN transición: el feedback tiene que
