@@ -13,7 +13,7 @@ arrancada con sesión ni datos para medir con el script.
 
 ## Pendiente (de lo más diario a lo menos)
 - [x] Sustituciones (gestión, `/sustituciones` y Mis sustituciones)
-- [ ] Mi horario y Horarios
+- [x] Mi horario y Horarios (móvil, animaciones y criterio: sin cambios que hacer)
 - [ ] Puntualidad (gestión y pública)
 - [ ] Tareas y Tableros
 - [ ] Registro ABC (gestión y `/registro-abc`)
