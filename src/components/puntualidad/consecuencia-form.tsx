@@ -91,8 +91,8 @@ export function ConsecuenciaForm({
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-        <div className="flex items-center gap-2">
-          <h1 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">{consecuencia.alumno}</h1>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <h1 className="min-w-0 text-lg font-semibold break-words text-zinc-900 dark:text-zinc-100">{consecuencia.alumno}</h1>
           <Etiqueta>{consecuencia.clase}</Etiqueta>
         </div>
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
@@ -103,10 +103,10 @@ export function ConsecuenciaForm({
           <ul className="mt-4 divide-y divide-zinc-100 overflow-hidden rounded-xl border border-zinc-100 dark:divide-zinc-800 dark:border-zinc-800">
             {consecuencia.retrasos.map((r, i) => (
               <li key={`${r.fecha}-${i}`} className="flex items-baseline gap-3 px-3 py-2 text-sm">
-                <span className="w-40 shrink-0 capitalize text-zinc-700 dark:text-zinc-200">{fmt(r.fecha, 'EEE d MMM')}</span>
-                <span className="tabular-nums text-zinc-500">{r.hora}</span>
-                <span className="min-w-0 flex-1 truncate text-zinc-400">{r.asignatura ?? 'sin asignatura'}</span>
-                {r.profe && <span className="hidden shrink-0 text-xs text-zinc-400 sm:block">{r.profe}</span>}
+                <span className="w-24 shrink-0 capitalize text-zinc-700 dark:text-zinc-200">{fmt(r.fecha, 'EEE d MMM')}</span>
+                <span className="shrink-0 tabular-nums text-zinc-500 dark:text-zinc-400">{r.hora}</span>
+                <span className="min-w-0 flex-1 break-words text-zinc-500 dark:text-zinc-400">{r.asignatura ?? 'sin asignatura'}</span>
+                {r.profe && <span className="hidden max-w-40 shrink-0 text-right text-xs break-words text-zinc-500 sm:block dark:text-zinc-400">{r.profe}</span>}
               </li>
             ))}
           </ul>

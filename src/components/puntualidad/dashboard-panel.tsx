@@ -54,7 +54,7 @@ function Ranking({ filas, total }: { filas: { nombre: string; valor: number }[];
       {filas.slice(0, 8).map((f) => (
         <li key={f.nombre} className="space-y-1">
           <div className="flex items-baseline justify-between gap-2 text-sm">
-            <span className="min-w-0 truncate text-zinc-700 dark:text-zinc-200">{f.nombre}</span>
+            <span className="min-w-0 break-words text-zinc-700 dark:text-zinc-200">{f.nombre}</span>
             <span className="shrink-0 font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">{f.valor}</span>
           </div>
           <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
@@ -167,13 +167,13 @@ export function DashboardPanel({
           icono={<Clock />}
           etiqueta="Retrasos"
           valor={datos.total}
-          nota={`${datos.noJustificados} sin justificar · ${datos.justificados} justificados`}
+          nota={`${datos.noJustificados} sin justificar · ${datos.justificados} ${datos.justificados === 1 ? 'justificado' : 'justificados'}`}
         />
         <Cifra
           icono={<Users />}
           etiqueta="Alumnos distintos"
           valor={datos.alumnosDistintos}
-          nota={datos.total > 0 ? `${(datos.total / Math.max(1, datos.alumnosDistintos)).toFixed(1)} de media` : undefined}
+          nota={datos.total > 0 ? `${(datos.total / Math.max(1, datos.alumnosDistintos)).toLocaleString('es-ES', { maximumFractionDigits: 1 })} de media` : undefined}
         />
         <Cifra
           icono={<CalendarDays />}
@@ -273,12 +273,12 @@ export function DashboardPanel({
                   href={`/gestion/puntualidad/alumno/${a.eduStudentId}`}
                   className="-mx-2 flex min-h-11 items-center gap-2 rounded-lg px-2 py-2 text-sm transition-colors outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:bg-zinc-800/60"
                 >
-                  <span className="min-w-0 flex-1 truncate text-zinc-800 dark:text-zinc-200">{a.alumno}</span>
+                  <span className="min-w-0 flex-1 break-words text-zinc-800 dark:text-zinc-200">{a.alumno}</span>
                   <Etiqueta>{a.clase}</Etiqueta>
-                  <span className="w-8 shrink-0 text-right font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
+                  <span className="min-w-8 shrink-0 text-right font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
                     {a.total}
                   </span>
-                  <span className="w-24 shrink-0 text-right text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
+                  <span className="min-w-24 shrink-0 text-right text-xs whitespace-nowrap text-zinc-500 tabular-nums dark:text-zinc-400">
                     {a.noJustificados} sin justificar
                   </span>
                 </Link>

@@ -31,8 +31,8 @@ function Barras({ filas }: { filas: { nombre: string; valor: number }[] }) {
       {filas.map((f) => (
         <li key={f.nombre} className="space-y-1">
           <div className="flex items-baseline justify-between gap-2 text-sm">
-            <span className="min-w-0 truncate text-zinc-700 dark:text-zinc-200">{f.nombre}</span>
-            <span className="tabular-nums font-semibold text-zinc-900 dark:text-zinc-100">{f.valor}</span>
+            <span className="min-w-0 break-words text-zinc-700 dark:text-zinc-200">{f.nombre}</span>
+            <span className="shrink-0 tabular-nums font-semibold text-zinc-900 dark:text-zinc-100">{f.valor}</span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
             <div className="h-full rounded-full bg-[var(--datos-1)]" style={{ width: `${(f.valor / max) * 100}%` }} />
@@ -128,7 +128,7 @@ export default async function FichaAlumnoPage({ params }: { params: Promise<{ id
                 <span className="font-medium text-zinc-800 dark:text-zinc-100">
                   {c.fecha ? `Sin patio el ${fmt(c.fecha, 'EEE d MMM')}` : 'Pendiente de fecha'}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-xs text-zinc-500 dark:text-zinc-400">{c.motivo}</span>
+                <span className="min-w-0 flex-1 break-words text-xs text-zinc-500 dark:text-zinc-400">{c.motivo}</span>
                 {c.cumplida && (
                   <Estado tono="ok">cumplida</Estado>
                 )}
@@ -152,12 +152,12 @@ export default async function FichaAlumnoPage({ params }: { params: Promise<{ id
                 <span className="w-32 shrink-0 capitalize text-zinc-700 dark:text-zinc-200">{fmt(r.fecha)}</span>
                 <span className="w-14 shrink-0 tabular-nums text-zinc-500">{r.hora}</span>
                 <span className="w-20 shrink-0 text-xs text-zinc-500 dark:text-zinc-400">{formatoRetraso(r.minutosRetraso)}</span>
-                <span className="min-w-0 flex-1 truncate text-zinc-500">{r.asignatura ?? 'sin asignatura'}</span>
+                <span className="min-w-0 flex-1 break-words text-zinc-500 dark:text-zinc-400">{r.asignatura ?? 'sin asignatura'}</span>
                 {r.justificado && (
                   <Estado tono="ok">{labelJustificacion(r.justificacionTipo) || 'justificado'}</Estado>
                 )}
                 {r.subeAClase && <span className="text-xs text-zinc-500 dark:text-zinc-400">sube a clase</span>}
-                {r.observaciones && <span className="w-full text-xs text-zinc-500 dark:text-zinc-400">{r.observaciones}</span>}
+                {r.observaciones && <span className="w-full text-xs wrap-anywhere text-zinc-500 dark:text-zinc-400">{r.observaciones}</span>}
               </li>
             ))}
           </ul>

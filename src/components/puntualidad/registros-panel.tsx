@@ -163,19 +163,19 @@ export function RegistrosPanel({
                 <ul className={cn(claseTarjeta, 'divide-y divide-zinc-100 overflow-hidden dark:divide-zinc-800')}>
                   {delDia.map((f) => (
                     <li key={f.id}>
-                      <div className="flex items-center gap-3 px-4 py-2.5">
+                      <div className="flex items-start gap-3 px-4 py-2.5">
                         <div className="w-12 shrink-0 text-sm text-zinc-600 tabular-nums dark:text-zinc-400">{f.hora}</div>
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                             <Link
                               href={`/gestion/puntualidad/alumno/${f.eduStudentId}`}
-                              className="truncate rounded text-sm font-medium text-zinc-900 underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-zinc-100"
+                              className="min-w-0 break-words rounded text-sm font-medium text-zinc-900 underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-zinc-100"
                             >
                               {f.alumno}
                             </Link>
                             <Etiqueta>{f.clase}</Etiqueta>
                           </div>
-                          <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">
+                          <p className="text-sm break-words text-zinc-500 dark:text-zinc-400">
                             {f.asignatura ?? 'sin asignatura'}
                             {f.minutosRetraso > 0 && ` · ${formatoRetraso(f.minutosRetraso)} tarde`}
                             {f.profe && ` · ${f.profe}`}

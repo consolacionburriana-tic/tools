@@ -25,6 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Interruptor } from '@/components/ui/interruptor';
 import { Rotulo } from '@/components/ui/rotulo';
 import { claseTarjeta, Tarjeta } from '@/components/ui/tarjeta';
+import { Vacio } from '@/components/ui/vacio';
 import type { AlumnoBusqueda, ConsecuenciaFila } from '@/lib/puntualidad-server';
 
 const fmt = (iso: string, patron = 'EEE d MMM') => {
@@ -96,19 +97,19 @@ export function ConsecuenciasPanel({
     ];
     return (
       <li>
-        <div className="flex items-center gap-3 px-4 py-2.5">
+        <div className="flex items-start gap-3 px-4 py-2.5">
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <Link
                 href={`/gestion/puntualidad/alumno/${c.eduStudentId}`}
-                className="truncate rounded text-sm font-medium text-zinc-900 underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-zinc-100"
+                className="min-w-0 break-words rounded text-sm font-medium text-zinc-900 underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-zinc-100"
               >
                 {c.alumno}
               </Link>
               <Etiqueta>{c.clase}</Etiqueta>
               {c.origen === 'manual' && <Etiqueta>a mano</Etiqueta>}
             </div>
-            <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">
+            <p className="text-sm break-words text-zinc-500 dark:text-zinc-400">
               {c.fecha ? `Sin patio el ${fmt(c.fecha)}` : 'Sin fecha todavía'}
               {c.motivo ? ` · ${c.motivo}` : ''}
             </p>
@@ -157,7 +158,7 @@ export function ConsecuenciasPanel({
                   <li key={`${r.fecha}-${i}`} className="flex gap-3">
                     <span className="w-24 shrink-0 capitalize">{fmt(r.fecha)}</span>
                     <span className="tabular-nums">{r.hora}</span>
-                    <span className="truncate">{r.asignatura ?? 'sin asignatura'}</span>
+                    <span className="min-w-0 break-words">{r.asignatura ?? 'sin asignatura'}</span>
                   </li>
                 ))}
               </ul>
@@ -190,7 +191,7 @@ export function ConsecuenciasPanel({
               onChange={(v) => patch(c.id, { avisadaEducamos: v })}
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm text-zinc-500 dark:text-zinc-400">
+              <span className="min-w-0 text-sm wrap-anywhere text-zinc-500 dark:text-zinc-400">
                 {c.avisoEnviadoAt ? 'Aviso enviado al tutor/a' : 'Sin aviso por correo'}
                 {c.fijadaPorEmail ? ` · fecha puesta por ${c.fijadaPorEmail}` : ''}
               </span>
@@ -226,9 +227,7 @@ export function ConsecuenciasPanel({
           {pendientes.length > 0 && <Estado tono="aviso">{pendientes.length}</Estado>}
         </Rotulo>
         {pendientes.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-zinc-300 bg-white py-8 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">
-            Nada pendiente: todas tienen día puesto.
-          </p>
+          <Vacio className="py-8" titulo="Nada pendiente: todas tienen día puesto." />
         ) : (
           <ul className={cn(claseTarjeta, 'divide-y divide-zinc-100 overflow-hidden dark:divide-zinc-800')}>
             {pendientes.map((c) => (
@@ -241,9 +240,7 @@ export function ConsecuenciasPanel({
       <section className="space-y-2">
         <Rotulo className="px-1">Con fecha · {puestas.length}</Rotulo>
         {puestas.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-zinc-300 bg-white py-8 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">
-            Todavía ninguna.
-          </p>
+          <Vacio className="py-8" titulo="Todavía ninguna." />
         ) : (
           <ul className={cn(claseTarjeta, 'divide-y divide-zinc-100 overflow-hidden dark:divide-zinc-800')}>
             {puestas.map((c) => (
@@ -316,7 +313,7 @@ function NuevaConsecuencia({ onCreada }: { onCreada: () => void }) {
     <Tarjeta className="space-y-3 p-4">
       {alumno ? (
         <div className="flex min-h-11 items-center gap-2">
-          <span className="font-medium text-zinc-900 dark:text-zinc-100">{alumno.nombre}</span>
+          <span className="min-w-0 font-medium break-words text-zinc-900 dark:text-zinc-100">{alumno.nombre}</span>
           <Etiqueta>{alumno.clase}</Etiqueta>
           <Button
             type="button"
@@ -358,7 +355,7 @@ function NuevaConsecuencia({ onCreada }: { onCreada: () => void }) {
                     onClick={() => setAlumno(a)}
                     className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left text-sm text-zinc-900 transition-colors outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset dark:text-zinc-100 dark:hover:bg-zinc-800/60"
                   >
-                    <span className="min-w-0 flex-1 truncate">{a.nombre}</span>
+                    <span className="min-w-0 flex-1 break-words">{a.nombre}</span>
                     <Etiqueta>{a.clase}</Etiqueta>
                   </button>
                 </li>

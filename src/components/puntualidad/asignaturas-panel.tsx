@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Interruptor } from '@/components/ui/interruptor';
 import { Selector } from '@/components/ui/selector';
 import { claseTarjeta } from '@/components/ui/tarjeta';
+import { Vacio } from '@/components/ui/vacio';
 import { cn } from '@/lib/utils';
 
 interface Asignatura {
@@ -107,6 +108,9 @@ export function AsignaturasPanel({
         </Button>
       </form>
 
+      {asignaturas.length === 0 ? (
+        <Vacio titulo="Todavía no hay asignaturas">Añade la primera con el campo de arriba.</Vacio>
+      ) : (
       <ul className={cn(claseTarjeta, 'divide-y divide-zinc-100 overflow-hidden dark:divide-zinc-800')}>
         {asignaturas.map((a) => (
           <li key={a.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
@@ -138,6 +142,7 @@ export function AsignaturasPanel({
           </li>
         ))}
       </ul>
+      )}
     </div>
   );
 }
@@ -155,7 +160,7 @@ function NombreEditable({
   const [abrev, setAbrev] = useState(abreviatura ?? '');
   const sucio = n !== nombre || abrev !== (abreviatura ?? '');
   return (
-    <div className="flex min-w-64 flex-1 items-center gap-2">
+    <div className="flex min-w-0 flex-[1_1_16rem] items-center gap-2">
       <Input value={n} onChange={(e) => setN(e.target.value)} aria-label="Nombre" className="min-w-0 flex-1 font-medium" />
       <Input
         value={abrev}

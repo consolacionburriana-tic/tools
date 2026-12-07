@@ -393,7 +393,7 @@ export function PuntualidadForm({
                       )}
                     >
                       <UserPlus aria-hidden className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400" />
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                      <span className="min-w-0 flex-1 text-sm font-medium break-words text-zinc-900 dark:text-zinc-100">
                         {a.nombre}
                       </span>
                       <Etiqueta>{a.clase}</Etiqueta>
@@ -442,8 +442,8 @@ export function PuntualidadForm({
                 >
                   <div className="flex items-start gap-3 p-4">
                     <div className="min-w-0 flex-1 space-y-2">
-                      <div className="flex min-h-10 items-center gap-2">
-                        <span className="truncate font-semibold text-zinc-900 dark:text-zinc-100">{e.alumno.nombre}</span>
+                      <div className="flex min-h-10 flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="min-w-0 font-semibold break-words text-zinc-900 dark:text-zinc-100">{e.alumno.nombre}</span>
                         <Etiqueta>{e.alumno.clase}</Etiqueta>
                       </div>
                       <div aria-live="polite">
@@ -574,6 +574,7 @@ export function PuntualidadForm({
                                         subjectId: e.detalle.subjectId === a.id ? null : a.id,
                                       })
                                     }
+                                    className="h-auto min-h-10 max-w-full py-1.5 text-left whitespace-normal"
                                   >
                                     {a.abreviatura ?? a.nombre}
                                   </Filtro>
@@ -597,7 +598,7 @@ export function PuntualidadForm({
             <ul className="mt-1.5 space-y-1.5">
               {guardados.map((g, i) => (
                 <li key={`${g.alumno}-${i}`} className="flex flex-wrap items-center gap-2">
-                  <span className="min-w-0 flex-1 truncate">{g.alumno}</span>
+                  <span className="min-w-0 flex-1 break-words">{g.alumno}</span>
                   <Etiqueta>{g.clase}</Etiqueta>
                   <span className="shrink-0 text-xs tabular-nums">{g.total}º del curso</span>
                   {g.conConsecuencia && <Estado tono="error">Sin patio</Estado>}
@@ -621,7 +622,7 @@ export function PuntualidadForm({
                 key={a.id}
                 activo={subjectId === a.id}
                 onClick={() => setSubjectId(subjectId === a.id ? null : a.id)}
-                className="h-12 px-5"
+                className="h-auto min-h-12 max-w-full px-5 py-2 text-left whitespace-normal"
               >
                 {a.nombre}
               </Filtro>
