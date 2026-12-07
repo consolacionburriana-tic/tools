@@ -83,15 +83,15 @@ function FichaAlumno({ a }: { a: AlumnoCobro }) {
     <details className="group">
       <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-2.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold text-zinc-900 dark:text-zinc-100">
+          <p className="font-semibold break-words text-zinc-900 dark:text-zinc-100">
             {a.apellidos}, {a.nombre}
           </p>
-          <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
             {claseDe(a)} · {a.licencias.length} {a.licencias.length === 1 ? 'licencia' : 'licencias'}
             {!a.educamosId && <span className="font-medium text-amber-700 dark:text-amber-300"> · sin ID de Educamos</span>}
           </p>
         </div>
-        <span className="font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">{eurosC(a.centimos)}</span>
+        <span className="shrink-0 font-semibold whitespace-nowrap text-zinc-900 tabular-nums dark:text-zinc-100">{eurosC(a.centimos)}</span>
         <ChevronDown aria-hidden className="size-4 shrink-0 text-zinc-400 transition-transform group-open:rotate-180" />
       </summary>
       <div className="space-y-3 px-4 pb-4">
@@ -99,10 +99,10 @@ function FichaAlumno({ a }: { a: AlumnoCobro }) {
           {a.licencias.map((l, i) => (
             <li key={`${l.cod}-${i}`} className="flex items-center gap-3 px-3 py-2 text-sm">
               <div className="min-w-0 flex-1">
-                <p className="text-zinc-900 dark:text-zinc-100">{l.asignatura}</p>
-                <p className="text-zinc-500 dark:text-zinc-400">{[l.editorial, l.cod].filter(Boolean).join(' · ')}</p>
+                <p className="break-words text-zinc-900 dark:text-zinc-100">{l.asignatura}</p>
+                <p className="wrap-anywhere text-zinc-500 dark:text-zinc-400">{[l.editorial, l.cod].filter(Boolean).join(' · ')}</p>
               </div>
-              <span className="text-zinc-700 tabular-nums dark:text-zinc-300">{eurosC(l.centimos)}</span>
+              <span className="shrink-0 whitespace-nowrap text-zinc-700 tabular-nums dark:text-zinc-300">{eurosC(l.centimos)}</span>
             </li>
           ))}
           <li className="flex items-center justify-between bg-zinc-50 px-3 py-2 text-sm font-semibold dark:bg-zinc-800/50">

@@ -102,7 +102,8 @@ export function PedidosDrive({ drive, previa, tirada: tiradaInicial }: PedidosDr
       }
       if (nombre === 'generar') {
         setTirada(data.ficheros ?? []);
-        setMsg(`${data.ficheros?.length ?? 0} fichero(s) generados en Drive.`);
+        const n = data.ficheros?.length ?? 0;
+        setMsg(`${n} ${n === 1 ? 'fichero generado' : 'ficheros generados'} en Drive.`);
         if (data.errores?.length) setError(`${data.errores.length} fallaron: ${data.errores[0]?.error ?? ''}`);
       } else if (nombre === 'pdf') {
         setMsg(`${data.hechos?.length ?? 0} PDF creados.`);

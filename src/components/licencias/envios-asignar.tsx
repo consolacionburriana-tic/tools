@@ -14,6 +14,8 @@ import { claveLibro } from '@/lib/licencias-exports';
 import { cursoLabel } from '@/lib/licencias';
 import { librosDistintos, type LicenciaFila, type TipoLicencia } from '@/lib/licencias-envios';
 
+const pl = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+
 interface Props {
   abierto: boolean;
   onCerrar: () => void;
@@ -71,7 +73,7 @@ export function EnviosAsignar({ abierto, onCerrar, tipo, candidatas, onHecho }: 
       }
       setTexto((data.codigos as string[]).join('\n'));
       setColumna(null);
-      toast.success(`${data.codigos.length} código(s) leídos de «${data.hoja}»`);
+      toast.success(`${pl(data.codigos.length, 'código leído', 'códigos leídos')} de «${data.hoja}»`);
     } finally {
       setLeyendo(false);
       if (inputFichero.current) inputFichero.current.value = '';
@@ -110,7 +112,7 @@ export function EnviosAsignar({ abierto, onCerrar, tipo, candidatas, onHecho }: 
         });
       }
       haptic.success();
-      const partes = [`${data.asignadas} asignada(s)`];
+      const partes = [pl(data.asignadas, 'asignada', 'asignadas')];
       if (data.sobrantesGuardados) partes.push(`${data.sobrantesGuardados} a sobrantes`);
       if (data.yaExistian?.length) partes.push(`${data.yaExistian.length} ya estaban puestas`);
       toast.success(partes.join(' · '));
@@ -142,7 +144,7 @@ export function EnviosAsignar({ abierto, onCerrar, tipo, candidatas, onHecho }: 
         </DialogHeader>
 
         <p className="text-sm text-zinc-600 dark:text-zinc-300">
-          Se reparten <strong>en el orden en que se ven</strong> entre los {candidatas.length} alumno(s) sin código
+          Se reparten <strong>en el orden en que se ven</strong> entre {candidatas.length === 1 ? 'el único alumno' : `los ${candidatas.length} alumnos`} sin código
           del filtro de ahora mismo. Quita la marca a quien no le toque (una optativa que no cursa) antes de pegar.
         </p>
 
@@ -347,7 +349,7 @@ export function EnviosAsignar({ abierto, onCerrar, tipo, candidatas, onHecho }: 
             className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-40"
           >
             {guardando ? <Loader2 className="mr-1 inline h-4 w-4 animate-spin" /> : null}
-            Asignar {resultado.parejas.length} código(s)
+            Asignar {pl(resultado.parejas.length, 'código', 'códigos')}
           </button>
         </div>
       </DialogContent>

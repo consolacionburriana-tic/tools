@@ -100,14 +100,14 @@ function Campana({ campaign }: { campaign: CampanaPanel }) {
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
             <span
               className={cn(
-                'flex items-center gap-2 font-medium',
+                'flex min-w-0 items-center gap-2 font-medium',
                 cierreUrgente ? 'text-amber-700 dark:text-amber-300' : 'text-zinc-700 dark:text-zinc-300',
               )}
             >
               <CalendarClock aria-hidden className="size-4 shrink-0" />
               {cierreAutomaticoResumen(campaign.orderDeadline)}
             </span>
-            <span className="flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
+            <span className="flex shrink-0 items-center gap-1 text-zinc-500 dark:text-zinc-400">
               Cambiar
               <ChevronDown aria-hidden className="size-4 shrink-0 transition-transform duration-200 group-open:rotate-180" />
             </span>

@@ -67,7 +67,8 @@ export default async function EconomiaPage() {
         <Vacio titulo="No hay campaña activa" />
       ) : (
         <div className="space-y-6">
-          <Cifras className="sm:grid-cols-3">
+          {/* Una por fila en el teléfono: «12.345,67 €» a text-2xl no cabe en media columna. */}
+          <Cifras className="grid-cols-1 sm:grid-cols-3">
             <Cifra etiqueta="Ingresos previstos" valor={euros(stats.ingresos)} nota="Pedidos confirmados" />
             <Cifra
               etiqueta="Cobrado"

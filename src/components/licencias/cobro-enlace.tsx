@@ -142,7 +142,7 @@ export function CobroEnlace({ enlaces, hayPedidos }: { enlaces: EnlaceCobroVista
                     .filter((f) => f.grupo === grupo)
                     .map((f) => (
                       <li key={f.id} className="flex min-h-10 items-center justify-between gap-3 py-1.5 text-sm">
-                        <span className="min-w-0 truncate text-zinc-800 dark:text-zinc-200">
+                        <span className="min-w-0 break-words text-zinc-800 dark:text-zinc-200">
                           {grupo === 'educamos' && f.id !== 'educamos.zip' ? `Educamos · ${f.titulo}` : f.id === 'educamos.zip' ? 'Educamos · todos (.zip)' : f.titulo}
                         </span>
                         {f.descargadoAt ? (

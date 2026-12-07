@@ -18,6 +18,8 @@ import {
   type ProfeOpcion,
 } from '@/lib/licencias-profes';
 
+const pl = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+
 const URL_API = '/api/licencias/admin/licencias/profes';
 
 async function post(body: unknown): Promise<{ ok: boolean; data: Record<string, unknown> }> {
@@ -61,6 +63,7 @@ function SelectorProfe({
         type="button"
         disabled={disabled}
         onClick={() => setAbierto(true)}
+        title={actual?.nombre}
         className={`inline-flex max-w-full items-center gap-1.5 truncate rounded-lg px-2 py-1 text-left text-sm disabled:opacity-50 ${
           actual
             ? 'bg-blue-50 text-blue-800 hover:bg-blue-100 dark:bg-blue-950/50 dark:text-blue-200'
@@ -101,7 +104,7 @@ function SelectorProfe({
               className="block w-full px-3 py-1.5 text-left text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800"
             >
               {p.nombre}
-              {p.email && <span className="block text-xs text-zinc-400">{p.email}</span>}
+              {p.email && <span className="block text-xs wrap-anywhere text-zinc-400">{p.email}</span>}
             </button>
           </li>
         ))}
@@ -175,11 +178,15 @@ export function EnviosProfes() {
       setConflictos(choques);
       if (creadas) {
         haptic.success();
-        toast.success(`${creadas} licencia(s) anotadas`);
+        toast.success(pl(creadas, 'licencia anotada', 'licencias anotadas'));
       }
       if (choques.length) {
         haptic.warning();
-        toast.warning(`${choques.length} código(s) ya estaban en la campaña: no se han tocado`);
+        toast.warning(
+          choques.length === 1
+            ? '1 código ya estaba en la campaña: no se ha tocado'
+            : `${choques.length} códigos ya estaban en la campaña: no se han tocado`,
+        );
       }
       setTexto('');
       setReparto({});
@@ -326,7 +333,7 @@ export function EnviosProfes() {
           <p className="mr-auto text-xs text-zinc-500">
             {pegado.codigos.length === 0
               ? 'Nada pegado todavía'
-              : `${pegado.codigos.length} código(s) · ${conProfe} con profe`}
+              : `${pl(pegado.codigos.length, 'código', 'códigos')} · ${conProfe} con profe`}
           </p>
           <button
             type="button"

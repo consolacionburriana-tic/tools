@@ -125,9 +125,9 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
           const s = data.sync;
           const nuevas = (s.creadasPago ?? 0) + (s.creadasBanco ?? 0);
           const partes = [];
-          if (nuevas) partes.push(`${nuevas} licencia(s) nuevas`);
+          if (nuevas) partes.push(`${nuevas} ${nuevas === 1 ? 'licencia nueva' : 'licencias nuevas'}`);
           if (s.descartadas) partes.push(`${s.descartadas} fuera del censo`);
-          if (s.sellados) partes.push(`${s.sellados} pedido(s) marcados 📤`);
+          if (s.sellados) partes.push(`${s.sellados} ${s.sellados === 1 ? 'pedido marcado' : 'pedidos marcados'} 📤`);
           toast.success(partes.length ? partes.join(' · ') : 'Todo al día');
         }
       } finally {
@@ -272,7 +272,7 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
   /** Reenvía de golpe las ya enviadas de entre las marcadas, con el mismo código. */
   async function reenviarSeleccion() {
     const si = await confirmar({
-      titulo: `¿Reenviar ${reenviables.length} licencia(s) ya enviadas?`,
+      titulo: `¿Reenviar ${reenviables.length} ${reenviables.length === 1 ? 'licencia ya enviada' : 'licencias ya enviadas'}?`,
       descripcion: 'Cada una recibe otra vez el mismo correo, con el mismo código.',
       boton: `Reenviar ${reenviables.length}`,
       peligro: false,
@@ -430,11 +430,11 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
       {vista === 'profes' && <EnviosProfes />}
 
       {vista === 'enviadas' && (
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-800">
+        <div className="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
           {envios.length === 0 ? (
             <p className="p-6 text-center text-sm text-zinc-500">Todavía no se ha enviado nada.</p>
           ) : (
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[48rem] text-sm">
               <thead className="bg-zinc-50 text-left text-xs text-zinc-500 dark:bg-zinc-800/50">
                 <tr>
                   <th className="px-3 py-2">Cuándo</th>
@@ -451,8 +451,8 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
                       {new Date(e.enviadoAt).toLocaleString('es-ES')}
                     </td>
                     <td className="px-3 py-1.5">{e.alumno}</td>
-                    <td className="px-3 py-1.5 text-xs text-zinc-500">{e.para}</td>
-                    <td className="px-3 py-1.5 text-xs">
+                    <td className="px-3 py-1.5 text-xs wrap-anywhere text-zinc-500">{e.para}</td>
+                    <td className="px-3 py-1.5 text-xs wrap-anywhere">
                       {e.ok ? (
                         e.asunto
                       ) : (
@@ -606,17 +606,17 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
                     onClick={async () => {
                       const enviadas = conCodigo.filter((f) => f.estado === 'enviado').length;
                       const si = await confirmar({
-                        titulo: `¿Desasignar el código de ${conCodigo.length} licencia(s)?`,
+                        titulo: `¿Desasignar el código de ${conCodigo.length} ${conCodigo.length === 1 ? 'licencia' : 'licencias'}?`,
                         descripcion: enviadas
                           ? `${enviadas} ya se enviaron: volverán a «pendiente» y habrá que reenviarlas con el código nuevo.`
                           : undefined,
-                        boton: `Desasignar ${conCodigo.length} código(s)`,
+                        boton: `Desasignar ${conCodigo.length} ${conCodigo.length === 1 ? 'código' : 'códigos'}`,
                       });
                       if (!si) return;
                       void accionSobreSeleccion(
                         '/api/licencias/admin/licencias/codigo',
                         { ids: conCodigo.map((f) => f.id) },
-                        `${conCodigo.length} código(s) quitado(s)`,
+                        `${conCodigo.length} ${conCodigo.length === 1 ? 'código quitado' : 'códigos quitados'}`,
                         'DELETE',
                       );
                     }}
@@ -630,7 +630,7 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
           </div>
 
           <div className="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[56rem] text-sm">
               <thead className="bg-zinc-50 text-left text-xs text-zinc-500 dark:bg-zinc-800/50">
                 <tr>
                   <th className="w-9 px-2 py-2">
@@ -768,7 +768,7 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
                       )}
                     </td>
                     <td className="whitespace-nowrap px-3 py-1.5 text-xs text-zinc-500">{fecha(f.enviadoAt)}</td>
-                    <td className="px-3 py-1.5 text-xs text-zinc-500">
+                    <td className="px-3 py-1.5 text-xs wrap-anywhere text-zinc-500">
                       {f.destinatario ?? <span className="text-amber-600 dark:text-amber-400">sin correo</span>}
                     </td>
                   </tr>
@@ -778,7 +778,7 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
           </div>
 
           <p className="text-xs text-zinc-400">
-            {visibles.length} fila(s) a la vista de {delTipo.length}. Los sobrantes están en su pestaña.{' '}
+            {visibles.length} {visibles.length === 1 ? 'fila' : 'filas'} a la vista de {delTipo.length}. Los sobrantes están en su pestaña.{' '}
             <Link href="/gestion/licencias/proceso" className="underline">
               Ver el proceso completo
             </Link>

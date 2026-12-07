@@ -122,7 +122,7 @@ export function PacksEditor() {
                 <input
                   value={p.name}
                   onChange={(e) => update(i, { name: e.target.value })}
-                  className="flex-1 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800/50 dark:text-zinc-100"
+                  className="min-w-0 flex-1 basis-40 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800/50 dark:text-zinc-100"
                 />
                 <select
                   value={p.selectionMode}
@@ -155,8 +155,8 @@ export function PacksEditor() {
                       }`}
                     >
                       <input type="checkbox" checked={on} onChange={() => toggleBook(i, b.cod)} className="accent-blue-600" />
-                      <span className="flex-1 text-zinc-700 dark:text-zinc-200">{b.asignatura}</span>
-                      <span className="text-xs text-zinc-400">{b.cod}</span>
+                      <span className="min-w-0 flex-1 break-words text-zinc-700 dark:text-zinc-200">{b.asignatura}</span>
+                      <span className="shrink-0 text-xs text-zinc-400">{b.cod}</span>
                     </label>
                   );
                 })}

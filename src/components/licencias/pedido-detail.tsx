@@ -219,12 +219,16 @@ export function PedidoDetail({ orderId }: { orderId: string }) {
               {student.studentCode} · {cursoLabel(order.curso ?? student.curso)} ·{' '}
               {order.bancoLibros ? 'Banco de Libros' : 'Sin Banco de Libros'}
               {order.confirmedAt && <span className="block">Pedido el {fmt(order.confirmedAt)}</span>}
+              {/* El motivo va aquí y no en la pastilla: la pastilla no se parte y uno largo la sacaba de la tarjeta. */}
+              {order.archived && order.archivedReason && (
+                <span className="block break-words">Archivado: {order.archivedReason}</span>
+              )}
             </>
           }
           accion={
             order.archived && (
               <Estado tono="neutro" icono={<Archive />}>
-                Archivado{order.archivedReason ? `: ${order.archivedReason}` : ''}
+                Archivado
               </Estado>
             )
           }
@@ -294,12 +298,14 @@ export function PedidoDetail({ orderId }: { orderId: string }) {
                     <span className="min-w-0 flex-1 text-zinc-800 dark:text-zinc-200">
                       {b.asignatura} <span className="text-zinc-500 dark:text-zinc-400">· {b.editorial}</span>
                       {orig?.activationCode && (
-                        <span className="ml-1.5 font-mono text-xs text-zinc-600 dark:text-zinc-400">
+                        <span className="ml-1.5 font-mono text-xs wrap-anywhere text-zinc-600 dark:text-zinc-400">
                           · código {orig.activationCode}
                         </span>
                       )}
                     </span>
-                    <span className="text-zinc-600 tabular-nums dark:text-zinc-400">{euros(parseFloat(b.precio || '0'))}</span>
+                    <span className="shrink-0 whitespace-nowrap text-zinc-600 tabular-nums dark:text-zinc-400">
+                      {euros(parseFloat(b.precio || '0'))}
+                    </span>
                   </label>
                 );
               })}
@@ -310,7 +316,7 @@ export function PedidoDetail({ orderId }: { orderId: string }) {
           </fieldset>
 
           <div className="flex items-center justify-between border-t border-zinc-100 pt-3 dark:border-zinc-800">
-            <span className="text-sm text-zinc-500 tabular-nums dark:text-zinc-400">{selected.size} licencia(s)</span>
+            <span className="text-sm text-zinc-500 tabular-nums dark:text-zinc-400">{selected.size} {selected.size === 1 ? 'licencia' : 'licencias'}</span>
             <span className="font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">{euros(total)}</span>
           </div>
 

@@ -16,6 +16,8 @@ import { useConfirmar } from '@/components/ui/confirmar';
 import { haptic } from '@/lib/haptics';
 import { VARIABLES_LICENCIA, type Destino, type LicenciaFila, type TipoLicencia } from '@/lib/licencias-envios';
 
+const pl = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+
 /** Mismo tope que la ruta: ~80 correos ≈ 32 s de Gmail, dentro del maxDuration de 60. */
 const TANDA = 80;
 /** Aviso de cuota: Workspace corta sobre los 2.000 mensajes/día por buzón. */
@@ -214,7 +216,7 @@ export function EnviosEnviar({
       }
       haptic.success();
       if (fallidos) toast.warning(`${enviados} enviados · ${fallidos} con error (se pueden reintentar)`);
-      else toast.success(`${enviados} correo(s) enviados`);
+      else toast.success(pl(enviados, 'correo enviado', 'correos enviados'));
       await onHecho();
       if (!fallidos) onCerrar();
     } finally {
@@ -251,7 +253,7 @@ export function EnviosEnviar({
       <DialogContent className="max-h-[92vh] w-full max-w-[min(64rem,calc(100%-2rem))] overflow-y-auto sm:max-w-[min(64rem,calc(100%-2rem))]">
         <DialogHeader>
           <DialogTitle>
-            {forzar ? 'Reenviar' : 'Enviar'} {aEnviar.length} licencia(s) · {correos} correo(s)
+            {forzar ? 'Reenviar' : 'Enviar'} {pl(aEnviar.length, 'licencia', 'licencias')} · {pl(correos, 'correo', 'correos')}
           </DialogTitle>
         </DialogHeader>
 
@@ -381,7 +383,7 @@ export function EnviosEnviar({
               )}
               <li>
                 Pestaña <strong>{tipo === 'banco' ? 'Banco de libros (gratis)' : 'De pago'}</strong>, con el filtro
-                de ahora mismo: <strong>{aLaVista}</strong> licencia(s) a la vista, de ellas{' '}
+                de ahora mismo: <strong>{aLaVista}</strong> {aLaVista === 1 ? 'licencia' : 'licencias'} a la vista, de ellas{' '}
                 <strong>{listasALaVista}</strong> listas para enviar.
               </li>
               <li>
@@ -397,7 +399,7 @@ export function EnviosEnviar({
                 )}
               </li>
               <li className="font-medium text-emerald-800 dark:text-emerald-300">
-                Van a salir <strong>{correos} correo(s)</strong> con <strong>{aEnviar.length} licencia(s)</strong>.
+                Van a salir <strong>{pl(correos, 'correo', 'correos')}</strong> con <strong>{pl(aEnviar.length, 'licencia', 'licencias')}</strong>.
                 {aEnviar.length < seleccionadas.length && (
                   <> Las otras {seleccionadas.length - aEnviar.length} se quedan como están, para otro momento.</>
                 )}
@@ -492,8 +494,8 @@ export function EnviosEnviar({
               <Send className="mr-1 inline h-4 w-4" />
             )}
             {confirmando
-              ? `Sí, ${forzar ? 'reenviar' : 'mandar'} ${correos} correo(s)`
-              : `${forzar ? 'Reenviar' : 'Enviar'} ${correos} correo(s)`}
+              ? `Sí, ${forzar ? 'reenviar' : 'mandar'} ${pl(correos, 'correo', 'correos')}`
+              : `${forzar ? 'Reenviar' : 'Enviar'} ${pl(correos, 'correo', 'correos')}`}
           </button>
         </div>
         {dialogo}

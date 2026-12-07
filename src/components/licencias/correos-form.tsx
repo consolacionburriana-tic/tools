@@ -15,6 +15,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { cursoLabel, varsDeFamilia, VARIABLES_FAMILIA } from '@/lib/licencias';
 import { ordenCurso } from '@/lib/cursos';
 
+const pl = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+
 type Modo = 'familias' | 'alumnos';
 type Grupo = 'faltan' | 'tienen';
 
@@ -322,7 +324,7 @@ export function CorreosForm({ clases, deadline, academicYear, baseUrl }: Props) 
       else
         setMsg(
           `Enviados ${d.sent} · errores ${d.errors}` +
-            (d.tokensNuevos ? ` · ${d.tokensNuevos} enlaces nuevos generados` : ''),
+            (d.tokensNuevos ? ` · ${pl(d.tokensNuevos, 'enlace nuevo generado', 'enlaces nuevos generados')}` : ''),
         );
     } finally {
       setBusy(false);
@@ -440,7 +442,7 @@ export function CorreosForm({ clases, deadline, academicYear, baseUrl }: Props) 
                       className="-ml-3 text-amber-800 dark:text-amber-300"
                     >
                       <TriangleAlert aria-hidden />
-                      {detalle.sinCorreo.length} alumnos sin correo de tutor (no reciben enlace)
+                      {pl(detalle.sinCorreo.length, 'alumno', 'alumnos')} sin correo de tutor (no reciben enlace)
                       <ChevronDown aria-hidden className={verSinCorreo ? 'rotate-180 transition-transform' : 'transition-transform'} />
                     </Button>
                   )}
@@ -455,8 +457,10 @@ export function CorreosForm({ clases, deadline, academicYear, baseUrl }: Props) 
                   )}
                   {detalle.sinEnlaceCentral > 0 && (
                     <p className="text-zinc-500 dark:text-zinc-400">
-                      {detalle.sinEnlaceCentral} alumnos de la campaña no están enlazados a la BBDD central (sin tutores
-                      localizables).
+                      {detalle.sinEnlaceCentral === 1
+                        ? '1 alumno de la campaña no está enlazado'
+                        : `${detalle.sinEnlaceCentral} alumnos de la campaña no están enlazados`}{' '}
+                      a la BBDD central (sin tutores localizables).
                     </p>
                   )}
                 </div>
@@ -480,7 +484,7 @@ export function CorreosForm({ clases, deadline, academicYear, baseUrl }: Props) 
               ]}
             />
             <span className="text-sm text-zinc-500 tabular-nums dark:text-zinc-400">
-              {count === null ? 'Contando…' : `${count} destinatarios`}
+              {count === null ? 'Contando…' : pl(count, 'destinatario', 'destinatarios')}
             </span>
           </div>
         </section>

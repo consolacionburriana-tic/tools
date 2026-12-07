@@ -92,9 +92,9 @@ function BookCard({ book, on, onToggle }: { book: CatalogBook; on: boolean; onTo
       >
         {on && <Check className="h-3.5 w-3.5" />}
       </span>
-      <span className="flex-1">
-        <span className="flex items-center gap-2">
-          <span className="font-medium text-zinc-900 dark:text-zinc-100">{book.asignatura}</span>
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-medium break-words text-zinc-900 dark:text-zinc-100">{book.asignatura}</span>
           {opt && (
             <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
               Optativa
@@ -106,12 +106,14 @@ function BookCard({ book, on, onToggle }: { book: CatalogBook; on: boolean; onTo
             </span>
           )}
         </span>
-        <span className="block text-xs text-zinc-400">
+        <span className="block text-xs break-words text-zinc-400">
           {book.editorial}
           {book.nombreLibro ? ` · ${book.nombreLibro}` : ''}
         </span>
       </span>
-      <span className="font-semibold text-zinc-700 dark:text-zinc-200">{euros(parseFloat(book.precio || '0'))}</span>
+      <span className="shrink-0 font-semibold whitespace-nowrap text-zinc-700 tabular-nums dark:text-zinc-200">
+        {euros(parseFloat(book.precio || '0'))}
+      </span>
     </button>
   );
 }
@@ -422,23 +424,23 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                       type="button"
                       onClick={() => elegirAlumno(c)}
                       disabled={loading}
-                      className="flex w-full items-center justify-between rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 px-4 py-3 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer disabled:opacity-50"
+                      className="flex w-full items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 px-4 py-3 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer disabled:opacity-50"
                     >
-                      <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                      <span className="min-w-0 font-semibold break-words text-zinc-900 dark:text-zinc-100">
                         {c.maskedName}
-                        <span className="ml-2 text-xs font-normal text-zinc-400">{cursoLabel(c.cursoLabel)}</span>
+                        <span className="ml-2 inline-block text-xs font-normal text-zinc-400">{cursoLabel(c.cursoLabel)}</span>
                       </span>
                       {loading ? (
-                        <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+                        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-zinc-400" />
                       ) : (
-                        <ChevronLeft className="h-4 w-4 rotate-180 text-zinc-400" />
+                        <ChevronLeft className="h-4 w-4 shrink-0 rotate-180 text-zinc-400" />
                       )}
                     </button>
                   ))}
                 </div>
               )}
 
-              {error && <p className="mt-4 text-sm text-red-600 dark:text-red-400">{error}</p>}
+              {error && <p className="mt-4 text-sm wrap-anywhere text-red-600 dark:text-red-400">{error}</p>}
 
               {token && (
                 <button
@@ -452,7 +454,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
 
               <p className="mt-6 text-xs text-zinc-400">
                 ¿Dudas o algún error? Escríbenos a{' '}
-                <a href={`mailto:${COLEGIO.correoTic}`} className="underline hover:text-zinc-600 dark:hover:text-zinc-300">
+                <a href={`mailto:${COLEGIO.correoTic}`} className="wrap-anywhere underline hover:text-zinc-600 dark:hover:text-zinc-300">
                   {COLEGIO.correoLicencias}
                 </a>
               </p>
@@ -545,9 +547,9 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                   {grupos.map((g, gi) => (
                     <div key={gi} className="space-y-2">
                       {g.name && (
-                        <div className="flex items-center justify-between px-1 pt-1">
-                          <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">{g.name}</p>
-                          {g.hint && <span className="text-xs text-zinc-400">{g.hint}</span>}
+                        <div className="flex items-center justify-between gap-3 px-1 pt-1">
+                          <p className="min-w-0 text-sm font-semibold break-words text-zinc-700 dark:text-zinc-300">{g.name}</p>
+                          {g.hint && <span className="shrink-0 text-xs text-zinc-400">{g.hint}</span>}
                         </div>
                       )}
                       {g.books.map((b) => (
@@ -578,8 +580,10 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
               </AnimatePresence>
 
               <div className="mt-5 flex items-center justify-between border-t border-zinc-200 dark:border-zinc-800 pt-4">
-                <span className="text-sm text-zinc-500">{selected.size} licencia(s)</span>
-                <span className="text-lg font-bold text-zinc-900 dark:text-zinc-100">{euros(total)}</span>
+                <span className="text-sm text-zinc-500 tabular-nums">
+                  {selected.size} {selected.size === 1 ? 'licencia' : 'licencias'}
+                </span>
+                <span className="text-lg font-bold text-zinc-900 tabular-nums dark:text-zinc-100">{euros(total)}</span>
               </div>
 
               <button
@@ -605,16 +609,16 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                 </p>
                 <ul className="mt-2 space-y-1 text-sm text-zinc-600 dark:text-zinc-300">
                   {selectedBooks.map((b) => (
-                    <li key={b.cod} className="flex justify-between">
-                      <span>{b.asignatura}</span>
-                      <span>{euros(parseFloat(b.precio || '0'))}</span>
+                    <li key={b.cod} className="flex justify-between gap-3">
+                      <span className="min-w-0 break-words">{b.asignatura}</span>
+                      <span className="shrink-0 whitespace-nowrap tabular-nums">{euros(parseFloat(b.precio || '0'))}</span>
                     </li>
                   ))}
                   {selected.size === 0 && <li className="text-zinc-400">Sin licencias seleccionadas</li>}
                 </ul>
                 <div className="mt-3 flex justify-between border-t border-zinc-200 dark:border-zinc-700 pt-2 font-bold text-zinc-900 dark:text-zinc-100">
                   <span>Total</span>
-                  <span>{euros(total)}</span>
+                  <span className="tabular-nums">{euros(total)}</span>
                 </div>
               </div>
 
@@ -627,7 +631,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                   {/* Ya tenemos su correo: se lo enseñamos enmascarado para que no lo
                       teclee. La dirección completa no viaja al navegador. */}
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 dark:border-zinc-700 dark:bg-zinc-800/50">
-                    <span className="text-zinc-900 dark:text-zinc-100">{correoMascara}</span>
+                    <span className="min-w-0 wrap-anywhere text-zinc-900 dark:text-zinc-100">{correoMascara}</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -661,7 +665,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                         setEditandoCorreo(false);
                         setEmail('');
                       }}
-                      className="mt-1.5 text-sm font-medium text-blue-600 underline hover:text-blue-700 dark:text-blue-400"
+                      className="mt-1.5 text-left text-sm font-medium wrap-anywhere text-blue-600 underline hover:text-blue-700 dark:text-blue-400"
                     >
                       Usar el que ya tenéis ({correoMascara})
                     </button>
@@ -676,7 +680,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                 Las licencias llegarán a los alumnos a <strong className="font-medium">finales de septiembre / inicio de octubre</strong>.
               </p>
 
-              {error && <p className="mt-4 text-sm text-red-600 dark:text-red-400">{error}</p>}
+              {error && <p className="mt-4 text-sm wrap-anywhere text-red-600 dark:text-red-400">{error}</p>}
 
               <button
                 type="button"
@@ -751,13 +755,15 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                   <p className="font-medium text-zinc-900 dark:text-zinc-100">
                     {student.maskedName} {student.apellidos}
                   </p>
-                  <p className="text-xs text-zinc-400">{cursoLabel(effCurso || curso)} · {result.itemCount} licencia(s)</p>
+                  <p className="text-xs text-zinc-400">
+                    {cursoLabel(effCurso || curso)} · {result.itemCount} {result.itemCount === 1 ? 'licencia' : 'licencias'}
+                  </p>
                 </div>
                 <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
                   {selectedBooks.map((b) => (
-                    <li key={b.cod} className="flex justify-between px-4 py-2.5 text-sm">
-                      <span className="text-zinc-600 dark:text-zinc-300">{b.asignatura}</span>
-                      <span className="text-zinc-500">{euros(parseFloat(b.precio || '0'))}</span>
+                    <li key={b.cod} className="flex justify-between gap-3 px-4 py-2.5 text-sm">
+                      <span className="min-w-0 break-words text-zinc-600 dark:text-zinc-300">{b.asignatura}</span>
+                      <span className="shrink-0 whitespace-nowrap text-zinc-500 tabular-nums">{euros(parseFloat(b.precio || '0'))}</span>
                     </li>
                   ))}
                   {selectedBooks.length === 0 && (
@@ -766,7 +772,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                 </ul>
                 <div className="flex justify-between border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-3 font-bold text-zinc-900 dark:text-zinc-100">
                   <span>Total</span>
-                  <span>{euros(result.total)}</span>
+                  <span className="tabular-nums">{euros(result.total)}</span>
                 </div>
               </div>
 

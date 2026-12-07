@@ -192,7 +192,9 @@ export function FaltanList({ data }: { data: MissingStudent[] }) {
       setSel(new Set());
       haptic.success();
       toast.success(
-        completar ? `${ids.length} marcados como que no harán pedido` : `${ids.length} vuelven a contar como pendientes`,
+        completar
+          ? `${ids.length} ${ids.length === 1 ? 'marcado como que no hará pedido' : 'marcados como que no harán pedido'}`
+          : `${ids.length} ${ids.length === 1 ? 'vuelve a contar como pendiente' : 'vuelven a contar como pendientes'}`,
       );
     } finally {
       setBulkBusy(false);
@@ -297,7 +299,7 @@ export function FaltanList({ data }: { data: MissingStudent[] }) {
       </div>
 
       <div className="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[52rem] text-sm">
           <thead className="bg-zinc-50 text-zinc-500 dark:bg-zinc-800/50">
             <tr>
               <th className="w-10 px-3 py-2">
@@ -381,7 +383,7 @@ export function FaltanList({ data }: { data: MissingStudent[] }) {
                     <span className="text-xs text-zinc-300 dark:text-zinc-600">—</span>
                   )}
                 </td>
-                <td className="px-4 py-2 text-zinc-500">{s.email ?? '—'}</td>
+                <td className="px-4 py-2 wrap-anywhere text-zinc-500">{s.email ?? '—'}</td>
                 <td className="px-4 py-2 text-right">
                   <button
                     type="button"

@@ -118,7 +118,8 @@ export function EnviosSobrantes({ filas, onCambio }: Props) {
         return;
       }
       haptic.success();
-      toast.success(`${data.count ?? ids.length} sobrante(s) borrados`);
+      const n = data.count ?? ids.length;
+      toast.success(`${n} ${n === 1 ? 'sobrante borrado' : 'sobrantes borrados'}`);
       setMarcados(new Set());
       await onCambio();
     } finally {
@@ -139,7 +140,7 @@ export function EnviosSobrantes({ filas, onCambio }: Props) {
     <div className="space-y-4">
       <p className="text-sm text-zinc-600 dark:text-zinc-300">
         <Package className="mr-1 inline h-4 w-4 text-blue-600" />
-        {sobrantes.length} licencia(s) guardadas sin dueño, de las dos pestañas. Se pueden colocar en cualquier
+        {sobrantes.length} {sobrantes.length === 1 ? 'licencia guardada' : 'licencias guardadas'} sin dueño, de las dos pestañas. Se pueden colocar en cualquier
         alumno pendiente <strong>de ese mismo libro</strong>, sea de pago o del banco — una gratis que sobra vale
         para uno de pago, porque el código es el mismo producto.
       </p>
@@ -147,7 +148,7 @@ export function EnviosSobrantes({ filas, onCambio }: Props) {
       {marcados.size > 0 && (
         <div className="sticky top-2 z-10 flex flex-wrap items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm shadow-sm dark:border-red-500/30 dark:bg-red-500/10">
           <span className="font-medium text-red-900 dark:text-red-200">
-            {marcados.size} sobrante(s) marcados
+            {marcados.size} {marcados.size === 1 ? 'sobrante marcado' : 'sobrantes marcados'}
           </span>
           <button
             type="button"
@@ -186,14 +187,15 @@ export function EnviosSobrantes({ filas, onCambio }: Props) {
                 <span className="font-normal text-zinc-400">{grupo.cod}</span>
               </label>
               <p className="text-xs text-zinc-500">
-                {grupo.items.length} sobrante(s) · {huecos.length} alumno(s) pendiente(s)
+                {grupo.items.length} {grupo.items.length === 1 ? 'sobrante' : 'sobrantes'} · {huecos.length}{' '}
+                {huecos.length === 1 ? 'alumno pendiente' : 'alumnos pendientes'}
               </p>
             </div>
             <table className="w-full text-sm">
               <tbody>
                 {grupo.items.map((s) => (
                   <tr key={s.id} className="border-t dark:border-zinc-800">
-                    <td className="px-4 py-2 font-mono text-[13px]">
+                    <td className="px-4 py-2 font-mono text-[13px] wrap-anywhere">
                       {s.codigo}
                       <span
                         className={`ml-2 rounded px-1.5 py-0.5 text-xs font-medium ${
