@@ -193,10 +193,13 @@ export function PedidosList() {
         ))}
       </Filtros>
 
-      {loading ? (
+      {/* El esqueleto, solo la primera vez: al marcar pagado, archivar o cambiar «Con archivados»
+          la tabla se queda donde está mientras llega la lista nueva (antes se cambiaba por el
+          esqueleto y volvía, y las filas saltaban bajo el dedo). */}
+      {loading && orders.length === 0 ? (
         <SkeletonTabla n={8} columnas={6} />
       ) : (
-        <Tarjeta className="overflow-x-auto">
+        <Tarjeta className="overflow-x-auto" aria-busy={loading || undefined}>
           <table className="w-full min-w-[60rem] text-sm">
             <thead className="border-b border-zinc-100 text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
               <tr>

@@ -18,7 +18,6 @@ import {
   ChevronUp,
   ClipboardPaste,
   EyeOff,
-  Loader2,
   Mail,
   RefreshCw,
   RotateCcw,
@@ -45,6 +44,7 @@ import {
 } from '@/lib/licencias-envios';
 import { useConfirmar } from '@/components/ui/confirmar';
 import { Cifra, Cifras } from '@/components/ui/cifra';
+import { Skeleton, SkeletonCard, SkeletonTabla } from '@/components/ui/skeleton';
 import { EnviosAsignar } from '@/components/licencias/envios-asignar';
 import { EnviosEnviar } from '@/components/licencias/envios-enviar';
 import { EnviosSobrantes } from '@/components/licencias/envios-sobrantes';
@@ -328,13 +328,7 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
     }
   }
 
-  if (cargando) {
-    return (
-      <p className="flex items-center gap-2 text-sm text-zinc-400">
-        <Loader2 className="h-4 w-4 animate-spin" /> Cargando licencias…
-      </p>
-    );
-  }
+  if (cargando) return <EnviosCargando />;
 
   return (
     <div className="space-y-4">
@@ -812,6 +806,41 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
         onHecho={() => cargar(false)}
       />
       {dialogo}
+    </div>
+  );
+}
+
+/**
+ * Lo que se ve mientras llegan las licencias, con la forma del panel (la barra de arriba, las
+ * cinco cifras, las pestañas, los filtros y la tabla). Lo usa también `envios/loading.tsx`, así
+ * que entre el esqueleto de la ruta y el del panel no hay salto, y del panel a los datos tampoco.
+ */
+export function EnviosCargando() {
+  return (
+    <div className="space-y-4" aria-busy="true">
+      <span className="sr-only">Cargando las licencias…</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <Skeleton className="h-9 w-80 max-w-full rounded-xl" />
+        <Skeleton className="ml-auto h-7 w-44 rounded-lg" />
+        <Skeleton className="h-9 w-28 rounded-xl" />
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5" aria-hidden>
+        {Array.from({ length: 5 }).map((_, i) => (
+          <SkeletonCard key={i}>
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="mt-2 h-7 w-14" />
+          </SkeletonCard>
+        ))}
+      </div>
+      <Skeleton className="h-9 w-full max-w-md rounded-lg" />
+      <div className="flex flex-wrap gap-2">
+        <Skeleton className="h-9 min-w-40 flex-1 rounded-xl" />
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-9 w-36 rounded-xl" />
+        ))}
+      </div>
+      <Skeleton className="h-16 w-full rounded-2xl" />
+      <SkeletonTabla n={8} columnas={6} />
     </div>
   );
 }
