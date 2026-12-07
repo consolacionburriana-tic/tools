@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { BookmarkPlus, CalendarClock, CheckCircle2, ChevronRight, GraduationCap, Link2, Loader2, RotateCw, Send, Trash2, TriangleAlert, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
-import { AUDIENCIAS, VARIABLES_CORREO, type Audiencia } from '@/lib/evaluaciones';
+import { AUDIENCIAS, VARIABLES_CORREO, plural, type Audiencia } from '@/lib/evaluaciones';
 import { PLANTILLAS_FABRICA } from '@/lib/evaluaciones-plantillas';
 import { TEMA_CLASSROOM, TEXTO_CLASSROOM_POR_DEFECTO, type TipoPublicacion } from '@/lib/evaluaciones-classroom';
 import { Segmentado } from '@/components/ui/segmentado';
@@ -123,7 +123,7 @@ const ESTADO_ENVIO: Record<Envio['estado'], string> = {
 /** «230 de 250 correos · 20 con error». Los envíos antiguos no guardan `previstos` y `total` son los salidos. */
 function resumenCorreos(e: Envio): string {
   const parcial = e.previstos > 0 && (e.estado === 'enviando' || e.estado === 'cancelado');
-  const base = parcial ? `${e.total} de ${e.previstos} correo(s)` : `${e.total} correo(s)`;
+  const base = parcial ? `${e.total} de ${plural(e.previstos, 'correo', 'correos')}` : plural(e.total, 'correo', 'correos');
   return e.errores > 0 ? `${base} · ${e.errores} con error` : base;
 }
 
@@ -266,10 +266,10 @@ export function EnviarPanel({
     (!usaCorreo || (preview?.total ?? 0) > 0) &&
     (!usaCr || (clasesConDestino > 0 && !!tituloCr.trim() && !!textoCr.trim() && limiteValido));
   const puedeEnviar = puedeEnviarBase && destinosListos;
-  // «12 correo(s) y 3 clase(s) de Classroom»: lo que va a salir, para el botón y la confirmación.
+  // «12 correos y 3 clases de Classroom»: lo que va a salir, para el botón y la confirmación.
   const resumenEnvio = [
-    usaCorreo ? `${preview?.total ?? 0} correo(s)` : null,
-    usaCr ? `${clasesConDestino} clase(s) de Classroom` : null,
+    usaCorreo ? plural(preview?.total ?? 0, 'correo', 'correos') : null,
+    usaCr ? `${plural(clasesConDestino, 'clase', 'clases')} de Classroom` : null,
   ]
     .filter(Boolean)
     .join(' y ');
@@ -326,7 +326,7 @@ export function EnviarPanel({
         haptic.success();
         toast.success(
           tipo === 'reintentar'
-            ? `Reintentando ${d.reintentados} correo(s)`
+            ? `Reintentando ${plural(d.reintentados, 'correo', 'correos')}`
             : tipo === 'seguir'
               ? 'Siguiendo con el envío'
               : d.parado
@@ -531,7 +531,7 @@ export function EnviarPanel({
           const r = await publicarEnClassroom();
           setUltimoCr(r);
           const fallos = r.resultados.filter((x) => !x.ok).length + r.sinClase.length;
-          mensajeCr = `${r.publicadas} clase(s) en Classroom${fallos > 0 ? ` (${fallos} sin publicar, mira abajo)` : ''}`;
+          mensajeCr = `${plural(r.publicadas, 'clase', 'clases')} en Classroom${fallos > 0 ? ` (${fallos} sin publicar, mira abajo)` : ''}`;
           if (r.publicadas === 0) throw new Error('No se ha publicado en ninguna clase de Classroom: mira el detalle abajo');
         } catch (e) {
           // Si el correo ya salió, que no se pueda repetir con otro clic en «Sí, enviar».
@@ -651,8 +651,8 @@ export function EnviarPanel({
               <Loader2 className="inline h-4 w-4 animate-spin text-zinc-400" />
             ) : (
               <>
-                {preview.total} destinatario(s)
-                {preview.yaRespondieron > 0 && <span className="text-zinc-500"> · {preview.yaRespondieron} ya han respondido</span>}
+                {plural(preview.total, 'destinatario', 'destinatarios')}
+                {preview.yaRespondieron > 0 && <span className="text-zinc-500"> · {preview.yaRespondieron} ya {preview.yaRespondieron === 1 ? 'ha' : 'han'} respondido</span>}
               </>
             )}
           </p>
@@ -850,11 +850,11 @@ export function EnviarPanel({
             <div className="mt-2 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/50">
               {empError ? (
                 <p className="flex items-start gap-2 text-xs text-rose-700 dark:text-rose-300">
-                  <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" /> {empError}
+                  <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" /> <span className="min-w-0 wrap-anywhere">{empError}</span>
                 </p>
               ) : emp === null ? null : (
                 <>
-                  <p className="mb-1.5 text-xs text-zinc-400">
+                  <p className="mb-1.5 text-xs wrap-anywhere text-zinc-400">
                     Se publica como {emp.buzon}, solo en las clases donde es profe. Si una no sale, pega aquí el enlace de su tutoría (se
                     recuerda para todo el curso).
                   </p>
@@ -867,7 +867,7 @@ export function EnviarPanel({
                           ) : (
                             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                           )}
-                          <span className="min-w-0 flex-1 text-zinc-700 dark:text-zinc-200">
+                          <span className="min-w-0 flex-1 wrap-anywhere text-zinc-700 dark:text-zinc-200">
                             <strong>{m.etiqueta}</strong>{' '}
                             {m.destino ? (
                               <span className="text-zinc-500">
@@ -1175,7 +1175,7 @@ export function EnviarPanel({
                 <span className="font-medium text-zinc-800 dark:text-zinc-200">
                   {fmtFecha(e.programadoPara ?? e.createdAt)}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-zinc-500">
+                <span className="min-w-0 flex-[1_1_12rem] break-words text-zinc-500">
                   {resumenCorreos(e)} · {e.asunto}
                 </span>
                 {e.estado === 'enviado' && e.errores > 0 && e.previstos > 0 && (

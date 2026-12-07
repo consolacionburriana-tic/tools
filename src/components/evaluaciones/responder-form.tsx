@@ -403,7 +403,7 @@ export function ResponderForm({
                     )}
                   </motion.span>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-zinc-800 dark:text-zinc-100">{q.texto}</p>
+                    <p className="text-sm font-medium break-words text-zinc-800 dark:text-zinc-100">{q.texto}</p>
                     {q.feedback && <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{q.feedback}</p>}
                     {!q.acertada && q.correctas.length > 0 && (
                       <p className="mt-1 text-xs text-zinc-500">Era: {q.correctas.join(' · ')}</p>
@@ -523,7 +523,7 @@ export function ResponderForm({
             <div className="px-1">
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: acento }} />
-                <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">{b.titulo}</h2>
+                <h2 className="min-w-0 text-base font-bold break-words text-zinc-900 dark:text-zinc-100">{b.titulo}</h2>
               </div>
               {b.intro && <p className="mt-0.5 text-sm text-zinc-500">{b.intro}</p>}
             </div>
@@ -540,7 +540,7 @@ export function ResponderForm({
                     falla ? 'ring-2 ring-rose-400' : 'ring-zinc-200/70 dark:ring-zinc-800'
                   }`}
                 >
-                  <p className="font-semibold text-zinc-900 dark:text-zinc-100">
+                  <p className="font-semibold break-words text-zinc-900 dark:text-zinc-100">
                     {q.texto}
                     {q.obligatoria && <span className="ml-1 text-rose-500">*</span>}
                   </p>
@@ -638,7 +638,7 @@ export function ResponderForm({
                             >
                               {activo && <span className="h-2 w-2 rounded-full bg-white" />}
                             </span>
-                            {o.texto}
+                            <span className="min-w-0 break-words">{o.texto}</span>
                           </button>
                         );
                       })}

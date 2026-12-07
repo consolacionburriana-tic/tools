@@ -116,7 +116,7 @@ export default async function ResponderPage({
               className="h-auto w-[210px] sm:w-[250px]"
             />
           </div>
-          <h1 className="mt-5 text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">{form.titulo}</h1>
+          <h1 className="mt-5 text-xl font-semibold tracking-tight break-words text-zinc-900 dark:text-zinc-100">{form.titulo}</h1>
           {claseConocida && <p className="mt-1 text-sm text-zinc-500">{claseConocida}</p>}
         </div>
 

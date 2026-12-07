@@ -5,7 +5,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BarChart3, ClipboardList, ExternalLink, GitCompare, ListChecks, Lock, Plus, Send } from 'lucide-react';
-import { AUDIENCIAS, COLOR_AUDIENCIA, opcionesAcademicYear, type Audiencia } from '@/lib/evaluaciones';
+import { AUDIENCIAS, COLOR_AUDIENCIA, opcionesAcademicYear, plural, type Audiencia } from '@/lib/evaluaciones';
 import type { FormResumen } from '@/lib/evaluaciones-server';
 import { buttonVariants } from '@/components/ui/button';
 import { Estado, type TonoEstado } from '@/components/ui/estado';
@@ -177,7 +177,7 @@ function TarjetaForm({ f }: { f: FormResumen }) {
         className="group min-w-0 flex-[1_1_16rem] rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <span className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold text-zinc-900 group-hover:text-blue-700 dark:text-zinc-100 dark:group-hover:text-blue-400">{f.titulo}</span>
+          <span className="min-w-0 font-semibold break-words text-zinc-900 group-hover:text-blue-700 dark:text-zinc-100 dark:group-hover:text-blue-400">{f.titulo}</span>
           <EstadoForm estado={f.estado} />
           <NavPending />
         </span>
@@ -187,7 +187,7 @@ function TarjetaForm({ f }: { f: FormResumen }) {
             <span className="text-zinc-600 dark:text-zinc-300">{audiencia?.label}</span>
           </span>
           <span className="tabular-nums">{textoRespuestas(f)}</span>
-          {f.actividades.length > 0 && <span className="truncate">{f.actividades.join(' · ')}</span>}
+          {f.actividades.length > 0 && <span className="min-w-0 break-words">{f.actividades.join(' · ')}</span>}
         </span>
       </Link>
       <div className="flex items-center gap-1">
@@ -211,12 +211,12 @@ function TarjetaConjunta({ forms }: { forms: FormResumen[] }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-4 pb-3">
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold text-zinc-900 dark:text-zinc-100">{tituloBase(primero)}</span>
+            <span className="min-w-0 font-semibold break-words text-zinc-900 dark:text-zinc-100">{tituloBase(primero)}</span>
             <Estado tono="neutro">Conjunta · {forms.length} sectores</Estado>
           </p>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-            <span className="tabular-nums">{total} respuestas en total</span>
-            {primero.actividades.length > 0 && <span className="truncate">{primero.actividades.join(' · ')}</span>}
+            <span className="tabular-nums">{plural(total, 'respuesta', 'respuestas')} en total</span>
+            {primero.actividades.length > 0 && <span className="min-w-0 break-words">{primero.actividades.join(' · ')}</span>}
           </p>
         </div>
         <EliminarEvaluacion

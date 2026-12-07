@@ -28,6 +28,7 @@ import {
   escalaDe,
   escalaValora,
   normalizarComentario,
+  plural,
   tonoDe,
   type TipoComentario,
 } from '@/lib/evaluaciones';
@@ -247,7 +248,7 @@ function PanelDestacados({ lista }: { lista: ComentarioDestacado[] }) {
         {visibles.map((d) => (
           <div key={d.answerId} className="flex gap-2 rounded-xl bg-white px-3.5 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:bg-zinc-900">
             <div className="min-w-0 flex-1">
-              <p className="whitespace-pre-line text-[15px] leading-relaxed text-zinc-800 dark:text-zinc-100">“{d.valor.trim()}”</p>
+              <p className="text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line text-zinc-800 dark:text-zinc-100">“{d.valor.trim()}”</p>
               <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
                 <Procedencia clase={d.clase} etapa={d.etapa} />
                 <span className="truncate" title={d.pregunta}>
@@ -836,7 +837,7 @@ function VistaResumen({
           <div className="mb-3 flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
               <LetraBadge letra={String.fromCharCode(65 + bi)} color={b.color} />
-              <h2 className="truncate font-bold text-zinc-900 dark:text-zinc-100">{b.titulo}</h2>
+              <h2 className="min-w-0 font-bold break-words text-zinc-900 dark:text-zinc-100">{b.titulo}</h2>
             </div>
             <span className="shrink-0 text-sm">
               <Cien pct={b.mediaPct} />
@@ -932,8 +933,8 @@ function AdelantoComentarios({ grupo, onVerTodos }: { grupo: GrupoComentarios | 
   if (utiles.length === 0) {
     return (
       <p className="mt-1.5 text-xs text-zinc-400">
-        {grupo.sinCambios.length > 0 && `${grupo.sinCambios.length} dicen que no cambiarían nada. `}
-        {grupo.vacios.length > 0 ? `${grupo.vacios.length} respuesta(s) sin contenido («no», «nada»…).` : ''}
+        {grupo.sinCambios.length > 0 && `${grupo.sinCambios.length} ${grupo.sinCambios.length === 1 ? 'dice' : 'dicen'} que no cambiaría${grupo.sinCambios.length === 1 ? '' : 'n'} nada. `}
+        {grupo.vacios.length > 0 ? `${plural(grupo.vacios.length, 'respuesta', 'respuestas')} sin contenido («no», «nada»…).` : ''}
         {grupo.sinCambios.length + grupo.vacios.length === 0 && 'Sin respuestas.'}
       </p>
     );
@@ -975,7 +976,7 @@ function TarjetaComentario({ c, busqueda }: { c: Comentario; busqueda?: string }
       }`}
     >
       <div className="min-w-0 flex-1">
-        <p className="whitespace-pre-line text-[15px] leading-relaxed text-zinc-800 dark:text-zinc-100">
+        <p className="text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line text-zinc-800 dark:text-zinc-100">
           <Resaltado texto={c.valor} busqueda={busqueda} />
           {c.repetido > 1 && (
             <span
@@ -1295,7 +1296,7 @@ function TarjetaCritica({ c }: { c: RespuestaCritica }) {
             <div key={x.id} className="flex gap-2 rounded-xl bg-zinc-50 py-2.5 pl-3.5 pr-2 dark:bg-zinc-800/40">
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-zinc-400">{x.pregunta}</p>
-                <p className="whitespace-pre-line text-[15px] leading-relaxed text-zinc-800 dark:text-zinc-100">“{x.valor}”</p>
+                <p className="text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line text-zinc-800 dark:text-zinc-100">“{x.valor}”</p>
               </div>
               <BotonEstrella c={{ id: x.id, valor: x.valor, pregunta: x.pregunta, bloque: x.bloque, clase: c.clase, etapa: c.etapa }} />
             </div>

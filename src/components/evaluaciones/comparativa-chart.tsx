@@ -1,7 +1,7 @@
 'use client';
 
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { audienciaLabel } from '@/lib/evaluaciones';
+import { audienciaLabel, plural } from '@/lib/evaluaciones';
 
 export interface PuntoChart {
   formId: string;
@@ -39,7 +39,7 @@ function CajaTooltip({ active, payload }: { active?: boolean; payload?: { payloa
     <div className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
       <p className="font-semibold text-zinc-900 dark:text-zinc-100">{d.anio}</p>
       <p className="text-zinc-500">
-        {audienciaLabel(d.audiencia)} · {d.respuestas} respuestas
+        {audienciaLabel(d.audiencia)} · {plural(d.respuestas, 'respuesta', 'respuestas')}
       </p>
       <p className="mt-0.5 font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
         {d.media === null ? 'sin datos' : `${d.media} / 100`}

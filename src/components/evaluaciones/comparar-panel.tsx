@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { audienciaLabel, tonoDe } from '@/lib/evaluaciones';
+import { audienciaLabel, plural, tonoDe } from '@/lib/evaluaciones';
 import type { PuntoChart } from '@/components/evaluaciones/comparativa-chart';
 
 // recharts es la dependencia de cliente más pesada del repo: solo la descarga esta vista.
@@ -25,9 +25,9 @@ export function ComparativaSerie({ nombre, puntos }: { nombre: string; puntos: P
   return (
     <div className="space-y-4">
       <div className="rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] ring-1 ring-zinc-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
-        <h2 className="mb-1 font-bold text-zinc-900 dark:text-zinc-100">{nombre}</h2>
+        <h2 className="mb-1 font-bold break-words text-zinc-900 dark:text-zinc-100">{nombre}</h2>
         <p className="mb-3 text-xs text-zinc-500">
-          {puntos.length} evaluación(es) de esta actividad · responden {porAudiencia.map(audienciaLabel).join(' y ')}
+          {plural(puntos.length, 'evaluación', 'evaluaciones')} de esta actividad · responden {porAudiencia.map(audienciaLabel).join(' y ')}
         </p>
         {conDatos.length === 0 ? (
           <p className="py-8 text-center text-sm text-zinc-500">Todavía no hay respuestas que comparar.</p>
@@ -44,9 +44,9 @@ export function ComparativaSerie({ nombre, puntos }: { nombre: string; puntos: P
             className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] ring-1 ring-zinc-200/70 transition-shadow duration-150 hover:shadow-[0_2px_8px_rgba(0,0,0,0.06)] dark:bg-zinc-900 dark:ring-zinc-800"
           >
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{p.titulo}</p>
+              <p className="text-sm font-medium break-words text-zinc-900 dark:text-zinc-100">{p.titulo}</p>
               <p className="text-xs text-zinc-500">
-                {p.academicYear} · {audienciaLabel(p.audiencia)} · {p.respuestas} respuestas
+                {p.academicYear} · {audienciaLabel(p.audiencia)} · {plural(p.respuestas, 'respuesta', 'respuestas')}
               </p>
             </div>
             <span className={`shrink-0 text-lg font-bold tabular-nums ${TONO_TEXTO[tonoDe(p.mediaPct)]}`}>

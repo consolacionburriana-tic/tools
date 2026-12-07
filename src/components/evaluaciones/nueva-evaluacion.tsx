@@ -12,6 +12,7 @@ import {
   COLOR_AUDIENCIA,
   RASGOS_AUDIENCIA,
   claseLabel,
+  plural,
   tituloConAudiencia,
   type Audiencia,
   type Categoria,
@@ -293,8 +294,8 @@ export function NuevaEvaluacion({
             {repeticiones.map((f) => (
               <div key={f.id} className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-700">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-zinc-800 dark:text-zinc-200">{f.titulo}</p>
-                  <p className="truncate text-xs text-zinc-500">
+                  <p className="text-sm font-medium break-words text-zinc-800 dark:text-zinc-200">{f.titulo}</p>
+                  <p className="text-xs break-words text-zinc-500">
                     {f.audiencias.map((v) => AUDIENCIAS.find((a) => a.value === v)?.label).join(' + ')} ·{' '}
                     {f.actividades.join(' · ')}
                   </p>
@@ -418,7 +419,7 @@ export function NuevaEvaluacion({
               {actividades
                 .filter((a) => elegidas.has(a.id))
                 .map((a) => (
-                  <span key={a.id} className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1.5 text-sm text-white">
+                  <span key={a.id} className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1.5 text-sm break-words text-white">
                     {a.nombre}
                     <button
                       type="button"
@@ -435,7 +436,7 @@ export function NuevaEvaluacion({
                   </span>
                 ))}
               {nuevas.map((n, i) => (
-                <span key={`${n.nombre}-${i}`} className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1.5 text-sm text-white">
+                <span key={`${n.nombre}-${i}`} className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1.5 text-sm break-words text-white">
                   <Sparkles className="h-3.5 w-3.5" />
                   {n.nombre}
                   <button type="button" onClick={() => setNuevas((prev) => prev.filter((_, j) => j !== i))}>
@@ -457,7 +458,7 @@ export function NuevaEvaluacion({
                       key={a.id}
                       type="button"
                       onClick={() => setElegidas((prev) => new Set(prev).add(a.id))}
-                      className="rounded-full bg-zinc-100 px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                      className="max-w-full rounded-full bg-zinc-100 px-3 py-1.5 text-left text-sm break-words text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                     >
                       {a.nombre}
                     </button>
@@ -478,7 +479,7 @@ export function NuevaEvaluacion({
                     type="button"
                     disabled={guardando}
                     onClick={() => importarActividadAnterior(a)}
-                    className="inline-flex items-center gap-1 rounded-full border border-dashed border-zinc-300 px-3 py-1.5 text-sm text-zinc-500 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50 dark:border-zinc-600 dark:hover:border-blue-500"
+                    className="inline-flex max-w-full items-center gap-1 rounded-full border border-dashed border-zinc-300 px-3 py-1.5 text-left text-sm break-words text-zinc-500 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50 dark:border-zinc-600 dark:hover:border-blue-500"
                   >
                     <Copy className="h-3.5 w-3.5" /> {a.nombre}
                   </button>
@@ -586,12 +587,12 @@ export function NuevaEvaluacion({
           <p className="text-center text-xs text-zinc-500">
             {conjunta ? (
               <>
-                Un formulario por colectivo, cada uno con {nombresElegidos.length || '—'} bloque(s) y su propio preset. Se
+                Un formulario por colectivo, cada uno con {nombresElegidos.length ? plural(nombresElegidos.length, 'bloque', 'bloques') : '— bloques'} y su propio preset. Se
                 editan y se envían por separado, en pestañas; luego solo hay que retocar las frases marcadas.
               </>
             ) : (
               <>
-                Se crean {nombresElegidos.length || '—'} bloque(s) con el preset de{' '}
+                Se crean {nombresElegidos.length ? plural(nombresElegidos.length, 'bloque', 'bloques') : '— bloques'} con el preset de{' '}
                 {AUDIENCIAS.find((a) => a.value === audiencia)?.label.toLowerCase()}; luego solo hay que retocar las
                 frases marcadas.
               </>

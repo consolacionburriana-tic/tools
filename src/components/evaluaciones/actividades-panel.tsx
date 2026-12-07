@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Archive, CalendarDays, Check, ChevronDown, ChevronUp, Copy, Loader2, MapPin, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
-import { AUDIENCIAS, CATEGORIAS, type Categoria } from '@/lib/evaluaciones';
+import { AUDIENCIAS, CATEGORIAS, plural, type Categoria } from '@/lib/evaluaciones';
 import { ColorDotButton } from '@/components/evaluaciones/color-picker';
 import { Filtro, Filtros } from '@/components/ui/filtro';
 import { Input } from '@/components/ui/input';
@@ -222,7 +222,7 @@ export function ActividadesPanel({ academicYear, academicYearAnterior, actividad
                   <span onClick={(e) => e.stopPropagation()} className="inline-flex">
                     <ColorDotButton color={a.color} onChange={(c) => void patch(a.id, { color: c })} />
                   </span>
-                  {a.nombre}
+                  <span className="min-w-0 break-words">{a.nombre}</span>
                   <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${COLOR_CATEGORIA[a.categoria] ?? ''}`}>
                     {CATEGORIAS.find((c) => c.value === a.categoria)?.label ?? a.categoria}
                   </span>
@@ -320,9 +320,9 @@ export function ActividadesPanel({ academicYear, academicYearAnterior, actividad
                       <Link
                         key={f.id}
                         href={`/gestion/evaluaciones/${f.id}/resultados`}
-                        className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-300"
+                        className="inline-flex max-w-full items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-medium break-words text-blue-700 hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-300"
                       >
-                        {AUDIENCIAS.find((x) => x.value === f.audiencia)?.emoji} {f.titulo} · {f.respuestas} resp.
+                        {AUDIENCIAS.find((x) => x.value === f.audiencia)?.emoji} {f.titulo} · {plural(f.respuestas, 'respuesta', 'respuestas')}
                       </Link>
                     ))}
                   </div>
@@ -356,7 +356,7 @@ export function ActividadesPanel({ academicYear, academicYearAnterior, actividad
                   type="button"
                   disabled={busy}
                   onClick={() => void copiar(a.id, a.nombre)}
-                  className="inline-flex items-center gap-1 rounded-full border border-zinc-300 px-3 py-1.5 text-sm text-zinc-500 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50 dark:border-zinc-600"
+                  className="inline-flex max-w-full items-center gap-1 rounded-full border border-zinc-300 px-3 py-1.5 text-left text-sm break-words text-zinc-500 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50 dark:border-zinc-600"
                 >
                   <Copy className="h-3.5 w-3.5" /> {a.nombre}
                 </button>

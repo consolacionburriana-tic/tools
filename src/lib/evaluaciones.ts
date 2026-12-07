@@ -848,3 +848,8 @@ export function colorAleatorio(evitar: readonly string[] = []): string {
   const pool = libres.length > 0 ? libres : COLORES_ACTIVIDAD;
   return pool[Math.floor(Math.random() * pool.length)];
 }
+
+/** «1 respuesta» / «3 respuestas»: el número y la palabra en singular o plural. */
+export function plural(n: number, uno: string, varios: string): string {
+  return `${n} ${n === 1 ? uno : varios}`;
+}
