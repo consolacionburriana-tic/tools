@@ -72,7 +72,7 @@ Variables de entorno (todas, y para qué sirve cada una):
 | Comando | Qué hace |
 |---|---|
 | `pnpm dev` / `pnpm build` / `pnpm start` | Desarrollo · build de producción (**siempre antes de dar algo por hecho**) · servir el build |
-| `pnpm lint` · `pnpm typecheck` · `pnpm test` | ESLint · tipos · tests (Vitest) |
+| `pnpm lint` · `pnpm typecheck` · `pnpm test` | oxlint · tipos · tests (Vitest) |
 | `pnpm db:sql --pendientes` | Aplica en Neon el SQL aditivo que falte (`--dry` para ver qué haría) |
 | `pnpm db:push` | Sincroniza `schema.ts` con la BBDD. **Cuidado: no es aditivo**, ver convenciones |
 | `pnpm db:studio` | Explorar la BBDD |

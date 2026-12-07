@@ -22,7 +22,7 @@ Resend · date-fns (locale `es`) · recharts (gráficos) · sonner (toasts) · l
 ```bash
 pnpm dev          # desarrollo
 pnpm build        # SIEMPRE antes de dar algo por hecho
-pnpm lint         # eslint
+pnpm lint         # oxlint (.oxlintrc.json)
 pnpm typecheck    # tsc --noEmit (más rápido que build para solo tipos)
 pnpm test         # vitest — helpers puros de src/lib/*.ts (sin IO)
 pnpm db:push      # aplicar schema a Neon (drizzle-kit push) — ⚠️ borra lo que no esté en schema.ts
