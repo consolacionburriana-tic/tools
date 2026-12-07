@@ -6,7 +6,8 @@ import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Check, ChevronRight, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Etiqueta } from '@/components/ui/etiqueta';
 import { Filtro, Filtros } from '@/components/ui/filtro';
 import { SkeletonRows } from '@/components/ui/skeleton';
@@ -176,64 +177,59 @@ function FiltersBar({
         ))}
       </Filtros>
 
-      <div className="relative">
-        <Button
-          variant="outline"
-          size="sm"
-          aria-expanded={studentsOpen}
-          onClick={() => setStudentsOpen(!studentsOpen)}
-        >
+      {/* El desplegable común: en el móvil, con el botón a la derecha de la fila, el panel
+          propio (anclado a la izquierda, 256 px) se salía de la pantalla; este se recoloca, se
+          cierra con Esc y no deja que el scroll de la lista arrastre la página. */}
+      <Popover open={studentsOpen} onOpenChange={setStudentsOpen}>
+        <PopoverTrigger className={buttonVariants({ variant: 'outline', size: 'sm' })}>
           {selectedStudentIds.length === 0
             ? 'Todos los alumnos'
             : `${selectedStudentIds.length} alumno${selectedStudentIds.length > 1 ? 's' : ''}`}
           <ChevronRight aria-hidden className={cn('transition-transform', studentsOpen && 'rotate-90')} />
-        </Button>
-
-        {studentsOpen && (
-          <>
-            <div className="fixed inset-0 z-30" onClick={() => setStudentsOpen(false)} />
-            <div className="absolute top-full left-0 z-40 mt-1 max-h-80 w-64 overflow-y-auto rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
+        </PopoverTrigger>
+        <PopoverContent
+          align="start"
+          className="max-h-80 w-64 gap-0 overflow-y-auto overscroll-contain rounded-xl p-1.5"
+        >
+          <button
+            type="button"
+            onClick={() => onStudentsChange([])}
+            className="flex h-10 w-full items-center rounded-lg px-3 text-left text-sm font-medium text-zinc-600 outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            Todos los alumnos
+          </button>
+          <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
+          {students.map((s) => {
+            const checked = selectedStudentIds.includes(s.id);
+            return (
               <button
                 type="button"
-                onClick={() => onStudentsChange([])}
-                className="flex h-10 w-full items-center rounded-lg px-3 text-left text-sm font-medium text-zinc-600 outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                key={s.id}
+                aria-pressed={checked}
+                onClick={() => {
+                  onStudentsChange(
+                    checked
+                      ? selectedStudentIds.filter((id) => id !== s.id)
+                      : [...selectedStudentIds, s.id]
+                  );
+                }}
+                className="flex h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-zinc-700 outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-zinc-300 dark:hover:bg-zinc-800"
               >
-                Todos los alumnos
+                <span
+                  className={cn(
+                    'flex size-4 shrink-0 items-center justify-center rounded border',
+                    checked ? 'border-blue-600 bg-blue-600' : 'border-zinc-300 dark:border-zinc-600',
+                  )}
+                >
+                  {checked && <Check aria-hidden className="size-3 text-white" />}
+                </span>
+                <span className="flex-1 truncate">{s.siglas}</span>
+                <span className="text-xs text-zinc-500 dark:text-zinc-400">{s.clase}</span>
               </button>
-              <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
-              {students.map((s) => {
-                const checked = selectedStudentIds.includes(s.id);
-                return (
-                  <button
-                    type="button"
-                    key={s.id}
-                    aria-pressed={checked}
-                    onClick={() => {
-                      onStudentsChange(
-                        checked
-                          ? selectedStudentIds.filter((id) => id !== s.id)
-                          : [...selectedStudentIds, s.id]
-                      );
-                    }}
-                    className="flex h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-zinc-700 outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                  >
-                    <span
-                      className={cn(
-                        'flex size-4 shrink-0 items-center justify-center rounded border',
-                        checked ? 'border-blue-600 bg-blue-600' : 'border-zinc-300 dark:border-zinc-600',
-                      )}
-                    >
-                      {checked && <Check aria-hidden className="size-3 text-white" />}
-                    </span>
-                    <span className="flex-1 truncate">{s.siglas}</span>
-                    <span className="text-xs text-zinc-500 dark:text-zinc-400">{s.clase}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        )}
-      </div>
+            );
+          })}
+        </PopoverContent>
+      </Popover>
 
       {selectedStudentIds.length > 0 && (
         <Button variant="ghost" size="sm" onClick={() => onStudentsChange([])}>

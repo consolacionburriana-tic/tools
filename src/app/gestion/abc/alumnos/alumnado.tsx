@@ -218,6 +218,10 @@ function AvisosManager({ student, onUpdated }: { student: AbcStudentPanel; onUpd
                       añadir(otro).then(() => setOtro(''));
                     }}
                     placeholder="correo@ejemplo.com"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    autoComplete="off"
+                    enterKeyHint="done"
                     autoFocus
                     aria-label="Correo"
                     className="h-10"
@@ -299,6 +303,9 @@ function AltaAlumno({ onCreado }: { onCreado: (s: AbcStudentPanel) => void }) {
               value={query}
               onChange={(e) => { setQuery(e.target.value); if (e.target.value.trim().length < 3) setResultados([]); }}
               placeholder="Nombre, apellidos o NIA…"
+              type="search"
+              autoCorrect="off"
+              enterKeyHint="search"
               autoFocus
               aria-label="Buscar alumno"
               className="pl-9"
@@ -308,7 +315,7 @@ function AltaAlumno({ onCreado }: { onCreado: (s: AbcStudentPanel) => void }) {
             Se enlaza con la BBDD central: aquí solo se guardan sus siglas y su NIA, nunca su nombre.
           </p>
 
-          <div className="max-h-72 space-y-1 overflow-y-auto">
+          <div className="max-h-72 space-y-1 overflow-y-auto overscroll-contain">
             {!buscable ? (
               <p className="px-1 py-3 text-center text-sm text-zinc-500 dark:text-zinc-400">Escribe al menos 3 letras.</p>
             ) : buscando ? (

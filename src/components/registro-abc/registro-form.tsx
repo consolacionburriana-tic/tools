@@ -405,7 +405,7 @@ export function RegistroForm({ alumnos, registradoPor, onSuccess }: RegistroForm
           name="presentNames"
           control={control}
           render={({ field }) => (
-            <Input {...field} placeholder="Nombres (opcional)" className="mt-2" />
+            <Input {...field} placeholder="Nombres (opcional)" autoCapitalize="words" enterKeyHint="done" className="mt-2" />
           )}
         />
       </FormSection>
