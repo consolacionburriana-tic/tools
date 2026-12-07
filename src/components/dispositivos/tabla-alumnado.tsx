@@ -205,7 +205,7 @@ function BotonClase({ activo, onClick, children }: { activo: boolean; onClick: (
       type="button"
       onClick={onClick}
       className={cn(
-        'h-10 cursor-pointer rounded-lg border px-3 text-sm whitespace-nowrap transition-colors',
+        'h-10 cursor-pointer rounded-lg border px-3 text-sm whitespace-nowrap',
         activo
           ? 'border-zinc-900 bg-zinc-900 font-semibold text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
           : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300',
@@ -261,7 +261,7 @@ function Fila({
             onClick={() => elegir(m)}
             aria-pressed={e?.modalidad === m}
             className={cn(
-              'h-11 cursor-pointer rounded-lg border px-3 text-sm transition-colors disabled:cursor-wait',
+              'h-11 cursor-pointer rounded-lg border px-3 text-sm disabled:cursor-wait',
               e?.modalidad === m
                 ? cn(COLOR_MODALIDAD[m], 'font-semibold')
                 : e
@@ -321,7 +321,7 @@ function Detalle({
         }}
         aria-pressed={Boolean(e.aCasa) === aCasa}
         className={cn(
-          'h-10 cursor-pointer rounded-md px-3 text-sm transition-colors',
+          'h-10 cursor-pointer rounded-md px-3 text-sm',
           Boolean(e.aCasa) === aCasa
             ? 'bg-zinc-900 font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900'
             : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',
