@@ -348,6 +348,10 @@ function NuevaConsecuencia({ onCreada }: { onCreada: () => void }) {
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Buscar alumno"
               placeholder="Alumno (nombre o apellido)…"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="search"
               className="pl-10"
             />
           </div>

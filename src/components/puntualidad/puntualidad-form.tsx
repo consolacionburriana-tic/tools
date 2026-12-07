@@ -352,6 +352,8 @@ export function PuntualidadForm({
             placeholder="Nombre o apellido…"
             enterKeyHint="done"
             autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
             className="h-12 pr-12 pl-10"
           />
           {buscando && (

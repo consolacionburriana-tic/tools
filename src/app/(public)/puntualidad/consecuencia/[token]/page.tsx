@@ -16,7 +16,7 @@ export default async function ConsecuenciaTokenPage({ params }: { params: Promis
   const consecuencia = await consecuenciaPorToken(token);
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+    <div className="min-h-dvh bg-zinc-50 dark:bg-zinc-950">
       <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <div className="container mx-auto flex h-14 max-w-xl items-center gap-2.5 px-4">
           <Image src="/logobur.png" alt="" width={24} height={24} className="rounded" />
