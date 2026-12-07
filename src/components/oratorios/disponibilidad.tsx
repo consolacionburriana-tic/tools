@@ -162,8 +162,10 @@ export function EditorDisponibilidad({ e }: { e: Estado }) {
             </Filtro>
           ))}
         </Filtros>
-        <span role="status" className="ml-auto text-xs text-zinc-500">
-          {estado === 'ok' ? 'Guardado' : 'Guardando…'}
+        {/* Las dos palabras en la misma celda: el ancho es el de la más larga y no baila al guardar. */}
+        <span role="status" className="ml-auto inline-grid text-xs text-zinc-500">
+          <span className={cn('col-start-1 row-start-1', estado !== 'ok' && 'invisible')}>Guardado</span>
+          <span className={cn('col-start-1 row-start-1', estado === 'ok' && 'invisible')}>Guardando…</span>
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
