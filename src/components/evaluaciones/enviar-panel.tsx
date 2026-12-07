@@ -204,6 +204,9 @@ export function EnviarPanel({
   const [soloPendientes, setSoloPendientes] = useState(true);
   const [etapas, setEtapas] = useState<string[]>([]);
   const [preview, setPreview] = useState<Preview | null>(null);
+  // Recontando tras cambiar el filtro: se queda la cifra anterior, atenuada, en vez de
+  // volver al spinner (y a «0 correos» en el botón) en cada toque.
+  const [contando, setContando] = useState(true);
   const [busy, setBusy] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
   const [testEmail, setTestEmail] = useState('');
@@ -263,7 +266,7 @@ export function EnviarPanel({
     !limiteFecha ||
     (!Number.isNaN(limiteFecha.getTime()) && limiteFecha.getTime() > (modo === 'programar' && cuandoFecha ? cuandoFecha.getTime() : ahora));
   const destinosListos =
-    (!usaCorreo || (preview?.total ?? 0) > 0) &&
+    (!usaCorreo || (!contando && (preview?.total ?? 0) > 0)) &&
     (!usaCr || (clasesConDestino > 0 && !!tituloCr.trim() && !!textoCr.trim() && limiteValido));
   const puedeEnviar = puedeEnviarBase && destinosListos;
   // «12 correos y 3 clases de Classroom»: lo que va a salir, para el botón y la confirmación.
@@ -361,7 +364,7 @@ export function EnviarPanel({
 
   useEffect(() => {
     const handle = setTimeout(() => {
-      setPreview(null);
+      setContando(true);
       fetch('/api/evaluaciones/admin/enviar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -369,7 +372,8 @@ export function EnviarPanel({
       })
         .then((r) => r.json())
         .then((d) => setPreview(d.error ? null : d))
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => setContando(false));
     }, 200);
     return () => clearTimeout(handle);
   }, [formId, soloPendientes, etapas]);
@@ -646,7 +650,9 @@ export function EnviarPanel({
       <div className="rounded-2xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] ring-1 ring-zinc-200/70 p-4 dark:bg-zinc-900 dark:ring-zinc-800">
         <div className="flex items-center gap-2">
           <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-          <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+          <p
+            className={`text-sm font-medium text-zinc-800 transition-opacity duration-150 dark:text-zinc-200 ${contando && preview ? 'opacity-50' : ''}`}
+          >
             {preview === null ? (
               <Loader2 className="inline h-4 w-4 animate-spin text-zinc-400" />
             ) : (

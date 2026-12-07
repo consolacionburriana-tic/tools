@@ -32,7 +32,11 @@ export function ComparativaSerie({ nombre, puntos }: { nombre: string; puntos: P
         {conDatos.length === 0 ? (
           <p className="py-8 text-center text-sm text-zinc-500">Todavía no hay respuestas que comparar.</p>
         ) : (
-          <ComparativaChart puntos={puntos} />
+          // El gráfico llega aparte (recharts): el hueco ya cuenta con la leyenda (24 px) que lleva
+          // con dos colectivos o más, para que al llegar no empuje las tarjetas de abajo.
+          <div className={porAudiencia.length > 1 ? 'min-h-[17.5rem]' : undefined}>
+            <ComparativaChart puntos={puntos} />
+          </div>
         )}
       </div>
 

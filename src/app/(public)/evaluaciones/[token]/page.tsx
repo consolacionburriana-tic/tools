@@ -92,7 +92,7 @@ export default async function ResponderPage({
 
   return (
     <div
-      className="min-h-screen bg-[var(--eval-fondo-claro)] dark:bg-[var(--eval-fondo-oscuro)]"
+      className="min-h-dvh bg-[var(--eval-fondo-claro)] dark:bg-[var(--eval-fondo-oscuro)]"
       style={
         {
           // Fondo "muy clarito de ese color" (claro) y un tinte discreto en oscuro:

@@ -777,7 +777,12 @@ export function FormEditor({ inicial, clases, actividades, respuestas, baseUrl, 
                         ))}
                       </div>
                     </details>
-                    {ocupado && <Loader2 aria-label="Guardando" className="size-4 animate-spin text-zinc-500" />}
+                    {/* Siempre en su sitio (invisible en reposo): si apareciera al guardar, la fila podría partirse y saltar. */}
+                    <Loader2
+                      aria-hidden={!ocupado}
+                      aria-label={ocupado ? 'Guardando' : undefined}
+                      className={cn('size-4 text-zinc-500', ocupado ? 'animate-spin' : 'invisible')}
+                    />
                   </div>
                 </GuiaActividad>
               </div>
