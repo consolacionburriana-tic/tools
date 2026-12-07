@@ -11,6 +11,9 @@ import { cursoBaseEso, ordenCurso, type Etapa } from '@/lib/cursos';
 
 /** Las pestañas del panel (`?vista=`). Aquí y no en el componente: la lee también la página. */
 export const VISTAS = ['alumnado', 'cuotas', 'cole', 'modelos'] as const;
+
+/** La cookie con la clase que se miraba en «Alumnado» (de sesión: dura hasta cerrar el navegador). */
+export const COOKIE_CLASE = 'dis_clase';
 export type Vista = (typeof VISTAS)[number];
 
 /** Tipos de dispositivo. Hoy solo iPad; el día que entre otro, se añade aquí. */

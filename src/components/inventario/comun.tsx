@@ -221,10 +221,13 @@ export function OpcionesAulas({ filas }: { filas: readonly FilaAula[] }) {
   );
 }
 
-/** «14/10/2026 · ana@…». */
+/**
+ * «14/10/2026 · ana@…». La fecha, en hora de Madrid: el servidor va en UTC y, sin la zona, lo
+ * apuntado de 0 a 2 de la madrugada salía con otro día en el HTML y cambiaba al cargar.
+ */
 export function cuando(at: string | null, quien?: string | null): string {
   if (!at) return '';
   const d = new Date(at);
-  const fecha = d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const fecha = d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Madrid' });
   return `${fecha}${quien ? ` · ${quien.split('@')[0]}` : ''}`;
 }

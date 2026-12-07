@@ -835,7 +835,7 @@ function FichaAparato({
             </DialogTitle>
             <DialogDescription className="text-sm text-zinc-600 dark:text-zinc-400">
               {a.titular
-                ? `Lo tiene ${a.titular.nombre}${a.asignadoAt ? ` desde el ${new Date(a.asignadoAt).toLocaleDateString('es-ES')}` : ''}`
+                ? `Lo tiene ${a.titular.nombre}${a.asignadoAt ? ` desde el ${new Date(a.asignadoAt).toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' })}` : ''}`
                 : a.estado === 'activo'
                   ? titularTipo === 'nadie'
                     ? 'Del centro, sin titular'

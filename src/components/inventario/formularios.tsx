@@ -142,7 +142,8 @@ export function FormMobiliario({
         <Campo etiqueta="Sillas">
           <div className="flex items-center gap-3">
             <Contador valor={sillas} onChange={setSillas} etiqueta="Sillas" />
-            {c.sillas !== null && <Estado tono={c.sillas < 0 ? 'aviso' : 'ok'}>{textoCuadre(c.sillas)}</Estado>}
+            {/* Hueco fijo: «Falta 1» → «Sobran 12» no empuja a «Mesas» mientras se cuenta. */}
+            {alumnos !== null && <span className="min-w-24">{c.sillas !== null && <Estado tono={c.sillas < 0 ? 'aviso' : 'ok'}>{textoCuadre(c.sillas)}</Estado>}</span>}
           </div>
         </Campo>
         <Campo etiqueta="Mesas">

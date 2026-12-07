@@ -486,7 +486,7 @@ function HojaKit({
           <span className="font-mono">{kit.codigo}</span> · {modelo?.nombre}
         </DialogTitle>
         <DialogDescription>
-          {kit.recibidoAt ? `Llegó el ${new Date(kit.recibidoAt).toLocaleDateString('es-ES')}` : ''}
+          {kit.recibidoAt ? `Llegó el ${new Date(kit.recibidoAt).toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' })}` : ''}
           {kit.actualizadoPor ? ` · Último cambio: ${cuando(kit.updatedAt, kit.actualizadoPor)}` : ''}
         </DialogDescription>
         <div className="space-y-4">

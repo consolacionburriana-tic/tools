@@ -5,12 +5,13 @@
 // Lo que se repite cien veces (elegir la modalidad, el curso de compra, a casa o en el cole) se
 // hace en la propia fila, sin abrir nada. Lo que se hace de vez en cuando (qué iPad del cole,
 // de qué hermano viene, notas, historial) va a la ficha, que se abre tocando el nombre.
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Loader2, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { toast } from 'sonner';
 import {
+  COOKIE_CLASE,
   cuotaDe,
   cursosDeCompra,
   llevaCompra,
@@ -42,8 +43,6 @@ const FILTRO_LABEL: Record<FiltroAlumnado, string> = {
   falta: 'Falta un dato',
 };
 
-const CLAVE_CLASE = 'dispositivos.clase';
-
 function claveDe(a: { curso: string; letra: string | null }) {
   return `${a.curso}|${a.letra ?? ''}`;
 }
@@ -61,33 +60,25 @@ export function TablaAlumnado({
   acciones,
   filtro,
   setFiltro,
+  claseInicial,
 }: {
   panel: PanelDispositivos;
   acciones: Acciones;
   filtro: FiltroAlumnado;
   setFiltro: (f: FiltroAlumnado) => void;
+  claseInicial: string;
 }) {
   const { cursoActual } = panel;
-  const [clase, setClase] = useState<string>('');
+  const [clase, setClase] = useState<string>(claseInicial);
   const [busca, setBusca] = useState('');
-
-  useEffect(() => {
-    try {
-      const guardada = sessionStorage.getItem(CLAVE_CLASE);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- se lee una vez al montar: sessionStorage no existe en el servidor
-      if (guardada) setClase(guardada);
-    } catch {
-      /* sin almacenamiento: se empieza por «Todas» */
-    }
-  }, []);
 
   function elegirClase(c: string) {
     haptic.tap();
     setClase(c);
     try {
-      sessionStorage.setItem(CLAVE_CLASE, c);
+      document.cookie = `${COOKIE_CLASE}=${encodeURIComponent(c)}; path=/gestion/dispositivos; samesite=lax`;
     } catch {
-      /* da igual */
+      /* sin cookies: la próxima vez empieza por «Todas» */
     }
   }
 
@@ -278,7 +269,8 @@ function Fila({
             {MODALIDAD_LABEL[m]}
           </button>
         ))}
-        {ocupado && <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />}
+        {/* Siempre en su sitio (invisible si no guarda): los botones no se recolocan al tocar. */}
+        <Loader2 aria-hidden className={cn('h-4 w-4 text-zinc-500', ocupado ? 'animate-spin' : 'invisible')} />
       </div>
 
       <Detalle alumno={a} estado={e} delCole={delCole} cursoActual={cursoActual} acciones={acciones} />
