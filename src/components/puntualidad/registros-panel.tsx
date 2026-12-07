@@ -286,11 +286,18 @@ function ObservacionesInline({ valor, onGuardar }: { valor: string; onGuardar: (
         placeholder="Observaciones"
         className="min-h-20 flex-1"
       />
-      {sucio && (
-        <Button type="button" size="sm" onClick={() => onGuardar(texto.trim())}>
-          Guardar
-        </Button>
-      )}
+      {/* Siempre en su sitio (invisible mientras no hay cambios): si apareciera al teclear, el
+          campo encogería bajo los dedos. */}
+      <Button
+        type="button"
+        size="sm"
+        onClick={() => onGuardar(texto.trim())}
+        aria-hidden={!sucio}
+        tabIndex={sucio ? undefined : -1}
+        className={cn(!sucio && 'invisible')}
+      >
+        Guardar
+      </Button>
     </div>
   );
 }

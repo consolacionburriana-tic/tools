@@ -88,7 +88,10 @@ export function ConsecuenciasPanel({
   const pendientes = consecuencias.filter((c) => !c.fecha);
   const puestas = consecuencias.filter((c) => c.fecha);
 
-  const Fila = ({ c }: { c: ConsecuenciaFila }) => {
+  // Una función que pinta la fila, no un componente definido aquí dentro: como componente, cada
+  // render del panel (al guardar, al abrir otra) creaba un tipo nuevo y React desmontaba y
+  // volvía a montar todas las filas, con lo que se perdía el foco del día y el «¿Seguro?».
+  const fila = (c: ConsecuenciaFila) => {
     const hoy = new Date();
     const rapidas = [
       { label: 'Hoy', valor: format(hoy, 'yyyy-MM-dd') },
@@ -96,7 +99,7 @@ export function ConsecuenciasPanel({
       { label: 'Pasado', valor: format(addDays(hoy, 2), 'yyyy-MM-dd') },
     ];
     return (
-      <li>
+      <li key={c.id}>
         <div className="flex items-start gap-3 px-4 py-2.5">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -214,7 +217,13 @@ export function ConsecuenciasPanel({
       {puedeCrear && (
         <div className="flex justify-end">
           <Button type="button" variant="outline" size="sm" onClick={() => setCreando((v) => !v)} aria-expanded={creando}>
-            {creando ? <X aria-hidden /> : <Plus aria-hidden />} {creando ? 'Cerrar' : 'Poner una a mano'}
+            {creando ? <X aria-hidden /> : <Plus aria-hidden />}
+            {/* Las dos etiquetas en la misma celda: el botón mide siempre lo de la más larga y
+                no se mueve bajo el dedo al abrir y cerrar. */}
+            <span className="inline-grid justify-items-center [&>*]:col-start-1 [&>*]:row-start-1">
+              <span className={cn(creando && 'invisible')}>Poner una a mano</span>
+              <span className={cn(!creando && 'invisible')}>Cerrar</span>
+            </span>
           </Button>
         </div>
       )}
@@ -230,9 +239,7 @@ export function ConsecuenciasPanel({
           <Vacio className="py-8" titulo="Nada pendiente: todas tienen día puesto." />
         ) : (
           <ul className={cn(claseTarjeta, 'divide-y divide-zinc-100 overflow-hidden dark:divide-zinc-800')}>
-            {pendientes.map((c) => (
-              <Fila key={c.id} c={c} />
-            ))}
+            {pendientes.map(fila)}
           </ul>
         )}
       </section>
@@ -243,9 +250,7 @@ export function ConsecuenciasPanel({
           <Vacio className="py-8" titulo="Todavía ninguna." />
         ) : (
           <ul className={cn(claseTarjeta, 'divide-y divide-zinc-100 overflow-hidden dark:divide-zinc-800')}>
-            {puestas.map((c) => (
-              <Fila key={c.id} c={c} />
-            ))}
+            {puestas.map(fila)}
           </ul>
         )}
       </section>

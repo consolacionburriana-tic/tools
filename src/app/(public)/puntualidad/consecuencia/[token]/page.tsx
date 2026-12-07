@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import Image from 'next/image';
 import { consecuenciaPorToken } from '@/lib/puntualidad-server';
+import { hoyEnEspana } from '@/lib/oratorios';
 import { ConsecuenciaForm } from '@/components/puntualidad/consecuencia-form';
 
 export const metadata = {
@@ -28,6 +29,7 @@ export default async function ConsecuenciaTokenPage({ params }: { params: Promis
           <ConsecuenciaForm
             consecuencia={consecuencia}
             endpoint={`/api/puntualidad/consecuencia/${token}`}
+            hoy={hoyEnEspana()}
           />
         ) : (
           <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center dark:border-zinc-700 dark:bg-zinc-900">

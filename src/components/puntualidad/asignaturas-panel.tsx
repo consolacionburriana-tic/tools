@@ -138,7 +138,10 @@ export function AsignaturasPanel({
               onChange={(v) => patch(a.id, { active: v })}
               className="w-auto shrink-0"
             />
-            {ocupado === a.id && <Loader2 aria-label="Guardando" className="h-4 w-4 animate-spin text-zinc-500" />}
+            {/* El hueco del «guardando» está siempre: al aparecer no empuja la fila. */}
+            <span className="flex size-4 shrink-0 items-center justify-center">
+              {ocupado === a.id && <Loader2 aria-label="Guardando" className="size-4 animate-spin text-zinc-500" />}
+            </span>
           </li>
         ))}
       </ul>
@@ -170,11 +173,18 @@ function NombreEditable({
         maxLength={12}
         className="w-24"
       />
-      {sucio && (
-        <Button type="button" size="sm" onClick={() => onGuardar(n.trim(), abrev.trim())}>
-          Guardar
-        </Button>
-      )}
+      {/* Siempre en su sitio (invisible mientras no hay cambios): si apareciera al teclear, los
+          campos encogerían bajo los dedos. */}
+      <Button
+        type="button"
+        size="sm"
+        onClick={() => onGuardar(n.trim(), abrev.trim())}
+        aria-hidden={!sucio}
+        tabIndex={sucio ? undefined : -1}
+        className={cn('shrink-0', !sucio && 'invisible')}
+      >
+        Guardar
+      </Button>
     </div>
   );
 }

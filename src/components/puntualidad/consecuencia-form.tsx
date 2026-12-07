@@ -44,11 +44,14 @@ const fmt = (iso: string, patron = "EEEE d 'de' MMMM") => {
 export function ConsecuenciaForm({
   consecuencia,
   endpoint,
+  hoy: hoyIso,
 }: {
   consecuencia: ConsecuenciaVista;
   endpoint: string;
+  /** Hoy en la hora del colegio, del servidor: «Hoy / Mañana / Pasado» no cambian al hidratar. */
+  hoy: string;
 }) {
-  const hoy = new Date();
+  const hoy = parseISO(hoyIso);
   const [fecha, setFecha] = useState(consecuencia.fecha ?? '');
   const [notas, setNotas] = useState(consecuencia.notas ?? '');
   const [cumplida, setCumplida] = useState(consecuencia.cumplida);
@@ -57,7 +60,7 @@ export function ConsecuenciaForm({
   const [guardado, setGuardado] = useState(false);
 
   const rapidas = [
-    { label: 'Hoy', valor: format(hoy, 'yyyy-MM-dd') },
+    { label: 'Hoy', valor: hoyIso },
     { label: 'Mañana', valor: format(addDays(hoy, 1), 'yyyy-MM-dd') },
     { label: 'Pasado', valor: format(addDays(hoy, 2), 'yyyy-MM-dd') },
   ];

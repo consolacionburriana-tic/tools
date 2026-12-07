@@ -11,6 +11,7 @@ import { PuntualidadForm } from '@/components/puntualidad/puntualidad-form';
 import { buttonVariants } from '@/components/ui/button';
 import { PaginaModulo } from '@/components/ui/cabecera-modulo';
 import { CONFIGURACION } from '@/lib/configuracion';
+import { hoyEnEspana } from '@/lib/oratorios';
 
 export const metadata = {
   title: 'Puntualidad · Consolación',
@@ -30,6 +31,17 @@ export default async function PuntualidadPage() {
   const registradoPor = profe
     ? [profe.nombre, profe.apellido1].filter(Boolean).join(' ')
     : (user.nombre ?? user.email);
+
+  // Fecha y hora de partida en la hora del colegio (el servidor va en UTC), para que el
+  // formulario no las cambie al hidratar.
+  const ahora = new Date();
+  const hoy = hoyEnEspana(ahora);
+  const hora = new Intl.DateTimeFormat('en-GB', {
+    timeZone: CONFIGURACION.calendario.zonaHoraria,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(ahora);
 
   return (
     <PaginaModulo
@@ -52,6 +64,8 @@ export default async function PuntualidadPage() {
           .filter((a) => a.active)
           .map((a) => ({ id: a.id, nombre: a.nombre, abreviatura: a.abreviatura }))}
         registradoPor={registradoPor}
+        hoy={hoy}
+        horaInicial={hora}
       />
     </PaginaModulo>
   );

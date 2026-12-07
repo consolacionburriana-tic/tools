@@ -103,13 +103,18 @@ const fechaCorta = (iso: string) => {
 export function PuntualidadForm({
   asignaturas,
   registradoPor,
+  hoy,
+  horaInicial,
 }: {
   asignaturas: Asignatura[];
   registradoPor: string;
+  /** Hoy y la hora, en la hora del colegio, calculados en el servidor: si los pusiera el
+   *  navegador al hidratar, la hora y «X min tarde» cambiarían nada más pintarse. */
+  hoy: string;
+  horaInicial: string;
 }) {
-  const hoy = format(new Date(), 'yyyy-MM-dd');
   const [fecha, setFecha] = useState(hoy);
-  const [hora, setHora] = useState(() => horaAhora());
+  const [hora, setHora] = useState(horaInicial);
   const [subjectId, setSubjectId] = useState<string | null>(null);
   const [elegidos, setElegidos] = useState<Elegido[]>([]);
   const [query, setQuery] = useState('');
@@ -679,7 +684,7 @@ export function PuntualidadForm({
             size="lg"
             onClick={() => {
               haptic.tap();
-              cambiarFecha(hoy);
+              cambiarFecha(format(new Date(), 'yyyy-MM-dd'));
               setHora(horaAhora());
             }}
           >
