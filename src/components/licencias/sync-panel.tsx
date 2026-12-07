@@ -1,7 +1,8 @@
 'use client';
 
-import { BookOpen, Check, Clock, Loader2, RefreshCw, TriangleAlert, Users } from 'lucide-react';
+import { BookOpen, Check, Clock, RefreshCw, TriangleAlert, Users } from 'lucide-react';
 import { SyncCard, usePreviewApply } from '@/components/sync/plan-view';
+import { Button } from '@/components/ui/button';
 
 interface TabResult {
   updated: number;
@@ -38,15 +39,10 @@ export function SyncPanel() {
             <strong>Nunca toca</strong> las columnas de estado 🧾/📤/💰 (Q, R, S) ni sus fechas (Z, AA) — así el sistema nuevo y el antiguo pueden usarse en paralelo sin pisarse.
           </li>
         </ul>
-        <button
-          type="button"
-          onClick={ordersSync.apply}
-          disabled={ordersSync.applying}
-          className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
-        >
-          {ordersSync.applying ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+        <Button type="button" onClick={ordersSync.apply} cargando={ordersSync.applying} className="mt-4">
+          {!ordersSync.applying && <RefreshCw aria-hidden />}
           Sincronizar ahora
-        </button>
+        </Button>
         {ordersSync.result?.error && (
           <p className="mt-3 flex items-start gap-1.5 text-sm text-red-600 dark:text-red-400">
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" /> <span className="min-w-0 wrap-anywhere">{ordersSync.result.error}</span>

@@ -2,7 +2,7 @@ import { Skeleton, SkeletonCard, SkeletonPage, SkeletonRows } from '@/components
 
 export default function Loading() {
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+    <div className="min-h-dvh bg-zinc-50 dark:bg-zinc-950">
       <main className="mx-auto w-full max-w-4xl px-4 pt-6 pb-16">
         {/* Como la cabecera de la página: placa de 164×90 y, si el título no cabe al lado (el
             teléfono), debajo. */}

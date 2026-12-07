@@ -23,7 +23,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
   const datos = r?.datos ?? null;
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+    <div className="min-h-dvh bg-zinc-50 dark:bg-zinc-950">
       <main className="anim-stagger mx-auto w-full max-w-4xl px-4 pt-6 pb-16">
         <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-3">
           <div className="rounded-2xl bg-white px-4 py-3 ring-1 ring-zinc-200/70 dark:ring-zinc-800">

@@ -1,10 +1,13 @@
 'use client';
 
 import { useMemo, useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, CheckCircle2, Copy, Download, Undo2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, CheckCircle2, Download, Undo2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
+import { Button } from '@/components/ui/button';
 import { useConfirmar } from '@/components/ui/confirmar';
+import { Copiable } from '@/components/ui/copiable';
+import { Filtro, Filtros } from '@/components/ui/filtro';
 import { compararClases, ordenCurso } from '@/lib/cursos';
 import type { MissingStudent } from '@/lib/licencias-server';
 
@@ -49,7 +52,7 @@ function Cabecera({
         type="button"
         onClick={() => onSort(col)}
         title="Ordenar por esta columna"
-        className={`inline-flex items-center gap-1 rounded-md px-1 py-0.5 cursor-pointer hover:text-zinc-700 dark:hover:text-zinc-200 ${
+        className={`inline-flex h-10 items-center gap-1 rounded-md px-1 cursor-pointer outline-none hover:text-zinc-700 focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:text-zinc-200 ${
           activa ? 'text-zinc-700 dark:text-zinc-200' : ''
         }`}
       >
@@ -140,11 +143,6 @@ export function FaltanList({ data }: { data: MissingStudent[] }) {
     );
   }
 
-  function copiarNia(nia: string) {
-    void navigator.clipboard.writeText(nia);
-    haptic.success();
-    toast.success('NIA copiado');
-  }
 
   async function marcarCompletado(s: MissingStudent) {
     const completar = !s.manualCompletedAt;
@@ -224,54 +222,55 @@ export function FaltanList({ data }: { data: MissingStudent[] }) {
     URL.revokeObjectURL(url);
   }
 
-  const chip = (activo: boolean) =>
-    `rounded-lg border px-3 py-1.5 text-sm cursor-pointer ${
-      activo
-        ? 'border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300'
-        : 'border-zinc-200 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300'
-    }`;
-
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => { setCurso(''); setLetra(''); }} className={chip(curso === '')}>
-          Todos ({pendientesCount})
-        </button>
-        {cursos.map((c) => (
-          <button key={c} type="button" onClick={() => { setCurso(c); setLetra(''); }} className={chip(curso === c)}>
-            {c} ({visibles.filter((s) => s.curso === c).length})
-          </button>
-        ))}
-        <label className="flex items-center gap-1.5 text-sm text-zinc-600 dark:text-zinc-300">
+        <Filtros etiqueta="Curso">
+          <Filtro activo={curso === ''} onClick={() => { setCurso(''); setLetra(''); }} cuenta={pendientesCount}>
+            Todos
+          </Filtro>
+          {cursos.map((c) => (
+            <Filtro
+              key={c}
+              activo={curso === c}
+              onClick={() => { setCurso(c); setLetra(''); }}
+              cuenta={visibles.filter((s) => s.curso === c).length}
+            >
+              {c}
+            </Filtro>
+          ))}
+        </Filtros>
+        <label className="flex min-h-10 cursor-pointer items-center gap-2 px-1 text-sm text-zinc-600 dark:text-zinc-300">
           <input
             type="checkbox"
             checked={showCompleted}
             onChange={(e) => setShowCompleted(e.target.checked)}
-            className="accent-blue-600"
+            className="size-4 accent-blue-600"
           />
           Ver los que no harán pedido
         </label>
-        <button
-          type="button"
-          onClick={descargarCsv}
-          className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 cursor-pointer"
-        >
-          <Download className="h-4 w-4" /> CSV ({filtered.length})
-        </button>
+        <Button size="sm" variant="outline" onClick={descargarCsv} className="ml-auto">
+          <Download aria-hidden /> CSV ({filtered.length})
+        </Button>
       </div>
 
       {letras.length > 1 && (
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="text-xs text-zinc-400">Clase:</span>
-          <button type="button" onClick={() => setLetra('')} className={chip(letra === '')}>
+        <Filtros etiqueta="Clase" className="mb-3">
+          <span className="text-xs text-zinc-500">Clase:</span>
+          <Filtro activo={letra === ''} onClick={() => setLetra('')}>
             Todas
-          </button>
+          </Filtro>
           {letras.map((l) => (
-            <button key={l} type="button" onClick={() => setLetra(l)} className={chip(letra === l)}>
-              {l} ({visibles.filter((s) => (curso ? s.curso === curso : true) && s.letra === l).length})
-            </button>
+            <Filtro
+              key={l}
+              activo={letra === l}
+              onClick={() => setLetra(l)}
+              cuenta={visibles.filter((s) => (curso ? s.curso === curso : true) && s.letra === l).length}
+            >
+              {l}
+            </Filtro>
           ))}
-        </div>
+        </Filtros>
       )}
 
       <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900">
@@ -280,38 +279,41 @@ export function FaltanList({ data }: { data: MissingStudent[] }) {
             ? 'Selecciona alumnos para marcar que no harán pedido'
             : `${seleccionados.length} seleccionado${seleccionados.length === 1 ? '' : 's'}`}
         </span>
-        <button
-          type="button"
+        <Button
+          size="sm"
+          variant="suave"
           onClick={() => marcarSeleccionados(true)}
           disabled={bulkBusy || seleccionados.every((s) => !!s.manualCompletedAt)}
-          className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-40 cursor-pointer dark:border-emerald-700 dark:text-emerald-300 dark:hover:bg-emerald-500/10"
+          className="ml-auto"
         >
-          <CheckCircle2 className="h-4 w-4" /> No harán pedido
-        </button>
-        <button
-          type="button"
+          <CheckCircle2 aria-hidden /> No harán pedido
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
           onClick={() => marcarSeleccionados(false)}
           disabled={bulkBusy || seleccionados.every((s) => !s.manualCompletedAt)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-50 disabled:opacity-40 cursor-pointer dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
         >
-          <Undo2 className="h-4 w-4" /> Desmarcar
-        </button>
+          <Undo2 aria-hidden /> Desmarcar
+        </Button>
       </div>
 
       <div className="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
         <table className="w-full min-w-[52rem] text-sm">
           <thead className="bg-zinc-50 text-zinc-500 dark:bg-zinc-800/50">
             <tr>
-              <th className="w-10 px-3 py-2">
-                <input
-                  type="checkbox"
-                  aria-label="Seleccionar todos los visibles"
-                  title="Seleccionar todos los visibles"
-                  checked={todosSeleccionados}
-                  onChange={alternarTodos}
-                  disabled={filtered.length === 0}
-                  className="h-4 w-4 accent-blue-600 cursor-pointer"
-                />
+              <th className="w-12 px-1 py-0">
+                {/* La casilla es de 16 px, pero se toca toda la celda (40 px) */}
+                <label className="flex size-10 cursor-pointer items-center justify-center">
+                  <input
+                    type="checkbox"
+                    aria-label="Seleccionar todos los visibles"
+                    checked={todosSeleccionados}
+                    onChange={alternarTodos}
+                    disabled={filtered.length === 0}
+                    className="h-4 w-4 accent-blue-600 cursor-pointer"
+                  />
+                </label>
               </th>
               <Cabecera orden={orden} onSort={ordenarPor} col="curso">Curso</Cabecera>
               <Cabecera orden={orden} onSort={ordenarPor} col="clase">Clase</Cabecera>
@@ -343,14 +345,16 @@ export function FaltanList({ data }: { data: MissingStudent[] }) {
                       : 'bg-white dark:bg-zinc-900'
                 }
               >
-                <td className="px-3 py-2">
-                  <input
-                    type="checkbox"
-                    aria-label={`Seleccionar a ${s.nombre} ${s.apellidos}`}
-                    checked={sel.has(s.id)}
-                    onChange={() => alternar(s.id)}
-                    className="h-4 w-4 accent-blue-600 cursor-pointer"
-                  />
+                <td className="px-1 py-0">
+                  <label className="flex size-10 cursor-pointer items-center justify-center">
+                    <input
+                      type="checkbox"
+                      aria-label={`Seleccionar a ${s.nombre} ${s.apellidos}`}
+                      checked={sel.has(s.id)}
+                      onChange={() => alternar(s.id)}
+                      className="h-4 w-4 accent-blue-600 cursor-pointer"
+                    />
+                  </label>
                 </td>
                 <td className="px-4 py-2 text-zinc-500">{s.curso}</td>
                 <td className="px-4 py-2">
@@ -371,41 +375,34 @@ export function FaltanList({ data }: { data: MissingStudent[] }) {
                 <td className="px-4 py-2 text-zinc-600 dark:text-zinc-300">{s.nombre}</td>
                 <td className="px-4 py-2">
                   {s.nia ? (
-                    <button
-                      type="button"
-                      title="Copiar NIA"
-                      onClick={() => copiarNia(s.nia!)}
-                      className="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-xs text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800 cursor-pointer"
-                    >
-                      {s.nia} <Copy className="h-3 w-3" />
-                    </button>
+                    <Copiable valor={s.nia} mono etiqueta="NIA" />
                   ) : (
                     <span className="text-xs text-zinc-300 dark:text-zinc-600">—</span>
                   )}
                 </td>
                 <td className="px-4 py-2 wrap-anywhere text-zinc-500">{s.email ?? '—'}</td>
                 <td className="px-4 py-2 text-right">
-                  <button
-                    type="button"
-                    title={s.manualCompletedAt ? 'Volver a contarlo como pendiente' : 'Marcar que no hará el pedido'}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-label={
+                      s.manualCompletedAt
+                        ? `Volver a contar a ${s.nombre} como pendiente`
+                        : `Marcar que ${s.nombre} no hará el pedido`
+                    }
                     onClick={() => marcarCompletado(s)}
                     disabled={busyId === s.id}
-                    className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium cursor-pointer disabled:opacity-40 ${
-                      s.manualCompletedAt
-                        ? 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-                        : 'text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-500/10'
-                    }`}
                   >
                     {s.manualCompletedAt ? (
                       <>
-                        <Undo2 className="h-3.5 w-3.5" /> Desmarcar
+                        <Undo2 aria-hidden /> Desmarcar
                       </>
                     ) : (
                       <>
-                        <CheckCircle2 className="h-3.5 w-3.5" /> No hará pedido
+                        <CheckCircle2 aria-hidden /> No hará pedido
                       </>
                     )}
-                  </button>
+                  </Button>
                 </td>
               </tr>
             ))}

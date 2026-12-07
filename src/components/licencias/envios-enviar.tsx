@@ -250,7 +250,7 @@ export function EnviosEnviar({
 
   return (
     <Dialog open={abierto} onOpenChange={(o) => (o ? null : onCerrar())}>
-      <DialogContent className="max-h-[92vh] w-full max-w-[min(64rem,calc(100%-2rem))] overflow-y-auto sm:max-w-[min(64rem,calc(100%-2rem))]">
+      <DialogContent className="max-h-[92dvh] w-full max-w-[min(64rem,calc(100%-2rem))] overflow-y-auto sm:max-w-[min(64rem,calc(100%-2rem))]">
         <DialogHeader>
           <DialogTitle>
             {forzar ? 'Reenviar' : 'Enviar'} {pl(aEnviar.length, 'licencia', 'licencias')} · {pl(correos, 'correo', 'correos')}

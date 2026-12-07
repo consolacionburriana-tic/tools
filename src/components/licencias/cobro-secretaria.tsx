@@ -259,6 +259,9 @@ export function CobroSecretaria({
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 placeholder="Nombre, apellidos, código o ID de Educamos"
+                enterKeyHint="search"
+                autoCorrect="off"
+                spellCheck={false}
                 aria-label="Buscar alumno"
                 className="pl-9"
               />

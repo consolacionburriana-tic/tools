@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Loader2, TriangleAlert } from 'lucide-react';
+import { Loader2, TriangleAlert } from 'lucide-react';
+import { Segmentado } from '@/components/ui/segmentado';
 
 interface Clase {
   curso: string;
@@ -22,6 +23,7 @@ export function LenguasClase({ inicial }: { inicial: Clase[] }) {
   const [error, setError] = useState<string | null>(null);
 
   async function elegir(c: Clase, lengua: 'CAS' | 'VAL') {
+    if (c.lengua === lengua && !c.mezclada) return; // tocar la que ya está no vuelve a guardar
     const k = `${c.curso}|${c.letra}`;
     setGuardando(k);
     setError(null);
@@ -76,8 +78,8 @@ export function LenguasClase({ inicial }: { inicial: Clase[] }) {
         </p>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-800">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
+        <table className="w-full min-w-[26rem] text-sm">
           <thead className="bg-zinc-50 text-zinc-500 dark:bg-zinc-800/50">
             <tr>
               <th className="px-4 py-2 text-left font-medium">Clase</th>
@@ -100,26 +102,19 @@ export function LenguasClase({ inicial }: { inicial: Clase[] }) {
                   </td>
                   <td className="px-4 py-2.5 text-right text-zinc-500">{c.alumnos}</td>
                   <td className="px-4 py-2.5">
-                    <div className="flex justify-end gap-1.5">
-                      {guardando === k && <Loader2 className="mr-1 h-4 w-4 animate-spin self-center text-zinc-400" />}
-                      {OPCIONES.map((o) => {
-                        const on = c.lengua === o.valor;
-                        return (
-                          <button
-                            key={o.valor}
-                            type="button"
-                            onClick={() => elegir(c, o.valor)}
-                            className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
-                              on
-                                ? 'bg-blue-600 text-white'
-                                : 'border border-zinc-200 text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800'
-                            }`}
-                          >
-                            {on && <Check className="h-3.5 w-3.5" />}
-                            {o.etiqueta}
-                          </button>
-                        );
-                      })}
+                    {/* Dos valores cortos: el segmentado común (40 px para el dedo). La ruedecita va
+                        a la izquierda y con su hueco siempre puesto, para que nada se mueva al tocar. */}
+                    <div className="flex items-center justify-end gap-2">
+                      <Loader2
+                        aria-hidden
+                        className={`h-4 w-4 animate-spin text-zinc-400 ${guardando === k ? '' : 'invisible'}`}
+                      />
+                      <Segmentado
+                        etiqueta={`Idioma de ${c.curso} ${c.letra}`}
+                        opciones={OPCIONES}
+                        valor={c.lengua === 'CAS' || c.lengua === 'VAL' ? c.lengua : null}
+                        onChange={(v) => void elegir(c, v)}
+                      />
                     </div>
                   </td>
                 </tr>

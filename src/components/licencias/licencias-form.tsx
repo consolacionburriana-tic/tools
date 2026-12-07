@@ -13,6 +13,7 @@ import {
 import { stepAnim } from '@/lib/motion';
 import { haptic } from '@/lib/haptics';
 import { COLEGIO } from '@/lib/colegio';
+import { Input } from '@/components/ui/input';
 
 interface Pack {
   name: string;
@@ -58,7 +59,7 @@ function Back({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+      className="-ml-2 inline-flex min-h-10 items-center gap-1 rounded-lg px-2 text-sm text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
     >
       <ChevronLeft className="h-4 w-4" /> Atrás
     </button>
@@ -380,16 +381,22 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                 </div>
               ) : (
                 <>
-                  <label className="mt-5 mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                  <label htmlFor="lic-identificador" className="mt-5 mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                     DNI/NIE de la madre, padre o tutor legal — o NIA del alumno/a
                   </label>
-                  <input
+                  {/* DNI/NIE con su letra: el teclado ya sale en mayúsculas y sin autocorrector, que
+                      en el iPhone «corregía» el NIA a una palabra. */}
+                  <Input
+                    id="lic-identificador"
                     value={identificador}
                     onChange={(e) => setIdentificador(e.target.value)}
                     placeholder="12345678A"
                     autoComplete="off"
-                    inputMode="text"
-                    className="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 px-4 py-3 text-zinc-900 dark:text-zinc-100 tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    autoCapitalize="characters"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="search"
+                    className="h-12 px-4 tracking-wide"
                   />
                   <p className="mt-2 text-xs text-zinc-400">
                     El NIA es el número de identificación del alumno, sale en el boletín de notas y en Educamos.
@@ -446,7 +453,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                 <button
                   type="button"
                   onClick={entrarConDocumento}
-                  className="mt-4 text-xs text-zinc-400 underline hover:text-zinc-600 dark:hover:text-zinc-300 cursor-pointer"
+                  className="mt-2 inline-flex min-h-10 items-center text-left text-xs text-zinc-400 underline hover:text-zinc-600 dark:hover:text-zinc-300 cursor-pointer"
                 >
                   ¿Falta algún hijo/a? Entrar con DNI/NIE o NIA
                 </button>
@@ -622,7 +629,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                 </div>
               </div>
 
-              <label className="mt-5 mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+              <label htmlFor="lic-email" className="mt-5 mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Correo electrónico para la confirmación <span className="font-normal text-zinc-400">(opcional)</span>
               </label>
 
@@ -630,7 +637,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                 <>
                   {/* Ya tenemos su correo: se lo enseñamos enmascarado para que no lo
                       teclee. La dirección completa no viaja al navegador. */}
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 dark:border-zinc-700 dark:bg-zinc-800/50">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-1 dark:border-zinc-700 dark:bg-zinc-800/50">
                     <span className="min-w-0 wrap-anywhere text-zinc-900 dark:text-zinc-100">{correoMascara}</span>
                     <button
                       type="button"
@@ -638,7 +645,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                         setEditandoCorreo(true);
                         setEmail('');
                       }}
-                      className="ml-auto text-sm font-medium text-blue-600 underline hover:text-blue-700 dark:text-blue-400"
+                      className="ml-auto min-h-10 text-sm font-medium text-blue-600 underline hover:text-blue-700 dark:text-blue-400"
                     >
                       Usar otro correo
                     </button>
@@ -650,13 +657,18 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                 </>
               ) : (
                 <>
-                  <input
+                  <Input
+                    id="lic-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="tu@correo.com"
                     autoComplete="email"
-                    className="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 px-4 py-3 text-zinc-900 dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="done"
+                    className="h-12 px-4"
                   />
                   {correoMascara && (
                     <button
@@ -665,7 +677,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                         setEditandoCorreo(false);
                         setEmail('');
                       }}
-                      className="mt-1.5 text-left text-sm font-medium wrap-anywhere text-blue-600 underline hover:text-blue-700 dark:text-blue-400"
+                      className="mt-1 min-h-10 text-left text-sm font-medium wrap-anywhere text-blue-600 underline hover:text-blue-700 dark:text-blue-400"
                     >
                       Usar el que ya tenéis ({correoMascara})
                     </button>

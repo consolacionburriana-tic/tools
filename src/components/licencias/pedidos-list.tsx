@@ -173,7 +173,11 @@ export function PedidosList() {
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
+            type="search"
             placeholder="Buscar apellidos…"
+            enterKeyHint="search"
+            autoCorrect="off"
+            spellCheck={false}
             aria-label="Buscar por apellidos"
             className="pl-9"
           />

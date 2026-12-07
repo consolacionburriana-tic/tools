@@ -291,7 +291,8 @@ export function ProcesoEsquema() {
                 setFaseId(f.id);
                 setAbierto(null);
               }}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
+              aria-pressed={on}
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
                 on
                   ? f.color.chipOn
                   : `border border-zinc-200 bg-white ${f.color.chip} hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800`
