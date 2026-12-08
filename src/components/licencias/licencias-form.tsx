@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { BookOpen, CalendarClock, Check, ChevronLeft, Info, Languages, Link2, Loader2, TriangleAlert } from 'lucide-react';
 import {
   type Candidate,
@@ -121,6 +121,8 @@ function BookCard({ book, on, onToggle }: { book: CatalogBook; on: boolean; onTo
 
 export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenAcceso = null }: Props) {
   const [step, setStep] = useState<Step>('identify');
+  // «Reducir movimiento» del sistema: la celebración final sale ya quieta.
+  const quieto = useReducedMotion();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -573,6 +575,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
                     className="overflow-hidden"
                   >
                     <div className="mt-3 flex gap-2 rounded-xl border border-amber-300/70 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-700/50 dark:bg-amber-500/10 dark:text-amber-200">
@@ -711,43 +714,44 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
             <Card>
               <div className="flex flex-col items-center text-center">
                 <div className="relative flex h-24 w-24 items-center justify-center">
-                  {[0, 0.3].map((delay) => (
+                  {!quieto && [0, 0.3].map((delay) => (
                     <motion.span
                       key={delay}
                       className="absolute inset-0 rounded-full bg-emerald-500/25"
+                      initial={{ scale: 1, opacity: 0 }}
                       animate={{ scale: [1, 1.9, 1.9], opacity: [0.6, 0, 0] }}
-                      transition={{ duration: 2.2, repeat: Infinity, ease: 'easeOut', delay }}
+                      transition={{ duration: 2.2, repeat: 2, ease: 'easeOut', delay }}
                     />
                   ))}
-                  {[-1, 1].flatMap((dx) =>
+                  {!quieto && [-1, 1].flatMap((dx) =>
                     [-1, 1].map((dy) => (
                       <motion.span
                         key={`${dx}-${dy}`}
                         className="absolute h-2 w-2 rounded-full bg-emerald-400"
-                        initial={{ x: 0, y: 0, opacity: 0, scale: 0 }}
-                        animate={{ x: dx * 34, y: dy * 34, opacity: [0, 1, 0], scale: [0, 1, 0.5] }}
+                        initial={{ x: 0, y: 0, opacity: 0, scale: 0.5 }}
+                        animate={{ x: dx * 34, y: dy * 34, opacity: [0, 1, 0], scale: [0.5, 1, 0.5] }}
                         transition={{ duration: 0.9, delay: 0.3, ease: 'easeOut' }}
                       />
                     )),
                   )}
                   <motion.span
                     className="relative flex h-20 w-20 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-600/30"
-                    initial={{ scale: 0, rotate: -20 }}
-                    animate={{ scale: [0, 1.2, 1], rotate: 0 }}
+                    initial={quieto ? false : { scale: 0.6, opacity: 0, rotate: -20 }}
+                    animate={{ scale: quieto ? 1 : [0.6, 1.15, 1], opacity: 1, rotate: 0 }}
                     transition={{ duration: 0.55, ease: 'backOut' }}
                   >
                     <motion.span
-                      animate={{ scale: [1, 1.1, 1] }}
-                      transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                      animate={quieto ? undefined : { scale: [1, 1.1, 1] }}
+                      transition={{ duration: 2, repeat: 2, ease: 'easeInOut', delay: 0.55 }}
                     >
                       <Check className="h-11 w-11" strokeWidth={3} />
                     </motion.span>
                   </motion.span>
                 </div>
                 <motion.h2
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={quieto ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.15, duration: 0.4 }}
+                  transition={{ delay: 0.15, duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
                   className="mt-5 text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400"
                 >
                   ¡Pedido realizado con éxito!

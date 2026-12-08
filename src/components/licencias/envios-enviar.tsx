@@ -351,7 +351,7 @@ export function EnviosEnviar({
           <div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
               <div
-                className="h-full bg-blue-600 transition-all"
+                className="h-full bg-blue-600 transition-[width] duration-300 ease-fuerte"
                 style={{ width: `${Math.round((progreso.hechos / Math.max(1, progreso.total)) * 100)}%` }}
               />
             </div>
