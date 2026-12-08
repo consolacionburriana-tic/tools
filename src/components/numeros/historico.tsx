@@ -276,7 +276,7 @@ export function Historico({
         </div>
       </div>
 
-      <div className="flex gap-1.5 overflow-x-auto border-t border-zinc-200 px-3 py-3 dark:border-zinc-800">
+      <div className="flex gap-1.5 overflow-x-auto overscroll-x-contain border-t border-zinc-200 px-3 py-3 dark:border-zinc-800">
         {puntos.map((p) => (
           <button
             key={p.id}

@@ -395,7 +395,7 @@ export function NumerosPanel({ datos, permisos, etapasPropias, preferencias, pue
       ) : (
         <section className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900 print:overflow-visible print:rounded-none print:border-0 print:shadow-none">
           {/* Pestañas: qué se cuenta */}
-          <div role="tablist" className="flex gap-0.5 overflow-x-auto border-b border-zinc-200 px-2 pt-2 dark:border-zinc-800 print:hidden">
+          <div role="tablist" className="flex gap-0.5 overflow-x-auto overscroll-x-contain border-b border-zinc-200 px-2 pt-2 dark:border-zinc-800 print:hidden">
             {todas.map((p) => {
               const activa = p.id === pestana.id;
               return (
@@ -510,7 +510,7 @@ export function NumerosPanel({ datos, permisos, etapasPropias, preferencias, pue
           </p>
 
           {/* La tabla */}
-          <div className="max-h-[70vh] overflow-auto print:max-h-none print:overflow-visible">
+          <div className="max-h-[70svh] overflow-auto overscroll-x-contain print:max-h-none print:overflow-visible">
             <table className="w-full border-separate border-spacing-0 text-[14px] tabular-nums print:text-xs">
               <thead>
                 <tr>
@@ -602,7 +602,7 @@ export function NumerosPanel({ datos, permisos, etapasPropias, preferencias, pue
             setImagen(null);
           }}
         >
-          <div className="max-h-full max-w-3xl space-y-3 overflow-auto rounded-2xl bg-white p-4 dark:bg-zinc-900" onClick={(e) => e.stopPropagation()}>
+          <div className="max-h-full max-w-3xl space-y-3 overflow-auto overscroll-contain rounded-2xl bg-white p-4 dark:bg-zinc-900" onClick={(e) => e.stopPropagation()}>
             <p className="text-sm text-zinc-600 dark:text-zinc-300">{imagen.mensaje}</p>
             {/* eslint-disable-next-line @next/next/no-img-element -- es un blob local, no una imagen optimizable */}
             <img src={imagen.url} alt="La tabla como imagen" className="max-w-full rounded-lg border border-zinc-200" />
@@ -749,7 +749,7 @@ function QuienesSon({ pedida, onCerrar }: { pedida: Pedida; onCerrar: () => void
   return (
     <div role="dialog" aria-modal="true" aria-label="Quiénes son" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4 print:hidden" onClick={onCerrar}>
       <div
-        className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:rounded-2xl dark:bg-zinc-900"
+        className="flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:rounded-2xl dark:bg-zinc-900"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
@@ -770,7 +770,7 @@ function QuienesSon({ pedida, onCerrar }: { pedida: Pedida; onCerrar: () => void
             <X className="size-5" />
           </Button>
         </div>
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto overscroll-contain">
           {estado.cargando ? (
             // Ya se sabe cuántos son: tantas filas grises como nombres (hasta llenar la hoja), para
             // que la ventana no crezca de golpe al llegar la lista.
@@ -804,7 +804,7 @@ function QuienesSon({ pedida, onCerrar }: { pedida: Pedida; onCerrar: () => void
             </ul>
           )}
         </div>
-        <div className="flex items-center justify-between gap-2 border-t border-zinc-200 px-4 py-3 dark:border-zinc-800">
+        <div className="flex items-center justify-between gap-2 border-t border-zinc-200 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:pb-3 dark:border-zinc-800">
           <span className="text-xs text-zinc-400">Toca un nombre para abrir su ficha</span>
           <Button type="button" onClick={copiar} disabled={!alumnos.length}>
             {copiada ? <Check aria-hidden /> : <Copy aria-hidden />}
