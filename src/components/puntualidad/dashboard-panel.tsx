@@ -5,8 +5,10 @@
 //
 // Las preguntas que tiene que contestar de un vistazo: ¿va a peor esta semana?, ¿qué día de
 // la semana se acumulan?, ¿en qué asignatura y en qué clase?, y ¿quiénes son los de siempre?
+import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import {
@@ -109,6 +111,11 @@ export function DashboardPanel({
   puedeAjustar?: boolean;
 }) {
   const router = useRouter();
+  // El periodo responde al toque: la pastilla se marca ya y lo de abajo se atenúa mientras
+  // llegan los datos (antes no pasaba nada hasta que contestaba el servidor).
+  const [cambiando, startTransition] = useTransition();
+  const [pedido, setPedido] = useState(rangoActivo);
+  const activo = cambiando ? pedido : rangoActivo;
   const rangos = [
     { clave: '7', label: '7 días' },
     { clave: '30', label: '30 días' },
@@ -130,8 +137,11 @@ export function DashboardPanel({
           {rangos.map((r) => (
             <Filtro
               key={r.clave}
-              activo={rangoActivo === r.clave}
-              onClick={() => router.push(`/gestion/puntualidad?rango=${r.clave}`)}
+              activo={activo === r.clave}
+              onClick={() => {
+                setPedido(r.clave);
+                startTransition(() => router.push(`/gestion/puntualidad?rango=${r.clave}`));
+              }}
             >
               {r.label}
             </Filtro>
@@ -147,6 +157,7 @@ export function DashboardPanel({
         )}
       </div>
 
+      <div aria-busy={cambiando || undefined} className={cn('space-y-5 transition-opacity', cambiando && 'opacity-60')}>
       {datos.total === 0 ? (
         <Vacio
           icono={<CalendarOff />}
@@ -289,6 +300,7 @@ export function DashboardPanel({
       </div>
       </>
       )}
+      </div>
     </div>
   );
 }

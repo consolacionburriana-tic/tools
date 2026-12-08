@@ -109,11 +109,19 @@ export function RegistrosPanel({
     { clave: 'curso', label: 'Todo el curso' },
   ];
 
-  const filtroUrl = (cambios: { rango?: string; sinJustificar?: boolean }) => {
+  // Los filtros responden al toque: la pastilla se marca ya y la lista se atenúa mientras
+  // llega la nueva (antes no pasaba nada hasta que contestaba el servidor).
+  const [filtrando, startFiltro] = useTransition();
+  const [pedido, setPedido] = useState({ rango: rangoActivo, sinJustificar: soloNoJustificados });
+  const vista = filtrando ? pedido : { rango: rangoActivo, sinJustificar: soloNoJustificados };
+
+  const filtrar = (cambios: { rango?: string; sinJustificar?: boolean }) => {
+    const siguiente = { rango: cambios.rango ?? vista.rango, sinJustificar: cambios.sinJustificar ?? vista.sinJustificar };
     const p = new URLSearchParams();
-    p.set('rango', cambios.rango ?? rangoActivo);
-    if (cambios.sinJustificar ?? soloNoJustificados) p.set('sinJustificar', '1');
-    return `/gestion/puntualidad/registros?${p.toString()}`;
+    p.set('rango', siguiente.rango);
+    if (siguiente.sinJustificar) p.set('sinJustificar', '1');
+    setPedido(siguiente);
+    startFiltro(() => router.push(`/gestion/puntualidad/registros?${p.toString()}`));
   };
 
   return (
@@ -122,13 +130,13 @@ export function RegistrosPanel({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Filtros etiqueta="Mostrar">
           {rangos.map((r) => (
-            <Filtro key={r.clave} activo={rangoActivo === r.clave} onClick={() => router.push(filtroUrl({ rango: r.clave }))}>
+            <Filtro key={r.clave} activo={vista.rango === r.clave} onClick={() => filtrar({ rango: r.clave })}>
               {r.label}
             </Filtro>
           ))}
           <Filtro
-            activo={soloNoJustificados}
-            onClick={() => router.push(filtroUrl({ sinJustificar: !soloNoJustificados }))}
+            activo={vista.sinJustificar}
+            onClick={() => filtrar({ sinJustificar: !vista.sinJustificar })}
           >
             Solo sin justificar
           </Filtro>
@@ -143,6 +151,7 @@ export function RegistrosPanel({
         </div>
       </div>
 
+      <div aria-busy={filtrando || undefined} className={cn('transition-opacity', filtrando && 'opacity-60')}>
       {filas.length === 0 ? (
         <Vacio icono={<ClipboardCheck />} titulo="Ni un retraso en este periodo">
           Prueba con otro periodo o quita «Solo sin justificar» si buscas algo concreto.
@@ -270,6 +279,7 @@ export function RegistrosPanel({
           })}
         </div>
       )}
+      </div>
     </div>
   );
 }
