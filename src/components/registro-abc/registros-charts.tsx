@@ -20,6 +20,8 @@ import type { Teacher } from '@/db/schema';
 import type { AbcStudentPanel } from '@/lib/abc-server';
 import { getDateRange, label, TIME_PRESETS, type ReportRow } from '@/lib/abc-registros';
 
+// Sin animación en las series: recharts dibuja cada gráfico en 1,5 s (y otra vez a cada cambio
+// de filtro); en un informe que se mira a diario, el dato tiene que estar ya.
 // Paleta de datos común (globals.css, docs/diseno.md): categórica en orden fijo y ordinal de
 // un solo tono (los pasos intermedios salen por color-mix). Una sola serie → el primer color.
 const SERIE = 'var(--datos-1)';
@@ -244,7 +246,7 @@ export default function RegistrosCharts({
             <XAxis dataKey="label" tick={EJE} axisLine={false} tickLine={false} />
             <YAxis tick={EJE} axisLine={false} tickLine={false} allowDecimals={false} />
             <Tooltip content={<TooltipCard />} cursor={CURSOR} />
-            <Area type="monotone" dataKey="count" name="Registros" stroke={SERIE} strokeWidth={2} fill="url(#gradAbc)" />
+            <Area isAnimationActive={false} type="monotone" dataKey="count" name="Registros" stroke={SERIE} strokeWidth={2} fill="url(#gradAbc)" />
           </AreaChart>
         </ResponsiveContainer>
       </Card>
@@ -268,7 +270,7 @@ export default function RegistrosCharts({
           {stats.contextData.length > 0 ? (
             <ResponsiveContainer width="100%" height={180}>
               <PieChart>
-                <Pie data={stats.contextData} dataKey="value" nameKey="name" innerRadius={42} outerRadius={70} paddingAngle={2}>
+                <Pie isAnimationActive={false} data={stats.contextData} dataKey="value" nameKey="name" innerRadius={42} outerRadius={70} paddingAngle={2}>
                   {stats.contextData.map((_, i) => <Cell key={i} fill={CATEGORIAS[i % CATEGORIAS.length]} />)}
                 </Pie>
                 <Tooltip content={<TooltipCard />} />
@@ -307,7 +309,7 @@ export default function RegistrosCharts({
               <XAxis dataKey="name" tick={EJE} axisLine={false} tickLine={false} />
               <YAxis tick={EJE} axisLine={false} tickLine={false} allowDecimals={false} />
               <Tooltip content={<TooltipCard />} cursor={CURSOR} />
-              <Bar dataKey="count" name="Registros" fill={SERIE} radius={[6, 6, 0, 0]} />
+              <Bar isAnimationActive={false} dataKey="count" name="Registros" fill={SERIE} radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </Card>
@@ -319,7 +321,7 @@ export default function RegistrosCharts({
               <XAxis dataKey="name" tick={EJE} axisLine={false} tickLine={false} angle={-20} textAnchor="end" height={50} interval={0} />
               <YAxis tick={EJE} axisLine={false} tickLine={false} allowDecimals={false} />
               <Tooltip content={<TooltipCard />} cursor={CURSOR} />
-              <Bar dataKey="count" name="Registros" fill={SERIE} radius={[6, 6, 0, 0]} />
+              <Bar isAnimationActive={false} dataKey="count" name="Registros" fill={SERIE} radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </Card>
@@ -361,7 +363,7 @@ export default function RegistrosCharts({
                   <XAxis dataKey="label" tick={EJE} axisLine={false} tickLine={false} />
                   <YAxis hide />
                   <Tooltip content={<TooltipCard />} cursor={CURSOR} />
-                  <Bar dataKey="count" name="Registros" radius={[4, 4, 0, 0]}>
+                  <Bar isAnimationActive={false} dataKey="count" name="Registros" radius={[4, 4, 0, 0]}>
                     {stats.effBuckets.map((_, i) => (
                       <Cell key={i} fill={ordinal(i / (stats.effBuckets.length - 1))} />
                     ))}
@@ -544,7 +546,7 @@ function ProgressBar({ label, count, max }: { label: string; count: number; max:
       {/* Se parte en dos líneas antes que cortarse: «Sentirse integrado con los compañeros» no cabe en 128 px. */}
       <span className="w-32 shrink-0 text-sm leading-snug break-words text-zinc-700 sm:w-40 dark:text-zinc-300">{label}</span>
       <div aria-hidden className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-        <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: SERIE }} />
+        <div className="h-full rounded-full" style={{ width: `${pct}%`, background: SERIE }} />
       </div>
       <span className="w-8 text-right font-mono text-xs font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
         {count}
