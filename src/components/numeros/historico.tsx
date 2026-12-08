@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Rotulo } from '@/components/ui/rotulo';
 import { Segmentado } from '@/components/ui/segmentado';
 import { Selector } from '@/components/ui/selector';
+import { Skeleton } from '@/components/ui/skeleton';
 import { haptic } from '@/lib/haptics';
 import {
   construirTabla,
@@ -144,7 +145,32 @@ export function Historico({
   }
 
   if (estado === 'cargando') {
-    return <div className="h-80 animate-pulse rounded-2xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900" />;
+    // Con la forma de lo que viene (barra de arriba, gráfico y comparación, tira de fotos), para
+    // que al llegar el histórico no crezca la página de golpe.
+    return (
+      <section aria-busy="true" aria-label="Cargando el histórico" className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-zinc-200 px-3 py-3 dark:border-zinc-800">
+          <Skeleton className="h-11 w-72 max-w-full rounded-xl" />
+          <Skeleton className="h-11 w-40 rounded-xl" />
+        </div>
+        <div className="grid lg:grid-cols-[1.6fr_1fr]">
+          <div className="border-b border-zinc-200 p-4 lg:border-b-0 lg:border-r dark:border-zinc-800">
+            <Skeleton className="mb-2 h-4 w-56" />
+            <Skeleton className="aspect-[640/280] w-full rounded-xl" />
+          </div>
+          <div className="space-y-3 p-4">
+            <Skeleton className="h-3 w-32" />
+            <Skeleton className="h-11 w-full rounded-xl" />
+            <Skeleton className="h-48 w-full rounded-xl" />
+          </div>
+        </div>
+        <div className="flex gap-1.5 border-t border-zinc-200 px-3 py-3 dark:border-zinc-800">
+          {Array.from({ length: 5 }, (_, i) => (
+            <Skeleton key={i} className="h-11 w-20 shrink-0 rounded-xl" />
+          ))}
+        </div>
+      </section>
+    );
   }
   if (estado === 'error') {
     return (

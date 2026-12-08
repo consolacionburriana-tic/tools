@@ -10,11 +10,12 @@
 // selector de formatos (tres botones: copiar, WhatsApp, imprimir) y tocar un número hace
 // siempre lo mismo: enseñar quiénes son.
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, ExternalLink, Eye, Hand, Image as ImageIcon, Loader2, Lock, Printer, Users, X } from 'lucide-react';
+import { Check, Copy, ExternalLink, Eye, Hand, Image as ImageIcon, Lock, Printer, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { copiarTexto } from '@/components/ui/copiable';
 import { Rotulo } from '@/components/ui/rotulo';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Segmentado } from '@/components/ui/segmentado';
 import { Historico } from '@/components/numeros/historico';
 import { haptic } from '@/lib/haptics';
@@ -128,6 +129,16 @@ function Segmentos<T extends string>({
       onChange={onChange}
       opciones={opciones.map(([v, l]) => ({ valor: v, etiqueta: l }))}
     />
+  );
+}
+
+/** Dos textos en la misma celda: el botón mide lo que el más largo y no baila al cambiar. */
+function DosTextos({ segundo, a, b }: { segundo: boolean; a: string; b: string }) {
+  return (
+    <span className="inline-grid">
+      <span className={`col-start-1 row-start-1 ${segundo ? 'invisible' : ''}`}>{a}</span>
+      <span className={`col-start-1 row-start-1 ${segundo ? '' : 'invisible'}`}>{b}</span>
+    </span>
   );
 }
 
@@ -550,7 +561,7 @@ export function NumerosPanel({ datos, permisos, etapasPropias, preferencias, pue
               </p>
               <Button type="button" variant="outline" size="sm" onClick={() => copiarValor(frase, 'frase')} className="print:hidden">
                 {copiada === 'frase' ? <Check className="text-green-600" /> : <Copy aria-hidden />}
-                {copiada === 'frase' ? 'Copiada' : 'Copiar la frase'}
+                <DosTextos segundo={copiada === 'frase'} a="Copiar la frase" b="Copiada" />
               </Button>
             </div>
             <div className="space-y-2 p-4 print:hidden">
@@ -761,9 +772,15 @@ function QuienesSon({ pedida, onCerrar }: { pedida: Pedida; onCerrar: () => void
         </div>
         <div className="flex-1 overflow-y-auto">
           {estado.cargando ? (
-            <div className="flex items-center justify-center gap-2 p-8 text-sm text-zinc-500">
-              <Loader2 className="h-4 w-4 animate-spin" /> Buscando…
-            </div>
+            // Ya se sabe cuántos son: tantas filas grises como nombres (hasta llenar la hoja), para
+            // que la ventana no crezca de golpe al llegar la lista.
+            <ul aria-busy="true" aria-label="Buscando…" className="divide-y divide-zinc-100 dark:divide-zinc-800">
+              {Array.from({ length: Math.max(1, Math.min(pedida.total, 10)) }, (_, i) => (
+                <li key={i} className="flex h-11 items-center px-4">
+                  <Skeleton className="h-4 w-48 max-w-full" />
+                </li>
+              ))}
+            </ul>
           ) : estado.error ? (
             <p className="p-6 text-sm text-red-600">No se pudo sacar la lista. Vuelve a probar.</p>
           ) : alumnos.length === 0 ? (
@@ -791,7 +808,7 @@ function QuienesSon({ pedida, onCerrar }: { pedida: Pedida; onCerrar: () => void
           <span className="text-xs text-zinc-400">Toca un nombre para abrir su ficha</span>
           <Button type="button" onClick={copiar} disabled={!alumnos.length}>
             {copiada ? <Check aria-hidden /> : <Copy aria-hidden />}
-            {copiada ? 'Copiada' : 'Copiar la lista'}
+            <DosTextos segundo={copiada} a="Copiar la lista" b="Copiada" />
           </Button>
         </div>
       </div>
