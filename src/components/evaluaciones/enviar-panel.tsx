@@ -163,11 +163,11 @@ function EnvioEnMarcha({
         </span>
         <div className="ml-auto flex gap-1">
           {sinSenales && (
-            <button type="button" disabled={ocupado} onClick={onSeguir} className="rounded-lg px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50 dark:text-blue-200 dark:hover:bg-blue-500/20">
+            <button type="button" disabled={ocupado} onClick={onSeguir} className="inline-flex min-h-10 items-center rounded-lg px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50 dark:text-blue-200 dark:hover:bg-blue-500/20">
               Seguir ahora
             </button>
           )}
-          <button type="button" disabled={ocupado} onClick={onParar} className="rounded-lg px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:text-rose-300 dark:hover:bg-rose-500/10">
+          <button type="button" disabled={ocupado} onClick={onParar} className="inline-flex min-h-10 items-center rounded-lg px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:text-rose-300 dark:hover:bg-rose-500/10">
             Parar
           </button>
         </div>
@@ -665,8 +665,8 @@ export function EnviarPanel({
         </div>
 
         {audiencia === 'alumnos' && (
-          <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
-            <input type="checkbox" checked={soloPendientes} onChange={(e) => setSoloPendientes(e.target.checked)} />
+          <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 text-sm text-zinc-600 dark:text-zinc-300">
+            <input type="checkbox" className="size-5 shrink-0 accent-blue-600" checked={soloPendientes} onChange={(e) => setSoloPendientes(e.target.checked)} />
             Solo a quien todavía no ha respondido
           </label>
         )}
@@ -679,8 +679,9 @@ export function EnviarPanel({
                 <button
                   key={e.value}
                   type="button"
+                  aria-pressed={etapas.includes(e.value)}
                   onClick={() => setEtapas((prev) => (prev.includes(e.value) ? prev.filter((x) => x !== e.value) : [...prev, e.value]))}
-                  className={`rounded-full px-3 py-1.5 text-sm font-medium ${
+                  className={`inline-flex min-h-10 items-center rounded-full px-3 py-1.5 text-sm font-medium ${
                     etapas.includes(e.value)
                       ? 'bg-blue-600 text-white'
                       : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300'
@@ -718,7 +719,7 @@ export function EnviarPanel({
                 setBody(p.body);
                 toast.success('Plantilla cargada');
               }}
-              className="rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300"
+              className="inline-flex min-h-10 items-center rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300"
             >
               {p.nombre}
             </button>
@@ -734,11 +735,11 @@ export function EnviarPanel({
                     setBody(p.body);
                     toast.success('Plantilla cargada');
                   }}
-                  className="px-2.5 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100 dark:text-blue-300"
+                  className="inline-flex min-h-10 items-center px-2.5 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100 dark:text-blue-300"
                 >
                   {p.nombre}
                 </button>
-                <button type="button" aria-label={`Borrar la plantilla ${p.nombre}`} onClick={() => void borrarPlantilla(p)} className="px-1.5 py-1.5 text-blue-400 hover:text-rose-600">
+                <button type="button" aria-label={`Borrar la plantilla ${p.nombre}`} onClick={() => void borrarPlantilla(p)} className="grid size-10 place-items-center text-blue-600 hover:text-rose-600">
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </span>
@@ -746,7 +747,7 @@ export function EnviarPanel({
           <button
             type="button"
             onClick={() => void guardarPlantilla()}
-            className="ml-auto inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300"
+            className="min-h-10 ml-auto inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300"
           >
             <BookmarkPlus className="h-3.5 w-3.5" /> Guardar esta
           </button>
@@ -764,7 +765,7 @@ export function EnviarPanel({
               key={v}
               type="button"
               onClick={() => setBody((b) => `${b}{${v}}`)}
-              className="rounded-md bg-zinc-100 px-2 py-1 font-mono text-xs text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400"
+              className="inline-flex min-h-10 items-center rounded-md bg-zinc-100 px-2 py-1 font-mono text-xs text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400"
             >
               {`{${v}}`}
             </button>
@@ -823,7 +824,7 @@ export function EnviarPanel({
                 className="w-auto"
               />
               {limite && (
-                <button type="button" onClick={() => setLimite('')} className="text-xs text-zinc-500 underline">
+                <button type="button" onClick={() => setLimite('')} className="inline-flex min-h-10 items-center text-xs text-zinc-500 underline">
                   sin fecha
                 </button>
               )}
@@ -968,15 +969,15 @@ export function EnviarPanel({
                   (confirmRetirar === 'todas' ? (
                     <span className="ml-auto flex items-center gap-2 text-xs">
                       <span className="text-zinc-600 dark:text-zinc-300">¿Retirar todas?</span>
-                      <button type="button" disabled={busyCr} onClick={() => void retirar(null)} className="font-semibold text-rose-700 underline dark:text-rose-300">
+                      <button type="button" disabled={busyCr} onClick={() => void retirar(null)} className="inline-flex min-h-10 items-center font-semibold text-rose-700 underline dark:text-rose-300">
                         Sí
                       </button>
-                      <button type="button" onClick={() => setConfirmRetirar(null)} className="text-zinc-500 underline">
+                      <button type="button" onClick={() => setConfirmRetirar(null)} className="inline-flex min-h-10 items-center text-zinc-500 underline">
                         No
                       </button>
                     </span>
                   ) : (
-                    <button type="button" onClick={() => setConfirmRetirar('todas')} className="ml-auto text-xs text-zinc-500 underline">
+                    <button type="button" onClick={() => setConfirmRetirar('todas')} className="inline-flex min-h-10 items-center ml-auto text-xs text-zinc-500 underline">
                       Retirar todas
                     </button>
                   ))}
@@ -1007,15 +1008,15 @@ export function EnviarPanel({
                     {p.retirable &&
                       (confirmRetirar === p.id ? (
                         <span className="ml-auto flex items-center gap-2">
-                          <button type="button" disabled={busyCr} onClick={() => void retirar([p.id])} className="font-semibold text-rose-700 underline dark:text-rose-300">
+                          <button type="button" disabled={busyCr} onClick={() => void retirar([p.id])} className="inline-flex min-h-10 items-center font-semibold text-rose-700 underline dark:text-rose-300">
                             Sí, retirar
                           </button>
-                          <button type="button" onClick={() => setConfirmRetirar(null)} className="text-zinc-500 underline">
+                          <button type="button" onClick={() => setConfirmRetirar(null)} className="inline-flex min-h-10 items-center text-zinc-500 underline">
                             No
                           </button>
                         </span>
                       ) : (
-                        <button type="button" onClick={() => setConfirmRetirar(p.id)} className="ml-auto text-zinc-500 underline">
+                        <button type="button" onClick={() => setConfirmRetirar(p.id)} className="inline-flex min-h-10 items-center ml-auto text-zinc-500 underline">
                           Retirar
                         </button>
                       ))}
@@ -1083,7 +1084,7 @@ export function EnviarPanel({
                     key={a.label}
                     type="button"
                     onClick={() => setCuando(aLocal(a.fecha))}
-                    className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-violet-700 ring-1 ring-violet-200 hover:bg-violet-100 dark:bg-zinc-900 dark:text-violet-300 dark:ring-violet-500/30"
+                    className="inline-flex min-h-10 items-center rounded-full bg-white px-3 py-1.5 text-xs font-medium text-violet-700 ring-1 ring-violet-200 hover:bg-violet-100 dark:bg-zinc-900 dark:text-violet-300 dark:ring-violet-500/30"
                   >
                     {a.label}
                   </button>
@@ -1093,8 +1094,8 @@ export function EnviarPanel({
                 <p className="text-xs text-rose-600 dark:text-rose-400">Elige una hora futura, como mucho a 30 días vista.</p>
               )}
               {estado === 'borrador' && (
-                <label className="flex cursor-pointer items-start gap-2 text-xs text-zinc-600 dark:text-zinc-300">
-                  <input type="checkbox" className="mt-0.5" checked={abrirSola} onChange={(e) => setAbrirSola(e.target.checked)} />
+                <label className="flex min-h-11 cursor-pointer items-start gap-3 py-1 text-sm text-zinc-600 dark:text-zinc-300">
+                  <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-blue-600" checked={abrirSola} onChange={(e) => setAbrirSola(e.target.checked)} />
                   <span>
                     <strong>Abrirla sola a esa hora.</strong> Sigue en borrador hasta entonces, así que nadie puede responder
                     antes de tiempo.
@@ -1189,7 +1190,7 @@ export function EnviarPanel({
                     type="button"
                     disabled={cancelando !== null}
                     onClick={() => void accionEnvio(e.id, 'reintentar')}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-50 dark:text-blue-300 dark:hover:bg-blue-500/10"
+                    className="min-h-10 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-50 dark:text-blue-300 dark:hover:bg-blue-500/10"
                   >
                     {cancelando === e.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCw className="h-3.5 w-3.5" />}
                     Reintentar los {e.errores} fallidos
@@ -1200,7 +1201,7 @@ export function EnviarPanel({
                     type="button"
                     disabled={cancelando !== null}
                     onClick={() => void accionEnvio(e.id, 'cancelar')}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:text-rose-300 dark:hover:bg-rose-500/10"
+                    className="min-h-10 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:text-rose-300 dark:hover:bg-rose-500/10"
                   >
                     {cancelando === e.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
                     Cancelar envío

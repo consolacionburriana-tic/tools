@@ -25,6 +25,8 @@ import { Celebracion, sortearCelebracion, type IdCelebracion } from '@/component
 import { ProgresoAnillo } from '@/components/evaluaciones/progreso-anillo';
 import { EstrellasInput } from '@/components/evaluaciones/estrellas-input';
 import { tintaSobre } from '@/components/evaluaciones/ui';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { ETAPA_LABEL, ETAPAS_VISIBLES as ETAPAS_CENTRO } from '@/lib/cursos';
 
 export interface PreguntaPublica {
@@ -460,12 +462,13 @@ export function ResponderForm({
                   <button
                     key={k}
                     type="button"
+                    aria-pressed={clase === k}
                     onClick={() => {
                       setClase(k);
                       haptic.tap();
                       revalidar();
                     }}
-                    className={`rounded-full px-4 py-2.5 text-sm font-medium transition-colors ${
+                    className={`min-h-11 rounded-full px-4 py-2.5 text-sm font-medium transition-colors ${
                       clase === k
                         ? 'bg-blue-600 text-white'
                         : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300'
@@ -497,12 +500,13 @@ export function ResponderForm({
                 <button
                   key={e.value}
                   type="button"
+                  aria-pressed={etapa === e.value}
                   onClick={() => {
                     setEtapa(e.value);
                     haptic.tap();
                     revalidar();
                   }}
-                  className={`rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                  className={`min-h-11 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                     etapa === e.value
                       ? 'bg-blue-600 text-white'
                       : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300'
@@ -580,9 +584,10 @@ export function ResponderForm({
                                     <button
                                       key={p.valor}
                                       type="button"
+                                      aria-pressed={activo}
                                       onClick={() => marcarEscala(clave, p.valor)}
                                       style={activo ? { backgroundColor: acento, color: tintaSobre(acento) } : undefined}
-                                      className={`rounded-xl px-1 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${
+                                      className={`min-h-11 rounded-xl px-1 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${
                                         activo
                                           ? 'shadow-sm'
                                           : sinContestar
@@ -603,7 +608,8 @@ export function ResponderForm({
                   )}
 
                   {q.tipo === 'texto' && (
-                    <textarea
+                    <Textarea
+                      aria-label={q.texto}
                       value={textos[q.id] ?? ''}
                       onChange={(e) => {
                         setTextos((prev) => ({ ...prev, [q.id]: e.target.value }));
@@ -611,7 +617,9 @@ export function ResponderForm({
                       }}
                       rows={3}
                       placeholder="Escribe aquí…"
-                      className="mt-3 w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800/50 dark:text-zinc-100"
+                      autoCapitalize="sentences"
+                      enterKeyHint="enter"
+                      className="mt-3"
                     />
                   )}
 
@@ -623,6 +631,7 @@ export function ResponderForm({
                           <button
                             key={o.clave}
                             type="button"
+                            aria-pressed={activo}
                             onClick={() => marcarOpcion(q, o.clave)}
                             style={activo ? { backgroundColor: acento, color: tintaSobre(acento) } : undefined}
                             className={`flex w-full items-center gap-2.5 rounded-xl px-3.5 py-3 text-left text-sm transition-colors ${
@@ -643,14 +652,16 @@ export function ResponderForm({
                         );
                       })}
                       {q.permiteOtra && (
-                        <input
+                        <Input
+                          aria-label={`${q.texto}: otra respuesta`}
                           value={otras[q.id] ?? ''}
                           onChange={(e) => {
                             setOtras((prev) => ({ ...prev, [q.id]: e.target.value }));
                             revalidar();
                           }}
                           placeholder="Otra…"
-                          className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800/50 dark:text-zinc-100"
+                          autoCapitalize="sentences"
+                          enterKeyHint="done"
                         />
                       )}
                     </div>

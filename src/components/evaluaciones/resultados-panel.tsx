@@ -19,6 +19,7 @@ import {
 import { LetraBadge } from '@/components/evaluaciones/color-picker';
 import { PanelIA, type EstadoIA, type InsightCliente } from '@/components/evaluaciones/resultados-ia';
 import { Rotulo } from '@/components/evaluaciones/ui';
+import { Input } from '@/components/ui/input';
 import { Segmentado } from '@/components/ui/segmentado';
 import { claseTarjeta as PANEL } from '@/components/ui/tarjeta';
 import {
@@ -64,7 +65,7 @@ const TONO_FICHA: Record<string, string> = {
   sin: 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300',
 };
 
-const CHIP = 'rounded-full px-3 py-1.5 text-sm font-medium transition-colors';
+const CHIP = 'inline-flex min-h-10 items-center rounded-full px-3 py-1.5 text-sm font-medium transition-colors';
 const CHIP_ON = 'bg-blue-600 text-white';
 const CHIP_OFF = 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700';
 
@@ -218,7 +219,7 @@ function BotonEstrella({ c }: { c: Parameters<Destacables['alternar']>[0] }) {
       onClick={() => alternar(c)}
       title={on ? 'Quitar de destacados' : 'Destacar este comentario'}
       aria-pressed={on}
-      className={`shrink-0 rounded-md p-1 transition-colors ${
+      className={`-m-2 grid size-10 shrink-0 place-items-center rounded-lg transition-colors ${
         on
           ? 'text-amber-500 hover:bg-amber-100 dark:hover:bg-amber-500/20'
           : 'text-zinc-300 hover:bg-zinc-200/70 hover:text-amber-500 dark:text-zinc-600 dark:hover:bg-zinc-700'
@@ -564,7 +565,7 @@ export function ResultadosPanel({
                       setPestana(p.valor);
                       if (p.valor === 'comentarios') setPreguntaFoco(null);
                     }}
-                    className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-semibold transition-colors sm:px-3 ${
+                    className={`flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-semibold transition-colors sm:px-3 ${
                       activa
                         ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-zinc-50'
                         : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
@@ -948,7 +949,7 @@ function AdelantoComentarios({ grupo, onVerTodos }: { grupo: GrupoComentarios | 
         <button
           type="button"
           onClick={onVerTodos}
-          className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10"
         >
           <MessageSquareQuote className="h-3.5 w-3.5" />
           {total > 3 ? `Leer los ${total} comentarios` : 'Ir a comentarios'}
@@ -1062,13 +1063,15 @@ function VistaComentarios({
       <div className={`${PANEL} space-y-3 p-3`}>
         <div className="flex flex-wrap items-center gap-2">
           <label className="relative min-w-[12rem] flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-            <input
+            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <Input
               type="search"
+              aria-label="Buscar en los comentarios"
+              enterKeyHint="search"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Buscar en los comentarios… (salidas, juegos, tiempo…)"
-              className="w-full rounded-lg bg-zinc-50 py-2 pl-8 pr-3 text-sm text-zinc-900 ring-1 ring-transparent placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-800/40 dark:text-zinc-100 dark:focus:bg-zinc-800"
+              className="pl-9"
             />
           </label>
           <Segmentado etiqueta="Orden de los comentarios"
@@ -1131,7 +1134,7 @@ function VistaComentarios({
                   <button
                     type="button"
                     onClick={() => setEnteros((e) => ({ ...e, [g.id]: !e[g.id] }))}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10"
+                    className="inline-flex min-h-10 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10"
                   >
                     {enteros[g.id] ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                     {enteros[g.id] ? 'Ver menos' : `Ver los ${lista.length - POR_PREGUNTA} restantes`}
@@ -1147,7 +1150,7 @@ function VistaComentarios({
                     <button
                       type="button"
                       onClick={() => alternar('sinCambios')}
-                      className="inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
+                      className="inline-flex min-h-10 items-center gap-1 rounded-lg px-1.5 py-1 text-left text-xs font-medium text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
                     >
                       <Smile className="h-3.5 w-3.5" />
                       {g.sinCambios.length} dice{g.sinCambios.length === 1 ? '' : 'n'} que no cambiaría{g.sinCambios.length === 1 ? '' : 'n'} nada o que todo bien
@@ -1158,9 +1161,9 @@ function VistaComentarios({
                     <button
                       type="button"
                       onClick={() => alternar('vacios')}
-                      className="inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-xs text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                      className="inline-flex min-h-10 items-center gap-1 rounded-lg px-1.5 py-1 text-left text-xs text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                     >
-                      {g.vacios.length} sin contenido («nada», «no sé»…) ocultas
+                      {plural(g.vacios.length, 'respuesta', 'respuestas')} sin contenido («nada», «no sé»…) {g.vacios.length === 1 ? 'oculta' : 'ocultas'}
                       {abierto === 'vacios' ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                     </button>
                   )}

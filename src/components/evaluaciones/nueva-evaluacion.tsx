@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, Copy, Loader2, Plus, Sparkles, X } from 'lucide-react';
+import { Check, Copy, Plus, Sparkles, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
 import { ETAPA_LABEL, ETAPAS, etapaDeCurso } from '@/lib/cursos';
@@ -17,7 +17,10 @@ import {
   type Audiencia,
   type Categoria,
 } from '@/lib/evaluaciones';
+import { Button } from '@/components/ui/button';
+import { Filtro, Filtros } from '@/components/ui/filtro';
 import { Input } from '@/components/ui/input';
+import { IconoCategoria } from '@/components/evaluaciones/ui';
 
 interface ActividadOpt {
   id: string;
@@ -300,14 +303,16 @@ export function NuevaEvaluacion({
                     {f.actividades.join(' · ')}
                   </p>
                 </div>
-                <button
+                <Button
                   type="button"
+                  variant="suave"
+                  size="sm"
                   disabled={guardando}
                   onClick={() => void duplicarDelAnterior(f.id, f.conjunta)}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50 dark:bg-blue-500/10 dark:text-blue-300"
+                  className="shrink-0"
                 >
-                  <Copy className="h-3.5 w-3.5" /> Copiar a {academicYear}
-                </button>
+                  <Copy aria-hidden /> Copiar a {academicYear}
+                </Button>
               </div>
             ))}
           </div>
@@ -404,14 +409,13 @@ export function NuevaEvaluacion({
                 }
               }}
               placeholder="Convivencia de inicio de curso"
+              aria-label="Nombre de la actividad"
+              autoCapitalize="sentences"
+              enterKeyHint="done"
             />
-            <button
-              type="button"
-              onClick={anadirBorrador}
-              className="shrink-0 rounded-xl bg-zinc-900 px-4 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900"
-            >
-              <Plus className="h-4 w-4" />
-            </button>
+            <Button type="button" size="icon" variant="secondary" onClick={anadirBorrador} aria-label="Añadir la actividad" className="shrink-0">
+              <Plus aria-hidden />
+            </Button>
           </div>
 
           {(nuevas.length > 0 || elegidas.size > 0) && (
@@ -419,10 +423,12 @@ export function NuevaEvaluacion({
               {actividades
                 .filter((a) => elegidas.has(a.id))
                 .map((a) => (
-                  <span key={a.id} className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1.5 text-sm break-words text-white">
+                  <span key={a.id} className="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1.5 text-sm break-words text-white">
                     {a.nombre}
                     <button
                       type="button"
+                      aria-label={`Quitar ${a.nombre}`}
+                      className="-my-1 -mr-2 grid size-9 shrink-0 place-items-center rounded-full hover:bg-white/15"
                       onClick={() =>
                         setElegidas((prev) => {
                           const s = new Set(prev);
@@ -431,16 +437,21 @@ export function NuevaEvaluacion({
                         })
                       }
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <X aria-hidden className="h-3.5 w-3.5" />
                     </button>
                   </span>
                 ))}
               {nuevas.map((n, i) => (
-                <span key={`${n.nombre}-${i}`} className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1.5 text-sm break-words text-white">
+                <span key={`${n.nombre}-${i}`} className="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1.5 text-sm break-words text-white">
                   <Sparkles className="h-3.5 w-3.5" />
                   {n.nombre}
-                  <button type="button" onClick={() => setNuevas((prev) => prev.filter((_, j) => j !== i))}>
-                    <X className="h-3.5 w-3.5" />
+                  <button
+                    type="button"
+                    aria-label={`Quitar ${n.nombre}`}
+                    className="-my-1 -mr-2 grid size-9 shrink-0 place-items-center rounded-full hover:bg-white/15"
+                    onClick={() => setNuevas((prev) => prev.filter((_, j) => j !== i))}
+                  >
+                    <X aria-hidden className="h-3.5 w-3.5" />
                   </button>
                 </span>
               ))}
@@ -458,7 +469,7 @@ export function NuevaEvaluacion({
                       key={a.id}
                       type="button"
                       onClick={() => setElegidas((prev) => new Set(prev).add(a.id))}
-                      className="max-w-full rounded-full bg-zinc-100 px-3 py-1.5 text-left text-sm break-words text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                      className="min-h-10 max-w-full rounded-full bg-zinc-100 px-3 py-1.5 text-left text-sm break-words text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                     >
                       {a.nombre}
                     </button>
@@ -479,7 +490,7 @@ export function NuevaEvaluacion({
                     type="button"
                     disabled={guardando}
                     onClick={() => importarActividadAnterior(a)}
-                    className="inline-flex max-w-full items-center gap-1 rounded-full border border-dashed border-zinc-300 px-3 py-1.5 text-left text-sm break-words text-zinc-500 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50 dark:border-zinc-600 dark:hover:border-blue-500"
+                    className="inline-flex min-h-10 max-w-full items-center gap-1 rounded-full border border-dashed border-zinc-300 px-3 py-1.5 text-left text-sm break-words text-zinc-500 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50 dark:border-zinc-600 dark:hover:border-blue-500"
                   >
                     <Copy className="h-3.5 w-3.5" /> {a.nombre}
                   </button>
@@ -490,22 +501,18 @@ export function NuevaEvaluacion({
 
           <div className="mt-4">
             <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-400">Tipo de actividad</p>
-            <div className="flex flex-wrap gap-1.5">
+            <Filtros etiqueta="Tipo de actividad">
               {CATEGORIAS.map((c) => (
-                <button
+                <Filtro
                   key={c.value}
-                  type="button"
+                  activo={categoria === c.value}
                   onClick={() => setCategoria(c.value)}
-                  className={`rounded-full px-3 py-1.5 text-sm font-medium ${
-                    categoria === c.value
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
-                  }`}
+                  icono={<IconoCategoria categoria={c.value} />}
                 >
-                  {c.emoji} {c.label}
-                </button>
+                  {c.label}
+                </Filtro>
               ))}
-            </div>
+            </Filtros>
           </div>
         </div>
       )}
@@ -522,30 +529,20 @@ export function NuevaEvaluacion({
                 <button
                   type="button"
                   onClick={() => toggleEtapa(g.etapa)}
-                  className="mb-1 text-xs font-semibold uppercase tracking-wide text-zinc-400 hover:text-blue-600"
+                  className="mb-1 inline-flex min-h-10 items-center text-xs font-semibold tracking-wide text-zinc-500 uppercase hover:text-blue-600"
                 >
                   {g.label} · todas
                 </button>
-                <div className="flex flex-wrap gap-1.5">
+                <Filtros etiqueta={`Clases de ${g.label}`}>
                   {g.clases.map((c) => {
                     const k = claseKey(c);
-                    const activa = seleccionClases.has(k);
                     return (
-                      <button
-                        key={k}
-                        type="button"
-                        onClick={() => toggleClase(k)}
-                        className={`rounded-full px-3 py-1.5 text-sm font-medium ${
-                          activa
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
-                        }`}
-                      >
+                      <Filtro key={k} activo={seleccionClases.has(k)} onClick={() => toggleClase(k)}>
                         {claseLabel(c)}
-                      </button>
+                      </Filtro>
                     );
                   })}
-                </div>
+                </Filtros>
               </div>
             ))}
           </div>
@@ -555,8 +552,10 @@ export function NuevaEvaluacion({
       {audiencia && (
         <div className="anim-up sticky bottom-0 space-y-3 rounded-2xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_1px_2px_rgba(0,0,0,0.03)] ring-1 ring-zinc-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
           <div>
-            <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Título</label>
+            <label htmlFor="nueva-titulo" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Título</label>
             <Input
+              id="nueva-titulo"
+              autoCapitalize="sentences"
               value={tituloManual}
               onChange={(e) => setTituloManual(e.target.value)}
               placeholder={tituloAuto}
@@ -575,15 +574,17 @@ export function NuevaEvaluacion({
               </div>
             )}
           </div>
-          <button
+          <Button
             type="button"
+            size="lg"
             onClick={() => void crear()}
-            disabled={guardando || nombresElegidos.length === 0}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            disabled={nombresElegidos.length === 0}
+            cargando={guardando}
+            className="h-auto min-h-12 w-full py-2.5 whitespace-normal"
           >
-            {guardando ? <Loader2 className="h-5 w-5 animate-spin" /> : <Check className="h-5 w-5" />}
+            {!guardando && <Check aria-hidden />}
             {conjunta ? `Crear ${audiencias.length} formularios con las preguntas de siempre` : 'Crear con las preguntas de siempre'}
-          </button>
+          </Button>
           <p className="text-center text-xs text-zinc-500">
             {conjunta ? (
               <>
