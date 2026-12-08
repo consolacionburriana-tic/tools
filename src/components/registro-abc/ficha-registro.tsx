@@ -167,7 +167,16 @@ export function FichaRegistroModal({
 
   return (
     <Dialog open={f !== null} onOpenChange={(o) => !o && onCambiar(null)}>
-      <DialogContent variante="hoja" className="sm:max-w-2xl">
+      <DialogContent
+        variante="hoja"
+        className="sm:max-w-2xl"
+        // Con el teclado se pasa de ficha con las flechas, como con los botones de abajo
+        // (la ficha solo se lee: no hay campos a los que robarles la flecha).
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowLeft' && indice > 0) onCambiar(fichas[indice - 1].id);
+          else if (e.key === 'ArrowRight' && indice >= 0 && indice < fichas.length - 1) onCambiar(fichas[indice + 1].id);
+        }}
+      >
         {mostrada && (
           <>
             <div className="space-y-1 pr-10">

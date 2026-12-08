@@ -70,8 +70,16 @@ function AvisosManager({ student, onUpdated }: { student: AbcStudentPanel; onUpd
     toast.success(`Avisaremos a ${etiqueta ?? limpio}`);
   };
 
+  // Quitar se rehace: se quita al momento y el aviso ofrece «Deshacer» (docs/diseno.md).
   const quitar = async (email: string) => {
-    await guardar(recipients.filter((e) => e !== email));
+    const antes = recipients;
+    const nombre = dir?.claustro.find((p) => p.email === email)?.nombre ?? email;
+    const actualizado = await patchStudent(student.id, { emailRecipients: antes.filter((e) => e !== email) });
+    if (!actualizado) { toast.error('Error guardando los avisos'); return; }
+    onUpdated(actualizado);
+    toast.success(`Ya no avisamos a ${nombre}`, {
+      action: { label: 'Deshacer', onClick: () => void guardar(antes) },
+    });
   };
 
   const persona = (email: string): PersonaDestinataria | undefined =>
@@ -354,17 +362,30 @@ export function Alumnado({ inicial }: { inicial: AbcStudentPanel[] }) {
     setStudents((prev) => (prev.some((x) => x.id === s.id) ? prev.map((x) => (x.id === s.id ? s : x)) : [s, ...prev]));
   }, []);
 
+  // El interruptor y la estrella cambian al tocarlos, sin esperar al servidor (antes, un
+  // momento sin respuesta bajo el dedo); si el servidor dice que no, vuelven y se avisa.
   const toggleActivo = async (s: AbcStudentPanel) => {
+    actualizar({ ...s, active: !s.active });
     const actualizado = await patchStudent(s.id, { active: !s.active });
     if (actualizado) actualizar(actualizado);
+    else {
+      actualizar(s);
+      toast.error('No se ha podido guardar');
+    }
   };
 
   // Por defecto solo puede haber uno: el servidor desmarca al anterior, aquí se refleja.
   const marcarPorDefecto = async (s: AbcStudentPanel) => {
     const valor = !s.porDefecto;
+    const antes = students;
+    setStudents((prev) => prev.map((x) => (x.id === s.id ? { ...x, porDefecto: valor } : { ...x, porDefecto: valor ? false : x.porDefecto })));
     const actualizado = await patchStudent(s.id, { porDefecto: valor });
-    if (!actualizado) return;
-    setStudents((prev) => prev.map((x) => (x.id === s.id ? actualizado : { ...x, porDefecto: valor ? false : x.porDefecto })));
+    if (!actualizado) {
+      setStudents(antes);
+      toast.error('No se ha podido guardar');
+      return;
+    }
+    setStudents((prev) => prev.map((x) => (x.id === s.id ? actualizado : x)));
   };
 
   return (
