@@ -12,6 +12,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, ExternalLink, Eye, Hand, Image as ImageIcon, Lock, Printer, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { Aviso as AvisoUi } from '@/components/ui/aviso';
 import { Button } from '@/components/ui/button';
 import { copiarTexto } from '@/components/ui/copiable';
 import { Rotulo } from '@/components/ui/rotulo';
@@ -356,8 +357,7 @@ export function NumerosPanel({ datos, permisos, etapasPropias, preferencias, pue
       </div>
 
       {etapasPropias.length > 0 && (
-        <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-zinc-800 dark:border-emerald-900/60 dark:bg-emerald-500/10 dark:text-zinc-200 print:hidden">
-          <Eye className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+        <AvisoUi tono="info" icono={<Eye />} className="print:hidden">
           <p>
             <b className="font-semibold">
               Estás viendo {etapasPropias.map((e) => ETAPA_NOMBRE[e]).join(' y ')}, tu etapa.
@@ -366,7 +366,7 @@ export function NumerosPanel({ datos, permisos, etapasPropias, preferencias, pue
             {g(total, 'alumnos') === 1 ? '1 alumno' : `${g(total, 'alumnos').toLocaleString('es-ES')} alumnos`}. Lo de las otras etapas no
             te sale.
           </p>
-        </div>
+        </AvisoUi>
       )}
 
       {/* Las cifras del cole, de un vistazo */}
@@ -380,7 +380,7 @@ export function NumerosPanel({ datos, permisos, etapasPropias, preferencias, pue
             <span className="text-2xl font-semibold tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100">
               {k.valor.toLocaleString('es-ES')}
             </span>
-            <span className="text-xs text-zinc-400">{k.sub}</span>
+            <span className="text-xs text-zinc-500 dark:text-zinc-400">{k.sub}</span>
             {k.barra && k.barra[1] > 0 && (
               <span className="mt-1 h-[3px] overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
                 <span className={`block h-full ${k.punto}`} style={{ width: `${Math.min(100, (k.barra[0] * 100) / k.barra[1])}%` }} />
@@ -505,7 +505,7 @@ export function NumerosPanel({ datos, permisos, etapasPropias, preferencias, pue
           />
 
           <p className="flex items-center gap-2 px-3.5 pt-3 text-[13px] text-zinc-500 dark:text-zinc-400 print:hidden">
-            <Hand className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            <Hand className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden />
             Toca un número para ver quiénes son.
           </p>
 
@@ -524,10 +524,10 @@ export function NumerosPanel({ datos, permisos, etapasPropias, preferencias, pue
                       className="sticky top-0 z-10 whitespace-nowrap border-b border-zinc-200 bg-white px-3 py-2 text-right align-bottom text-[12px] font-semibold text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 print:static"
                     >
                       <span className="inline-flex items-center gap-1">
-                        {c.candado && <Lock className="h-3 w-3 text-zinc-400 print:hidden" />}
+                        {c.candado && <Lock className="h-3 w-3 text-zinc-400 print:hidden" aria-hidden />}
                         {c.titulo}
                       </span>
-                      {c.sub && <span className="block font-normal text-zinc-400">{c.sub}</span>}
+                      {c.sub && <span className="block font-normal text-zinc-500 dark:text-zinc-400">{c.sub}</span>}
                     </th>
                   ))}
                 </tr>
@@ -578,14 +578,14 @@ export function NumerosPanel({ datos, permisos, etapasPropias, preferencias, pue
                   ))}
                 </ul>
               ) : (
-                <p className="text-[13px] text-zinc-400">Nada raro con este filtro.</p>
+                <p className="text-[13px] text-zinc-500 dark:text-zinc-400">Nada raro con este filtro.</p>
               )}
             </div>
           </div>
         </section>
       )}
 
-      <p className="text-xs text-zinc-400 print:mt-2">
+      <p className="text-xs text-zinc-500 dark:text-zinc-400 print:mt-2">
         Contado al abrir la página, con el alumnado activo de la BBDD central. <span className="print:hidden">Números del cole.</span>
       </p>
 
@@ -755,7 +755,7 @@ function QuienesSon({ pedida, onCerrar }: { pedida: Pedida; onCerrar: () => void
         <div className="flex items-start justify-between gap-3 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
           <div>
             <p className="flex items-center gap-1.5 text-xs text-zinc-500">
-              <Users className="h-3.5 w-3.5" /> Quiénes son
+              <Users className="h-3.5 w-3.5" aria-hidden /> Quiénes son
             </p>
             <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
               {pedida.titulo} · {pedida.donde}
@@ -794,9 +794,9 @@ function QuienesSon({ pedida, onCerrar }: { pedida: Pedida; onCerrar: () => void
                     className="flex items-center justify-between gap-3 px-4 py-2.5 text-[14.5px] text-zinc-800 hover:bg-blue-50 dark:text-zinc-200 dark:hover:bg-blue-500/10"
                   >
                     <span className="min-w-0 break-words">{a.nombre}</span>
-                    <span className="flex shrink-0 items-center gap-2 text-xs text-zinc-400">
+                    <span className="flex shrink-0 items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
                       {varias && nombreClase(a.curso, a.letra)}
-                      <ExternalLink className="h-3.5 w-3.5" />
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                     </span>
                   </a>
                 </li>
@@ -805,7 +805,7 @@ function QuienesSon({ pedida, onCerrar }: { pedida: Pedida; onCerrar: () => void
           )}
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-zinc-200 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:pb-3 dark:border-zinc-800">
-          <span className="text-xs text-zinc-400">Toca un nombre para abrir su ficha</span>
+          <span className="text-xs text-zinc-500 dark:text-zinc-400">Toca un nombre para abrir su ficha</span>
           <Button type="button" onClick={copiar} disabled={!alumnos.length}>
             {copiada ? <Check aria-hidden /> : <Copy aria-hidden />}
             <DosTextos segundo={copiada} a="Copiar la lista" b="Copiada" />
@@ -892,7 +892,7 @@ function Aviso({
     return (
       <div className={`${caja} bg-sky-50/60 text-zinc-700 dark:bg-sky-500/5 dark:text-zinc-300`}>
         <p>
-          <Lock className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />
+          <Lock className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />
           {campana.nombre} · solo lo ven TIC, secretaría y dirección, mientras la campaña esté abierta.
         </p>
       </div>
