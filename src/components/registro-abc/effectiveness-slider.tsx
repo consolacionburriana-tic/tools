@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { motion } from 'motion/react';
 import { haptic } from '@/lib/haptics';
 import { Button } from '@/components/ui/button';
 
@@ -84,16 +83,10 @@ export function EffectivenessSlider({ value, onChange }: EffectivenessSliderProp
     <div className="space-y-4">
       {/* Número grande */}
       <div className="flex items-center justify-center gap-4">
-        <motion.span
-          key={value}
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-          className="font-mono text-5xl font-bold tabular-nums transition-colors duration-200"
-          style={{ color }}
-        >
+        {/* Sin rebote: al arrastrar cambia decenas de veces y cada rebote reiniciaba el número. */}
+        <span className="font-mono text-5xl font-bold tabular-nums transition-colors duration-200" style={{ color }}>
           {value !== null ? displayVal.toFixed(1) : '—'}
-        </motion.span>
+        </span>
 
         {value !== null && (
           <Button type="button" variant="ghost" size="sm" onClick={() => onChange(null)}>
@@ -128,24 +121,23 @@ export function EffectivenessSlider({ value, onChange }: EffectivenessSliderProp
       >
         {/* Barra de fondo */}
         <div className="w-full h-2 rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
-          <motion.div
+          <div
             className="h-full rounded-full"
             style={{
               width: `${value !== null ? percent : 0}%`,
               backgroundColor: color,
             }}
-            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
           />
         </div>
 
         {/* Thumb */}
-        <motion.div
+        {/* La barra y el botón siguen al dedo tal cual: un muelle detrás del dedo se nota a destiempo. */}
+        <div
           className="absolute w-5 h-5 rounded-full shadow-md border-2 border-white dark:border-zinc-900 top-1/2 -translate-y-1/2 -translate-x-1/2"
           style={{
             left: `${value !== null ? percent : 0}%`,
             backgroundColor: color,
           }}
-          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
         />
 
         {/* Marcas en enteros */}

@@ -10,6 +10,7 @@ import {
   getFranjasDeProfe,
   getOpcionesNavegador,
   getPeriodos,
+  diaLectivoDeHoy,
   getTramosNoLectivos,
   type VistaHorario,
 } from '@/lib/horarios-server';
@@ -162,7 +163,7 @@ async function Horario({
   }
 
   const visibles = sinProfes ? celdas.map((c) => ({ ...c, profes: [], subtitulo: c.grupos.join(', ') || null })) : celdas;
-  return <Navegador celdas={[...visibles, ...noLectivos]} franjas={franjas} titulo={titulo} />;
+  return <Navegador celdas={[...visibles, ...noLectivos]} franjas={franjas} titulo={titulo} diaHoy={diaLectivoDeHoy()} />;
 }
 
 function EsqueletoHorario() {

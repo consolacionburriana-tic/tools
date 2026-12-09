@@ -9,9 +9,11 @@
 import { useState } from 'react';
 import { addDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { CalendarCheck, Check, Loader2 } from 'lucide-react';
+import { CalendarCheck, Check } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { cn } from '@/lib/utils';
+import { claseTarjeta } from '@/components/ui/tarjeta';
 import { Filtro, Filtros } from '@/components/ui/filtro';
 import { Etiqueta } from '@/components/ui/etiqueta';
 import { Interruptor } from '@/components/ui/interruptor';
@@ -44,11 +46,14 @@ const fmt = (iso: string, patron = "EEEE d 'de' MMMM") => {
 export function ConsecuenciaForm({
   consecuencia,
   endpoint,
+  hoy: hoyIso,
 }: {
   consecuencia: ConsecuenciaVista;
   endpoint: string;
+  /** Hoy en la hora del colegio, del servidor: «Hoy / Mañana / Pasado» no cambian al hidratar. */
+  hoy: string;
 }) {
-  const hoy = new Date();
+  const hoy = parseISO(hoyIso);
   const [fecha, setFecha] = useState(consecuencia.fecha ?? '');
   const [notas, setNotas] = useState(consecuencia.notas ?? '');
   const [cumplida, setCumplida] = useState(consecuencia.cumplida);
@@ -57,10 +62,15 @@ export function ConsecuenciaForm({
   const [guardado, setGuardado] = useState(false);
 
   const rapidas = [
-    { label: 'Hoy', valor: format(hoy, 'yyyy-MM-dd') },
+    { label: 'Hoy', valor: hoyIso },
     { label: 'Mañana', valor: format(addDays(hoy, 1), 'yyyy-MM-dd') },
     { label: 'Pasado', valor: format(addDays(hoy, 2), 'yyyy-MM-dd') },
   ];
+
+  const cambiarFecha = (valor: string) => {
+    setFecha(valor);
+    setGuardado(false);
+  };
 
   const guardar = async (cambios?: { cumplida?: boolean; avisadaEducamos?: boolean }) => {
     setGuardando(true);
@@ -90,9 +100,9 @@ export function ConsecuenciaForm({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-        <div className="flex items-center gap-2">
-          <h1 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">{consecuencia.alumno}</h1>
+      <div className={cn(claseTarjeta, 'p-5')}>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <h1 className="min-w-0 text-lg font-semibold break-words text-zinc-900 dark:text-zinc-100">{consecuencia.alumno}</h1>
           <Etiqueta>{consecuencia.clase}</Etiqueta>
         </div>
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
@@ -103,36 +113,46 @@ export function ConsecuenciaForm({
           <ul className="mt-4 divide-y divide-zinc-100 overflow-hidden rounded-xl border border-zinc-100 dark:divide-zinc-800 dark:border-zinc-800">
             {consecuencia.retrasos.map((r, i) => (
               <li key={`${r.fecha}-${i}`} className="flex items-baseline gap-3 px-3 py-2 text-sm">
-                <span className="w-40 shrink-0 capitalize text-zinc-700 dark:text-zinc-200">{fmt(r.fecha, 'EEE d MMM')}</span>
-                <span className="tabular-nums text-zinc-500">{r.hora}</span>
-                <span className="min-w-0 flex-1 truncate text-zinc-400">{r.asignatura ?? 'sin asignatura'}</span>
-                {r.profe && <span className="hidden shrink-0 text-xs text-zinc-400 sm:block">{r.profe}</span>}
+                <span className="w-24 shrink-0 capitalize text-zinc-700 dark:text-zinc-200">{fmt(r.fecha, 'EEE d MMM')}</span>
+                <span className="shrink-0 tabular-nums text-zinc-500 dark:text-zinc-400">{r.hora}</span>
+                <span className="min-w-0 flex-1 break-words text-zinc-500 dark:text-zinc-400">{r.asignatura ?? 'sin asignatura'}</span>
+                {r.profe && <span className="hidden max-w-40 shrink-0 text-right text-xs break-words text-zinc-500 sm:block dark:text-zinc-400">{r.profe}</span>}
               </li>
             ))}
           </ul>
         )}
       </div>
 
-      <div className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
+      <div className={cn(claseTarjeta, 'space-y-3 p-5')}>
         <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-800 dark:text-zinc-100">
           <CalendarCheck aria-hidden className="h-4 w-4 text-zinc-500" /> ¿Qué día se queda sin patio?
         </h2>
         <Filtros etiqueta="Qué día">
           {rapidas.map((r) => (
-            <Filtro key={r.valor} activo={fecha === r.valor} onClick={() => setFecha(r.valor)}>
+            <Filtro key={r.valor} activo={fecha === r.valor} onClick={() => cambiarFecha(r.valor)}>
               {r.label}
             </Filtro>
           ))}
-          <Input type="date" aria-label="Otro día" value={fecha} onChange={(e) => setFecha(e.target.value)} className="w-auto" />
+          <Input type="date" aria-label="Otro día" value={fecha} onChange={(e) => cambiarFecha(e.target.value)} className="w-auto" />
         </Filtros>
         {fecha && (
           <p className="text-sm capitalize text-zinc-500 dark:text-zinc-400">{fmt(fecha)}</p>
         )}
 
-        <Textarea value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Notas (opcional)" aria-label="Notas" />
+        <Textarea
+          value={notas}
+          onChange={(e) => {
+            setNotas(e.target.value);
+            setGuardado(false);
+          }}
+          placeholder="Notas (opcional)"
+          aria-label="Notas"
+        />
 
-        <Button type="button" size="lg" className="w-full" disabled={guardando} onClick={() => guardar()}>
-          {guardando ? <Loader2 className="animate-spin" /> : guardado ? <Check /> : null}
+        {/* «Guardado» vale hasta que se toca algo: si después se cambia el día o la nota, el
+            botón vuelve a pedir guardar, en vez de dar por guardado lo que no lo está. */}
+        <Button type="button" size="lg" className="w-full" cargando={guardando} onClick={() => guardar()}>
+          {!guardando && guardado && <Check aria-hidden />}
           {guardado ? 'Guardado' : 'Guardar la consecuencia'}
         </Button>
       </div>

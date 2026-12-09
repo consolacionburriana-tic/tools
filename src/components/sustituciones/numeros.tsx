@@ -156,7 +156,9 @@ export function Numeros({ datos }: { datos: DatosNumeros }) {
         <TarjetaCuerpo className="space-y-3">
           {inf.enviado ? (
             <Aviso tono="ok">
-              Enviado el {new Date(inf.enviado.at).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })} a {inf.enviado.destinatarios.join(', ') || 'nadie'}.
+              <span className="wrap-anywhere">
+                Enviado el {new Date(inf.enviado.at).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })} a {inf.enviado.destinatarios.join(', ') || 'nadie'}.
+              </span>
             </Aviso>
           ) : (
             <p className="text-sm text-zinc-600 dark:text-zinc-300">Todavía no se ha mandado.</p>
@@ -182,7 +184,7 @@ export function Numeros({ datos }: { datos: DatosNumeros }) {
           <DialogHeader>
             <DialogTitle>{mayuscula(inf.asunto)}</DialogTitle>
           </DialogHeader>
-          <iframe title="Vista previa del informe" srcDoc={inf.html} sandbox="" className="h-[65vh] w-full rounded-xl border border-zinc-200 bg-white dark:border-zinc-800" />
+          <iframe title="Vista previa del informe" srcDoc={inf.html} sandbox="" className="h-[65dvh] w-full rounded-xl border border-zinc-200 bg-white dark:border-zinc-800" />
         </DialogContent>
       </Dialog>
     </div>

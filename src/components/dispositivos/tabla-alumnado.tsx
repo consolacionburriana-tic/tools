@@ -5,12 +5,13 @@
 // Lo que se repite cien veces (elegir la modalidad, el curso de compra, a casa o en el cole) se
 // hace en la propia fila, sin abrir nada. Lo que se hace de vez en cuando (qué iPad del cole,
 // de qué hermano viene, notas, historial) va a la ficha, que se abre tocando el nombre.
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Loader2, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { toast } from 'sonner';
 import {
+  COOKIE_CLASE,
   cuotaDe,
   cursosDeCompra,
   llevaCompra,
@@ -24,9 +25,11 @@ import {
 import type { AlumnoDis, AparatoDis, EstadoDis, PanelDispositivos } from '@/lib/dispositivos-server';
 import type { Acciones } from './panel';
 import { COLOR_MODALIDAD, COLOR_SEGURO, normalizar, pedir } from './comun';
-import { buttonVariants } from '@/components/ui/button';
-import { claseCampo } from '@/components/ui/input';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Selector } from '@/components/ui/selector';
 import { Filtro, Filtros } from '@/components/ui/filtro';
+import { Vacio } from '@/components/ui/vacio';
 
 export type FiltroAlumnado = 'todos' | 'sin' | Modalidad | 'vencido' | 'falta';
 
@@ -40,8 +43,6 @@ const FILTRO_LABEL: Record<FiltroAlumnado, string> = {
   vencido: 'Seguro vencido',
   falta: 'Falta un dato',
 };
-
-const CLAVE_CLASE = 'dispositivos.clase';
 
 function claveDe(a: { curso: string; letra: string | null }) {
   return `${a.curso}|${a.letra ?? ''}`;
@@ -60,33 +61,25 @@ export function TablaAlumnado({
   acciones,
   filtro,
   setFiltro,
+  claseInicial,
 }: {
   panel: PanelDispositivos;
   acciones: Acciones;
   filtro: FiltroAlumnado;
   setFiltro: (f: FiltroAlumnado) => void;
+  claseInicial: string;
 }) {
   const { cursoActual } = panel;
-  const [clase, setClase] = useState<string>('');
+  const [clase, setClase] = useState<string>(claseInicial);
   const [busca, setBusca] = useState('');
-
-  useEffect(() => {
-    try {
-      const guardada = sessionStorage.getItem(CLAVE_CLASE);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- se lee una vez al montar: sessionStorage no existe en el servidor
-      if (guardada) setClase(guardada);
-    } catch {
-      /* sin almacenamiento: se empieza por «Todas» */
-    }
-  }, []);
 
   function elegirClase(c: string) {
     haptic.tap();
     setClase(c);
     try {
-      sessionStorage.setItem(CLAVE_CLASE, c);
+      document.cookie = `${COOKIE_CLASE}=${encodeURIComponent(c)}; path=/gestion/dispositivos; samesite=lax`;
     } catch {
-      /* da igual */
+      /* sin cookies: la próxima vez empieza por «Todas» */
     }
   }
 
@@ -144,11 +137,14 @@ export function TablaAlumnado({
         <label className="relative min-w-[220px] flex-1 sm:max-w-xs">
           <span className="sr-only">Buscar alumno</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-          <input
+          <Input
+            type="search"
+            enterKeyHint="search"
+            autoCorrect="off"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar en todo el alcance…"
-            className={cn(claseCampo, 'pl-9')}
+            className="pl-9"
           />
         </label>
         <Filtros etiqueta="Mostrar">
@@ -184,7 +180,9 @@ export function TablaAlumnado({
 
       <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         {filas.length === 0 ? (
-          <p className="px-4 py-10 text-center text-sm text-zinc-500">Nadie con ese filtro aquí.</p>
+          <Vacio icono={<Search />} titulo="Nadie con ese filtro aquí" className="rounded-none border-0">
+            {q ? 'Prueba con otra parte del nombre o del apellido.' : 'Cambia de clase o quita el filtro.'}
+          </Vacio>
         ) : (
           filas.map((a) => (
             <Fila
@@ -208,7 +206,7 @@ function BotonClase({ activo, onClick, children }: { activo: boolean; onClick: (
       type="button"
       onClick={onClick}
       className={cn(
-        'h-10 cursor-pointer rounded-lg border px-3 text-sm whitespace-nowrap transition-colors',
+        'h-10 cursor-pointer rounded-lg border px-3 text-sm whitespace-nowrap',
         activo
           ? 'border-zinc-900 bg-zinc-900 font-semibold text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
           : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300',
@@ -248,8 +246,8 @@ function Fila({
   return (
     <div className="flex flex-col gap-2.5 border-b border-zinc-100 px-4 py-3 last:border-b-0 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_84px] lg:items-center lg:gap-4 dark:border-zinc-800">
       <button type="button" onClick={() => acciones.abrirFicha(a.id)} className="min-w-0 cursor-pointer text-left">
-        <span className="block truncate font-medium text-zinc-900 hover:underline dark:text-zinc-100">{a.nombre}</span>
-        <span className="block truncate text-xs text-zinc-500">
+        <span className="block font-medium break-words text-zinc-900 hover:underline dark:text-zinc-100">{a.nombre}</span>
+        <span className="block text-xs break-words text-zinc-500">
           {conClase ? `${a.clase} · ` : ''}iPad
           {delCole && e?.modalidad !== 'prestado' ? ` · con el ${delCole.codigo} mientras arreglan el suyo` : ''}
         </span>
@@ -264,7 +262,7 @@ function Fila({
             onClick={() => elegir(m)}
             aria-pressed={e?.modalidad === m}
             className={cn(
-              'h-11 cursor-pointer rounded-lg border px-3 text-sm transition-colors disabled:cursor-wait',
+              'h-11 cursor-pointer rounded-lg border px-3 text-sm disabled:cursor-wait',
               e?.modalidad === m
                 ? cn(COLOR_MODALIDAD[m], 'font-semibold')
                 : e
@@ -275,7 +273,8 @@ function Fila({
             {MODALIDAD_LABEL[m]}
           </button>
         ))}
-        {ocupado && <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />}
+        {/* Siempre en su sitio (invisible si no guarda): los botones no se recolocan al tocar. */}
+        <Loader2 aria-hidden className={cn('h-4 w-4 text-zinc-500', ocupado ? 'animate-spin' : 'invisible')} />
       </div>
 
       <Detalle alumno={a} estado={e} delCole={delCole} cursoActual={cursoActual} acciones={acciones} />
@@ -285,7 +284,7 @@ function Fila({
           <span className="font-semibold text-amber-700 dark:text-amber-300">¿?</span>
         ) : cuota?.concepto ? (
           <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-            {cuota.importe} €/{cuota.concepto === 'mensual' ? 'mes' : 'año'}
+            {cuota.importe.toLocaleString('es-ES')} €/{cuota.concepto === 'mensual' ? 'mes' : 'año'}
           </span>
         ) : (
           <span className="text-zinc-400">{e ? '—' : ''}</span>
@@ -323,7 +322,7 @@ function Detalle({
         }}
         aria-pressed={Boolean(e.aCasa) === aCasa}
         className={cn(
-          'h-10 cursor-pointer rounded-md px-3 text-sm transition-colors',
+          'h-10 cursor-pointer rounded-md px-3 text-sm',
           Boolean(e.aCasa) === aCasa
             ? 'bg-zinc-900 font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900'
             : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',
@@ -387,7 +386,7 @@ function Detalle({
         </span>
       )}
       {e.modalidad === 'hermano' && (
-        <button type="button" onClick={() => acciones.abrirFicha(a.id)} className="cursor-pointer text-xs text-teal-700 underline dark:text-teal-300">
+        <button type="button" onClick={() => acciones.abrirFicha(a.id)} className="inline-flex min-h-10 cursor-pointer items-center text-xs text-teal-700 underline dark:text-teal-300">
           {hermano ? `de ${hermano.nombre.split(' ')[0]}` : '¿de quién?'}
         </button>
       )}
@@ -425,7 +424,8 @@ function EnBloque({
       });
       onHecho(r.estados, r.aparatos);
       haptic.success();
-      toast.success(`${Object.keys(r.estados).length} alumnos actualizados`);
+      const hechos = Object.keys(r.estados).length;
+      toast.success(hechos === 1 ? '1 alumno actualizado' : `${hechos} alumnos actualizados`);
       setConfirmar(false);
       setModalidad('');
     } catch (error) {
@@ -443,15 +443,15 @@ function EnBloque({
       {confirmar ? (
         <>
           <span className="font-medium text-amber-950 dark:text-amber-100">
-            ¿{texto} a los {n} sin informar de {donde}?
+            ¿{texto} {n === 1 ? 'al único' : `a los ${n}`} sin informar de {donde}?
           </span>
           <div className="ml-auto flex gap-2">
             <button type="button" className={buttonVariants({ variant: 'outline' })} onClick={() => setConfirmar(false)} disabled={ocupado}>
               Cancelar
             </button>
-            <button type="button" className={buttonVariants()} onClick={() => void aplicar()} disabled={ocupado}>
-              {ocupado && <Loader2 className="h-4 w-4 animate-spin" />} Sí, a los {n}
-            </button>
+            <Button onClick={() => void aplicar()} cargando={ocupado}>
+              {n === 1 ? 'Sí, a ese' : `Sí, a los ${n}`}
+            </Button>
           </div>
         </>
       ) : (
@@ -459,10 +459,10 @@ function EnBloque({
           <span className="text-amber-950 dark:text-amber-100">
             <strong>{n}</strong> sin informar en {donde}. A todos:
           </span>
-          <select
+          <Selector
             value={modalidad}
             onChange={(e) => setModalidad(e.target.value as Modalidad | '')}
-            className="h-10 rounded-lg border border-zinc-300 bg-white px-2 dark:border-zinc-700 dark:bg-zinc-950"
+            className="w-auto"
             aria-label="Modalidad para todos"
           >
             <option value="">Elige…</option>
@@ -471,12 +471,12 @@ function EnBloque({
                 {MODALIDAD_LABEL[m]}
               </option>
             ))}
-          </select>
+          </Selector>
           {modalidad && llevaCompra(modalidad) && (
-            <select
+            <Selector
               value={curso}
               onChange={(e) => setCurso(e.target.value)}
-              className="h-10 rounded-lg border border-zinc-300 bg-white px-2 dark:border-zinc-700 dark:bg-zinc-950"
+              className="w-auto"
               aria-label="Curso de compra para todos"
             >
               <option value="">Curso de compra…</option>
@@ -485,7 +485,7 @@ function EnBloque({
                   {c}
                 </option>
               ))}
-            </select>
+            </Selector>
           )}
           <button
             type="button"

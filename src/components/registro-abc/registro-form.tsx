@@ -66,6 +66,9 @@ const TITULO_CAMPO: Partial<Record<keyof FormValues, string>> = {
   behaviors: 'Conducta que te preocupa',
 };
 
+// La curva `ease-fuerte` del tema, para lo que entra o sale con motion.
+const EASE_FUERTE = [0.23, 1, 0.32, 1] as const;
+
 // El botón de guardar va en un portal (`BarraAcciones`), fuera del <form> en el DOM: sin
 // `form="…"` apuntando a este id, pulsarlo no enviaba nada.
 const FORM_ID = 'registro-abc-form';
@@ -271,22 +274,25 @@ export function RegistroForm({ alumnos, registradoPor, onSuccess }: RegistroForm
 
   if (success) {
     return (
+      // El «hecho» de cada registro: el visto entra con un rebote corto (nada sale de la nada:
+      // desde 0,6 y transparente) y la frase llega detrás, sin esperar a que acabe.
       <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
+        initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.2, ease: EASE_FUERTE }}
         className="flex flex-col items-center justify-center gap-4 py-24 text-center"
       >
         <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.1 }}
+          initial={{ scale: 0.6, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: 'spring', duration: 0.45, bounce: 0.3, delay: 0.05 }}
         >
           <CheckCircle2 aria-hidden className="w-20 h-20 text-emerald-600 dark:text-emerald-400" />
         </motion.div>
         <motion.p
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
+          transition={{ duration: 0.25, ease: EASE_FUERTE, delay: 0.12 }}
           className="text-xl font-semibold text-zinc-800 dark:text-zinc-200"
         >
           Guardado, gracias
@@ -314,7 +320,7 @@ export function RegistroForm({ alumnos, registradoPor, onSuccess }: RegistroForm
           <p className="text-sm text-emerald-900/80 dark:text-emerald-200/80">
             Con lo marcado con * ya se puede guardar; lo demás es opcional y puedes completarlo después.
           </p>
-          <p className="truncate text-sm text-emerald-900/80 dark:text-emerald-200/80">Registras como {registradoPor}</p>
+          <p className="text-sm break-words text-emerald-900/80 dark:text-emerald-200/80">Registras como {registradoPor}</p>
         </div>
       </div>
 
@@ -355,10 +361,10 @@ export function RegistroForm({ alumnos, registradoPor, onSuccess }: RegistroForm
         <AnimatePresence>
           {contextVal === 'otros' && (
             <motion.div
-              layout
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2, ease: EASE_FUERTE }}
               className="overflow-hidden"
             >
               <Controller
@@ -405,7 +411,7 @@ export function RegistroForm({ alumnos, registradoPor, onSuccess }: RegistroForm
           name="presentNames"
           control={control}
           render={({ field }) => (
-            <Input {...field} placeholder="Nombres (opcional)" className="mt-2" />
+            <Input {...field} placeholder="Nombres (opcional)" autoCapitalize="words" enterKeyHint="done" className="mt-2" />
           )}
         />
       </FormSection>
@@ -445,10 +451,10 @@ export function RegistroForm({ alumnos, registradoPor, onSuccess }: RegistroForm
         <AnimatePresence>
           {reasons.includes('otro') && (
             <motion.div
-              layout
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2, ease: EASE_FUERTE }}
               className="overflow-hidden"
             >
               <Controller
@@ -557,7 +563,7 @@ export function RegistroForm({ alumnos, registradoPor, onSuccess }: RegistroForm
 
       {errorGuardado && (
         <Aviso tono="error" titulo="No se ha guardado el registro">
-          <p className="break-words">{errorGuardado}</p>
+          <p className="wrap-anywhere">{errorGuardado}</p>
           <p className="mt-1">Lo que has escrito sigue aquí: pulsa «Guardar registro» para reintentarlo.</p>
         </Aviso>
       )}
@@ -575,7 +581,7 @@ export function RegistroForm({ alumnos, registradoPor, onSuccess }: RegistroForm
             ) : (
               <>
                 <span aria-hidden className={cn('size-2 shrink-0 rounded-full bg-amber-500')} />
-                <span className="truncate sm:hidden">Faltan {pendientes.length}</span>
+                <span className="truncate sm:hidden">{pendientes.length === 1 ? 'Falta 1' : `Faltan ${pendientes.length}`}</span>
                 <span className="hidden truncate sm:inline">Falta: {pendientes.join(' · ')}</span>
               </>
             )}
@@ -587,7 +593,9 @@ export function RegistroForm({ alumnos, registradoPor, onSuccess }: RegistroForm
           form={FORM_ID}
           size="lg"
           cargando={submitting}
-          className="bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 dark:bg-emerald-600 dark:hover:bg-emerald-700"
+          // Ancho fijo para «Guardar registro» y «Guardando…» con la ruedecita: sin él, el botón
+          // encogía bajo el dedo al pulsarlo.
+          className="min-w-48 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 dark:bg-emerald-600 dark:hover:bg-emerald-700"
         >
           {submitting ? 'Guardando…' : 'Guardar registro'}
         </Button>

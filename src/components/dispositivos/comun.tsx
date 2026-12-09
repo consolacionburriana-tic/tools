@@ -43,11 +43,11 @@ export function ChipModalidad({ modalidad, className }: { modalidad: Modalidad |
   return <span className={cn('rounded-md border px-2 py-0.5 text-xs font-semibold', COLOR_MODALIDAD[modalidad], className)}>{MODALIDAD_LABEL[modalidad]}</span>;
 }
 
-/** «14/10/2026 · Ana». */
+/** «14/10/2026 09:40 · Ana», en hora de Madrid (la misma en el servidor, que va en UTC, y en el iPad). */
 export function cuandoYQuien(at: string, quien: string | null): string {
   const d = new Date(at);
-  const fecha = d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  const hora = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  const fecha = d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Madrid' });
+  const hora = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
   return `${fecha} ${hora}${quien ? ` · ${quien}` : ''}`;
 }
 

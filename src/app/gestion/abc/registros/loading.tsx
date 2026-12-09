@@ -1,28 +1,23 @@
-import { Skeleton, SkeletonCard, SkeletonPage } from '@/components/ui/skeleton';
+import { Skeleton, SkeletonPage } from '@/components/ui/skeleton';
+import { EsqueletoInforme } from '@/components/registro-abc/esqueleto-informe';
 
-// Registros: las dos vistas, los filtros de periodo y el informe con sus gráficos.
+// Registros: las dos vistas, los periodos con el botón de alumnos y el informe, con la misma
+// forma que pinta la página mientras llegan los datos.
 export default function Loading() {
   return (
     <SkeletonPage label="Cargando los registros del ABC">
       <div className="space-y-5">
         <div className="flex flex-wrap gap-2">
-          {[0, 1].map((i) => (
-            <Skeleton key={i} className="h-10 w-32 rounded-full" />
-          ))}
+          <Skeleton className="h-10 w-40 rounded-full" />
+          <Skeleton className="h-10 w-24 rounded-full" />
         </div>
         <div className="flex flex-wrap gap-2">
           {[0, 1, 2, 3, 4].map((i) => (
             <Skeleton key={i} className="h-10 w-24 rounded-full" />
           ))}
+          <Skeleton className="h-10 w-44 rounded-xl" />
         </div>
-        <div className="grid gap-4 lg:grid-cols-2">
-          {[0, 1, 2, 3].map((i) => (
-            <SkeletonCard key={i}>
-              <Skeleton className="h-4 w-36" />
-              <Skeleton className="mt-4 h-44 w-full rounded-xl" />
-            </SkeletonCard>
-          ))}
-        </div>
+        <EsqueletoInforme />
       </div>
     </SkeletonPage>
   );

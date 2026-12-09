@@ -83,7 +83,7 @@ export function FilaArreglo({
         </span>
       </button>
       <div className="min-w-0 flex-1 pt-2">
-        <p className={cn('text-sm', hecho ? 'text-zinc-500 line-through dark:text-zinc-400' : 'text-zinc-900 dark:text-zinc-100')}>{a.texto}</p>
+        <p className={cn('text-sm break-words', hecho ? 'text-zinc-500 line-through dark:text-zinc-400' : 'text-zinc-900 dark:text-zinc-100')}>{a.texto}</p>
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
           {donde && <Etiqueta>{donde}</Etiqueta>}
           {!hecho && a.prioridad !== 'normal' && <Estado tono={TONO_PRIORIDAD[a.prioridad as Prioridad]}>{PRIORIDAD_LABEL[a.prioridad as Prioridad]}</Estado>}

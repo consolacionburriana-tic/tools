@@ -115,7 +115,7 @@ export function Audiovisual({ inv }: { inv: Inventario }) {
       {visibles.length === 0 ? (
         <Vacio titulo="Ningún aula con ese filtro" />
       ) : (
-        <Tarjeta className="overflow-x-auto">
+        <Tarjeta className="overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[56rem] text-sm">
             <thead className="border-b border-zinc-100 text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
               <tr>
@@ -173,7 +173,7 @@ export function Audiovisual({ inv }: { inv: Inventario }) {
                     <td className="px-3 py-2.5">
                       <span className="font-medium text-zinc-900 dark:text-zinc-100">{f.aula.nombre ?? f.cartel}</span>
                       {pendAv.length > 0 && (
-                        <span className="mt-1 block max-w-64 truncate text-xs text-zinc-500 dark:text-zinc-400" title={pendAv.map((a) => a.texto).join(' · ')}>
+                        <span className="mt-1 line-clamp-2 block max-w-64 text-xs break-words text-zinc-500 dark:text-zinc-400" title={pendAv.map((a) => a.texto).join(' · ')}>
                           {pendAv.length === 1 ? pendAv[0].texto : `${pendAv.length} arreglos: ${pendAv[0].texto}…`}
                         </span>
                       )}
@@ -201,7 +201,7 @@ export function Audiovisual({ inv }: { inv: Inventario }) {
 
       {abiertaFila && (
         <Dialog open onOpenChange={(o) => !o && setAbierta(null)}>
-          <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl">
+          <DialogContent variante="hoja" className="sm:max-w-2xl">
             <DialogTitle>
               {abiertaFila.nombre}
               {abiertaFila.cartel && !abiertaFila.aula.nombre ? ` · ${abiertaFila.cartel}` : ''}

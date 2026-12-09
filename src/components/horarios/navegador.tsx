@@ -66,11 +66,18 @@ export function Navegador({
   titulo,
   franjas,
   editable,
+  diaHoy,
 }: {
   celdas: CeldaHorario[];
   titulo: string;
   franjas?: Franja[];
   editable?: { periodoId: string };
+  /**
+   * El día de hoy en España (1-5; null en fin de semana), calculado en el servidor: así el
+   * primer pintado ya muestra hoy en el móvil y resalta su columna, sin saltar del lunes a hoy
+   * al llegar el reloj del navegador.
+   */
+  diaHoy?: number | null;
 }) {
   const router = useRouter();
   const filas = useMemo(() => construirCuadricula(celdas, franjas), [celdas, franjas]);
@@ -93,7 +100,8 @@ export function Navegador({
   const [diaElegido, setDiaElegido] = useState<number | null>(null);
   const [colorear, setColorear] = useState<ColorearPor>('materia');
   const reparto = useMemo(() => repartirColores(celdas, colorear), [celdas, colorear]);
-  const dia = diaElegido ?? ahora?.dia ?? 1;
+  const diaDeHoy = ahora ? ahora.dia : (diaHoy ?? null);
+  const dia = diaElegido ?? diaDeHoy ?? 1;
   const [detalle, setDetalle] = useState<CeldaHorario | null>(null);
 
   // El indicador se refresca solo cada minuto: la pantalla se queda abierta en la sala de
@@ -130,9 +138,10 @@ export function Navegador({
           </Button>
           <div className="text-center">
             <p className="text-base font-semibold capitalize text-zinc-900 dark:text-zinc-100">{DIAS[dia - 1]}</p>
-            {ahora?.dia === dia && (
-              <p className="text-xs font-medium text-blue-700 tabular-nums dark:text-blue-300">hoy · {ahora.hora}</p>
-            )}
+            {/* La línea está siempre (vacía si no es hoy): cambiar de día no mueve la lista. */}
+            <p className="min-h-4 text-xs font-medium text-blue-700 tabular-nums dark:text-blue-300">
+              {diaDeHoy === dia ? (ahora ? `hoy · ${ahora.hora}` : 'hoy') : ''}
+            </p>
           </div>
           <Button
             variant="outline"
@@ -149,7 +158,7 @@ export function Navegador({
               key={`${f.horaInicio}-${f.horaFin}`}
               fila={f}
               dia={dia}
-              enCurso={ahora?.dia === dia && ahora.filaActual === i}
+              enCurso={ahora?.dia === dia && ahora?.filaActual === i}
               onCelda={setDetalle}
               onHueco={alHueco}
               colorDe2={(c) => colorDeCelda(c, reparto, colorear)}
@@ -172,13 +181,13 @@ export function Navegador({
                     key={d}
                     className={cn(
                       'border-b border-l border-zinc-200 p-2 text-center text-xs font-semibold capitalize dark:border-zinc-800',
-                      ahora?.dia === i + 1
+                      diaDeHoy === i + 1
                         ? 'bg-blue-50 text-blue-800 dark:bg-blue-500/10 dark:text-blue-200'
                         : 'text-zinc-600 dark:text-zinc-400',
                     )}
                   >
                     {d}
-                    {ahora?.dia === i + 1 && <span className="ml-1 font-normal">· hoy</span>}
+                    {diaDeHoy === i + 1 && <span className="ml-1 font-normal">· hoy</span>}
                   </th>
                 ))}
               </tr>
@@ -189,6 +198,7 @@ export function Navegador({
                   key={`${f.horaInicio}-${f.horaFin}`}
                   fila={f}
                   ahora={ahora}
+                  diaDeHoy={diaDeHoy}
                   enCurso={ahora?.filaActual === i}
                   onCelda={setDetalle}
                   onHueco={alHueco}
@@ -312,6 +322,7 @@ function FilaMovil({
 function FilaSemana({
   fila,
   ahora,
+  diaDeHoy,
   enCurso,
   onCelda,
   onHueco,
@@ -319,6 +330,7 @@ function FilaSemana({
 }: {
   fila: FilaHorario;
   ahora: ReturnType<typeof situarAhora> | null;
+  diaDeHoy: number | null;
   enCurso: boolean;
   onCelda: (c: CeldaHorario) => void;
   onHueco?: (dia: number, fila: FilaHorario, sumar?: boolean) => void;
@@ -338,7 +350,7 @@ function FilaSemana({
             </p>
           </td>
           {fila.dias.map((celdas, i) => (
-            <td key={i} className={cn('border-b border-l border-zinc-200 p-1 align-middle dark:border-zinc-800', ahora?.dia === i + 1 && 'bg-blue-50/40 dark:bg-blue-500/5')}>
+            <td key={i} className={cn('border-b border-l border-zinc-200 p-1 align-middle dark:border-zinc-800', diaDeHoy === i + 1 && 'bg-blue-50/40 dark:bg-blue-500/5')}>
               <div className="space-y-1">
                 {celdas.map((c) => (
                   <Celda key={c.sesionId} celda={c} onClick={() => onCelda(c)} color={colorDe2(c)} />
@@ -381,7 +393,7 @@ function FilaSemana({
           key={i}
           className={cn(
             'border-b border-l border-zinc-200 p-1 align-top dark:border-zinc-800',
-            ahora?.dia === i + 1 && 'bg-blue-50/40 dark:bg-blue-500/5',
+            diaDeHoy === i + 1 && 'bg-blue-50/40 dark:bg-blue-500/5',
             enCurso && ahora?.dia === i + 1 && 'bg-blue-100/70 dark:bg-blue-500/15',
           )}
         >
@@ -580,7 +592,11 @@ function Detalle({
             <span className="capitalize">{celda.actividad.replace(/_/g, ' ')}</span>
             <Etiqueta className="ml-2">{celda.lectiva ? 'lectiva' : 'no lectiva'}</Etiqueta>
           </Dato>
-          {celda.notas && <Dato titulo="Notas">{celda.notas}</Dato>}
+          {celda.notas && (
+            <Dato titulo="Notas">
+              <span className="whitespace-pre-line wrap-anywhere">{celda.notas}</span>
+            </Dato>
+          )}
         </dl>
 
         {onAnadir && (

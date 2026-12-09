@@ -63,7 +63,7 @@ export function Numeros({ e }: { e: Estado }) {
     <div className="space-y-5">
       <SelectorTipo e={e} />
       <p className="text-sm text-zinc-500">
-        Objetivo: {tipo.cantidad} {FRECUENCIA_LABELS[tipo.frecuencia]} por clase · {clases.length} clases
+        Objetivo: {tipo.cantidad} {FRECUENCIA_LABELS[tipo.frecuencia]} por clase · {clases.length === 1 ? '1 clase' : `${clases.length} clases`}
       </p>
 
       <Cifras>
@@ -74,7 +74,7 @@ export function Numeros({ e }: { e: Estado }) {
       </Cifras>
 
       {/* Clase × unidad */}
-      <div className="-mx-4 overflow-x-auto px-4">
+      <div className="-mx-4 overflow-x-auto overscroll-x-contain px-4">
         <table className={cn(claseTarjeta, 'w-full min-w-max overflow-hidden text-sm')}>
           <thead className="bg-zinc-50 text-xs text-zinc-500 dark:bg-zinc-800/60">
             <tr>
@@ -129,7 +129,8 @@ export function Numeros({ e }: { e: Estado }) {
                   <span aria-hidden>{tipo.emoji}</span> S{p.n}
                 </b>{' '}
                 <span className="text-zinc-600 tabular-nums dark:text-zinc-400">
-                  {p.hechas} hechas · {p.programadas} programadas{p.borradores > 0 && ` · ${p.borradores} borradores`} · faltan {p.faltan}
+                  {p.hechas === 1 ? '1 hecha' : `${p.hechas} hechas`} · {p.programadas === 1 ? '1 programada' : `${p.programadas} programadas`}
+                  {p.borradores > 0 && ` · ${p.borradores === 1 ? '1 borrador' : `${p.borradores} borradores`}`} · {p.faltan === 1 ? 'falta 1' : `faltan ${p.faltan}`}
                 </span>
               </div>
             ))}
@@ -143,7 +144,7 @@ export function Numeros({ e }: { e: Estado }) {
         {molestias.length === 0 ? (
           <p className="text-sm text-zinc-500">Todavía a nadie.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain">
             <table className="w-full min-w-max text-sm">
               <thead className="text-xs text-zinc-500">
                 <tr>

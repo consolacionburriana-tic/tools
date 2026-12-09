@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { claseDeAlumno, inicioDeCurso, normalizaNia, periodoValido, rangoDePeriodo, siglasDeAlumno } from '@/lib/abc';
+import {
+  claseDeAlumno,
+  escribirFiltrosAbc,
+  inicioDeCurso,
+  leerFiltrosAbc,
+  normalizaNia,
+  periodoValido,
+  rangoDePeriodo,
+  siglasDeAlumno,
+} from '@/lib/abc';
 
 describe('siglasDeAlumno', () => {
   it('son dos iniciales: nombre y primer apellido', () => {
@@ -70,5 +79,22 @@ describe('rangoDePeriodo', () => {
   });
   it('«7 días» cuenta hoy: empieza hace 6 días', () => {
     expect(rangoDePeriodo('7', hoy)?.from).toEqual(new Date(2026, 9, 20));
+  });
+});
+
+describe('leerFiltrosAbc', () => {
+  it('sin galleta o rota, el curso y todo el alumnado', () => {
+    expect(leerFiltrosAbc(undefined)).toEqual({ periodo: 'curso', alumnoIds: [] });
+    expect(leerFiltrosAbc('{no es json')).toEqual({ periodo: 'curso', alumnoIds: [] });
+  });
+  it('lee lo que se escribió y descarta lo raro', () => {
+    expect(leerFiltrosAbc(escribirFiltrosAbc({ periodo: '30', alumnoIds: ['a', 'b'] }))).toEqual({
+      periodo: '30',
+      alumnoIds: ['a', 'b'],
+    });
+    expect(leerFiltrosAbc(JSON.stringify({ periodo: 'ayer', alumnoIds: ['a', 3] }))).toEqual({
+      periodo: 'curso',
+      alumnoIds: ['a'],
+    });
   });
 });

@@ -7,6 +7,7 @@ import { Minus, Plus, Star } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
+import { Input } from '@/components/ui/input';
 import { PISOS, etiquetaPiso } from '@/lib/inventario';
 import { indexar, etiquetaAula, type FilaAula } from '@/lib/inventario-indice';
 import type { Inventario } from '@/lib/inventario-server';
@@ -142,7 +143,7 @@ export function Contador({
       >
         <Minus className="size-4" />
       </button>
-      <input
+      <Input
         inputMode="numeric"
         aria-label={etiqueta}
         value={valor ?? ''}
@@ -151,7 +152,7 @@ export function Contador({
           const t = e.target.value.replace(/\D/g, '');
           onChange(t === '' ? (vacio ? null : min) : Math.min(max, Number(t)));
         }}
-        className="h-11 w-16 rounded-xl border border-zinc-300 bg-white text-center text-base font-semibold tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50 dark:border-zinc-700 dark:bg-zinc-900"
+        className="w-16 px-1 text-center font-semibold tabular-nums"
       />
       <button
         type="button"
@@ -221,10 +222,13 @@ export function OpcionesAulas({ filas }: { filas: readonly FilaAula[] }) {
   );
 }
 
-/** «14/10/2026 · ana@…». */
+/**
+ * «14/10/2026 · ana@…». La fecha, en hora de Madrid: el servidor va en UTC y, sin la zona, lo
+ * apuntado de 0 a 2 de la madrugada salía con otro día en el HTML y cambiaba al cargar.
+ */
 export function cuando(at: string | null, quien?: string | null): string {
   if (!at) return '';
   const d = new Date(at);
-  const fecha = d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const fecha = d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Madrid' });
   return `${fecha}${quien ? ` · ${quien.split('@')[0]}` : ''}`;
 }

@@ -182,7 +182,7 @@ export function FichaAusencia({ ficha, hoy, recargar }: { ficha: DatosFicha; hoy
             </Button>
           }
         >
-          {[...new Set(conError.map((s) => `${s.sustitutoNombre ?? '—'}: ${s.avisoError ?? 'error'}`))].join(' · ')}
+          <span className="wrap-anywhere">{[...new Set(conError.map((s) => `${s.sustitutoNombre ?? '—'}: ${s.avisoError ?? 'error'}`))].join(' · ')}</span>
         </Aviso>
       )}
 
@@ -472,7 +472,7 @@ export function FichaAusencia({ ficha, hoy, recargar }: { ficha: DatosFicha; hoy
       )}
 
       {a.nota && anulada && <p className="text-sm text-zinc-500 dark:text-zinc-400">Nota: {a.nota}</p>}
-      <p className="text-xs text-zinc-500 dark:text-zinc-400">
+      <p className="text-xs wrap-anywhere text-zinc-500 dark:text-zinc-400">
         Apuntada por {a.creadaPorEmail}
         {a.anuladaPorEmail ? ` · anulada por ${a.anuladaPorEmail}` : ''}
       </p>

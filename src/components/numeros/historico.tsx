@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Rotulo } from '@/components/ui/rotulo';
 import { Segmentado } from '@/components/ui/segmentado';
 import { Selector } from '@/components/ui/selector';
+import { Skeleton } from '@/components/ui/skeleton';
 import { haptic } from '@/lib/haptics';
 import {
   construirTabla,
@@ -144,7 +145,32 @@ export function Historico({
   }
 
   if (estado === 'cargando') {
-    return <div className="h-80 animate-pulse rounded-2xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900" />;
+    // Con la forma de lo que viene (barra de arriba, gráfico y comparación, tira de fotos), para
+    // que al llegar el histórico no crezca la página de golpe.
+    return (
+      <section aria-busy="true" aria-label="Cargando el histórico" className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-zinc-200 px-3 py-3 dark:border-zinc-800">
+          <Skeleton className="h-11 w-72 max-w-full rounded-xl" />
+          <Skeleton className="h-11 w-40 rounded-xl" />
+        </div>
+        <div className="grid lg:grid-cols-[1.6fr_1fr]">
+          <div className="border-b border-zinc-200 p-4 lg:border-b-0 lg:border-r dark:border-zinc-800">
+            <Skeleton className="mb-2 h-4 w-56" />
+            <Skeleton className="aspect-[640/280] w-full rounded-xl" />
+          </div>
+          <div className="space-y-3 p-4">
+            <Skeleton className="h-3 w-32" />
+            <Skeleton className="h-11 w-full rounded-xl" />
+            <Skeleton className="h-48 w-full rounded-xl" />
+          </div>
+        </div>
+        <div className="flex gap-1.5 border-t border-zinc-200 px-3 py-3 dark:border-zinc-800">
+          {Array.from({ length: 5 }, (_, i) => (
+            <Skeleton key={i} className="h-11 w-20 shrink-0 rounded-xl" />
+          ))}
+        </div>
+      </section>
+    );
   }
   if (estado === 'error') {
     return (
@@ -250,7 +276,7 @@ export function Historico({
         </div>
       </div>
 
-      <div className="flex gap-1.5 overflow-x-auto border-t border-zinc-200 px-3 py-3 dark:border-zinc-800">
+      <div className="flex gap-1.5 overflow-x-auto overscroll-x-contain border-t border-zinc-200 px-3 py-3 dark:border-zinc-800">
         {puntos.map((p) => (
           <button
             key={p.id}
@@ -334,7 +360,7 @@ function Grafico({
         {ticks.map((v) => (
           <g key={v}>
             <line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} className="stroke-zinc-200 dark:stroke-zinc-800" strokeWidth={1} />
-            <text x={L - 8} y={Y(v) + 4} textAnchor="end" fontSize={11} className="fill-zinc-400">
+            <text x={L - 8} y={Y(v) + 4} textAnchor="end" fontSize={11} className="fill-zinc-500 dark:fill-zinc-400">
               {v}
             </text>
           </g>
@@ -347,7 +373,7 @@ function Grafico({
               y={H - 10}
               textAnchor="middle"
               fontSize={11}
-              className={p.hoy ? 'fill-zinc-900 font-semibold dark:fill-zinc-100' : 'fill-zinc-400'}
+              className={p.hoy ? 'fill-zinc-900 font-semibold dark:fill-zinc-100' : 'fill-zinc-500 dark:fill-zinc-400'}
             >
               {p.etiqueta}
             </text>
@@ -371,7 +397,7 @@ function Grafico({
         {finales.map((f) => (
           <text key={f.e} x={X(n - 1) + 10} y={f.y + 4} fontSize={12} className="fill-zinc-900 font-semibold dark:fill-zinc-100">
             {f.v}
-            <tspan className="fill-zinc-400 font-normal" fontSize={11}>
+            <tspan className="fill-zinc-500 dark:fill-zinc-400 font-normal" fontSize={11}>
               {' '}
               {ETAPA_NOMBRE[f.e].slice(0, 3)}.
             </tspan>
@@ -458,7 +484,7 @@ function Comparacion({
                 <td className="px-2 py-1.5 text-right">{Math.round(f.va)}</td>
                 <td className="px-2 py-1.5 text-right">{Math.round(f.vb)}</td>
                 <td
-                  className={`py-1.5 pl-2 text-right ${d > 0 ? 'text-green-700 dark:text-green-400' : d < 0 ? 'text-red-600 dark:text-red-400' : 'text-zinc-400'}`}
+                  className={`py-1.5 pl-2 text-right ${d > 0 ? 'text-green-700 dark:text-green-400' : d < 0 ? 'text-red-600 dark:text-red-400' : 'text-zinc-500 dark:text-zinc-400'}`}
                 >
                   {d > 0 ? '+' : ''}
                   {Math.round(d)}

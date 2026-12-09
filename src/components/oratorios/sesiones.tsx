@@ -146,7 +146,7 @@ export function ListaSesiones({ e }: { e: Estado }) {
                 onClick={async () => {
                   const si = await confirmar({
                     titulo: `¿Confirmar ${borradores.length} ${borradores.length === 1 ? 'sesión' : 'sesiones'} y enviar la invitación?`,
-                    descripcion: 'Se crean los eventos en Google Calendar y a cada profe le llega la invitación de Google: con ella te confirma. El ✅ verde sale cuando la acepta.',
+                    descripcion: 'Se crean los eventos en Google Calendar y a cada profe le llega la invitación de Google: con ella te confirma. Cuando la acepta, sale «Aceptada» en verde.',
                     boton: `Confirmar y enviar ${borradores.length}`,
                     peligro: false,
                   });
@@ -185,7 +185,7 @@ export function ListaSesiones({ e }: { e: Estado }) {
                     </span>
                     <span aria-hidden>{t?.emoji}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">
+                      <span className="block text-sm font-medium break-words">
                         {nombreClases(s)} <span className="text-zinc-500">· S{s.numero}</span>
                       </span>
                       <span className="block truncate text-xs text-zinc-500">

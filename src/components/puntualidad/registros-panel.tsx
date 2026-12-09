@@ -109,11 +109,19 @@ export function RegistrosPanel({
     { clave: 'curso', label: 'Todo el curso' },
   ];
 
-  const filtroUrl = (cambios: { rango?: string; sinJustificar?: boolean }) => {
+  // Los filtros responden al toque: la pastilla se marca ya y la lista se atenúa mientras
+  // llega la nueva (antes no pasaba nada hasta que contestaba el servidor).
+  const [filtrando, startFiltro] = useTransition();
+  const [pedido, setPedido] = useState({ rango: rangoActivo, sinJustificar: soloNoJustificados });
+  const vista = filtrando ? pedido : { rango: rangoActivo, sinJustificar: soloNoJustificados };
+
+  const filtrar = (cambios: { rango?: string; sinJustificar?: boolean }) => {
+    const siguiente = { rango: cambios.rango ?? vista.rango, sinJustificar: cambios.sinJustificar ?? vista.sinJustificar };
     const p = new URLSearchParams();
-    p.set('rango', cambios.rango ?? rangoActivo);
-    if (cambios.sinJustificar ?? soloNoJustificados) p.set('sinJustificar', '1');
-    return `/gestion/puntualidad/registros?${p.toString()}`;
+    p.set('rango', siguiente.rango);
+    if (siguiente.sinJustificar) p.set('sinJustificar', '1');
+    setPedido(siguiente);
+    startFiltro(() => router.push(`/gestion/puntualidad/registros?${p.toString()}`));
   };
 
   return (
@@ -122,13 +130,13 @@ export function RegistrosPanel({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Filtros etiqueta="Mostrar">
           {rangos.map((r) => (
-            <Filtro key={r.clave} activo={rangoActivo === r.clave} onClick={() => router.push(filtroUrl({ rango: r.clave }))}>
+            <Filtro key={r.clave} activo={vista.rango === r.clave} onClick={() => filtrar({ rango: r.clave })}>
               {r.label}
             </Filtro>
           ))}
           <Filtro
-            activo={soloNoJustificados}
-            onClick={() => router.push(filtroUrl({ sinJustificar: !soloNoJustificados }))}
+            activo={vista.sinJustificar}
+            onClick={() => filtrar({ sinJustificar: !vista.sinJustificar })}
           >
             Solo sin justificar
           </Filtro>
@@ -143,6 +151,7 @@ export function RegistrosPanel({
         </div>
       </div>
 
+      <div aria-busy={filtrando || undefined} className={cn('transition-opacity', filtrando && 'opacity-60')}>
       {filas.length === 0 ? (
         <Vacio icono={<ClipboardCheck />} titulo="Ni un retraso en este periodo">
           Prueba con otro periodo o quita «Solo sin justificar» si buscas algo concreto.
@@ -163,19 +172,19 @@ export function RegistrosPanel({
                 <ul className={cn(claseTarjeta, 'divide-y divide-zinc-100 overflow-hidden dark:divide-zinc-800')}>
                   {delDia.map((f) => (
                     <li key={f.id}>
-                      <div className="flex items-center gap-3 px-4 py-2.5">
+                      <div className="flex items-start gap-3 px-4 py-2.5">
                         <div className="w-12 shrink-0 text-sm text-zinc-600 tabular-nums dark:text-zinc-400">{f.hora}</div>
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                             <Link
                               href={`/gestion/puntualidad/alumno/${f.eduStudentId}`}
-                              className="truncate rounded text-sm font-medium text-zinc-900 underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-zinc-100"
+                              className="min-w-0 break-words rounded text-sm font-medium text-zinc-900 underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-zinc-100"
                             >
                               {f.alumno}
                             </Link>
                             <Etiqueta>{f.clase}</Etiqueta>
                           </div>
-                          <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">
+                          <p className="text-sm break-words text-zinc-500 dark:text-zinc-400">
                             {f.asignatura ?? 'sin asignatura'}
                             {f.minutosRetraso > 0 && ` · ${formatoRetraso(f.minutosRetraso)} tarde`}
                             {f.profe && ` · ${f.profe}`}
@@ -270,6 +279,7 @@ export function RegistrosPanel({
           })}
         </div>
       )}
+      </div>
     </div>
   );
 }
@@ -286,11 +296,18 @@ function ObservacionesInline({ valor, onGuardar }: { valor: string; onGuardar: (
         placeholder="Observaciones"
         className="min-h-20 flex-1"
       />
-      {sucio && (
-        <Button type="button" size="sm" onClick={() => onGuardar(texto.trim())}>
-          Guardar
-        </Button>
-      )}
+      {/* Siempre en su sitio (invisible mientras no hay cambios): si apareciera al teclear, el
+          campo encogería bajo los dedos. */}
+      <Button
+        type="button"
+        size="sm"
+        onClick={() => onGuardar(texto.trim())}
+        aria-hidden={!sucio}
+        tabIndex={sucio ? undefined : -1}
+        className={cn(!sucio && 'invisible')}
+      >
+        Guardar
+      </Button>
     </div>
   );
 }

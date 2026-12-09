@@ -4,15 +4,16 @@
 // estándar, 9.ª generación 64 GB…»), para que nadie escriba el mismo modelo de cinco maneras.
 // Un modelo en uso no se borra: se archiva y deja de ofrecerse.
 import { useState } from 'react';
-import { Archive, ArchiveRestore, Loader2, Pencil, Plus } from 'lucide-react';
+import { Archive, ArchiveRestore, Loader2, Pencil, Plus, Tablet } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import type { ModeloDis } from '@/lib/dispositivos-server';
 import type { Acciones } from './panel';
 import { pedir } from './comun';
-import { buttonVariants } from '@/components/ui/button';
-import { claseCampo } from '@/components/ui/input';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Vacio } from '@/components/ui/vacio';
 
 export function Modelos({ modelos, acciones }: { modelos: ModeloDis[]; acciones: Acciones }) {
   const [editando, setEditando] = useState<string | 'nuevo' | null>(null);
@@ -63,7 +64,7 @@ export function Modelos({ modelos, acciones }: { modelos: ModeloDis[]; acciones:
 
       <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         {editando === 'nuevo' && <FormModelo acciones={acciones} onCerrar={() => setEditando(null)} />}
-        {modelos.length === 0 && editando !== 'nuevo' && <p className="px-4 py-8 text-center text-sm text-zinc-500">Todavía no hay modelos.</p>}
+        {modelos.length === 0 && editando !== 'nuevo' && <Vacio icono={<Tablet />} titulo="Todavía no hay modelos" className="rounded-none border-0" />}
         {modelos.map((m) =>
           editando === m.id ? (
             <FormModelo key={m.id} modelo={m} acciones={acciones} onCerrar={() => setEditando(null)} />
@@ -73,12 +74,12 @@ export function Modelos({ modelos, acciones }: { modelos: ModeloDis[]; acciones:
               className={cn('flex flex-wrap items-center gap-3 border-b border-zinc-100 px-4 py-3 last:border-b-0 dark:border-zinc-800', !m.activo && 'opacity-60')}
             >
               <span className="min-w-0 flex-1">
-                <span className="block font-medium text-zinc-900 dark:text-zinc-100">
+                <span className="block font-medium break-words text-zinc-900 dark:text-zinc-100">
                   {m.etiqueta}
                   {!m.activo && <span className="ml-2 text-xs font-normal text-zinc-500">archivado</span>}
                 </span>
-                <span className="block text-xs text-zinc-500">
-                  {m.enUso ? `${m.enUso} iPads lo usan` : 'Nadie lo usa todavía'}
+                <span className="block text-xs break-words text-zinc-500">
+                  {m.enUso === 1 ? '1 iPad lo usa' : m.enUso ? `${m.enUso} iPads lo usan` : 'Nadie lo usa todavía'}
                   {m.notas ? ` · ${m.notas}` : ''}
                 </span>
               </span>
@@ -132,12 +133,11 @@ function FormModelo({ modelo, acciones, onCerrar }: { modelo?: ModeloDis; accion
     <form onSubmit={guardar} className="grid gap-3 border-b border-zinc-100 bg-zinc-50 px-4 py-4 sm:grid-cols-[minmax(0,2fr)_120px_minmax(0,2fr)_auto] sm:items-end dark:border-zinc-800 dark:bg-zinc-800/40">
       <label className="block space-y-1.5">
         <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Modelo</span>
-        <input className={claseCampo} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="iPad (9.ª generación)" required autoFocus />
+        <Input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="iPad (9.ª generación)" required autoFocus />
       </label>
       <label className="block space-y-1.5">
         <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">GB</span>
-        <input
-          className={claseCampo}
+        <Input
           inputMode="numeric"
           value={capacidad}
           onChange={(e) => setCapacidad(e.target.value.replace(/\D/g, '').slice(0, 4))}
@@ -148,15 +148,15 @@ function FormModelo({ modelo, acciones, onCerrar }: { modelo?: ModeloDis; accion
         <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
           Notas <span className="font-normal text-zinc-500">(opcional)</span>
         </span>
-        <input className={claseCampo} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Wi-Fi, gris espacial…" />
+        <Input value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Wi-Fi, gris espacial…" />
       </label>
       <div className="flex gap-2">
         <button type="button" className={buttonVariants({ variant: 'outline' })} onClick={onCerrar}>
           Cancelar
         </button>
-        <button type="submit" className={buttonVariants()} disabled={ocupado}>
-          {ocupado && <Loader2 className="h-4 w-4 animate-spin" />} Guardar
-        </button>
+        <Button type="submit" cargando={ocupado}>
+          Guardar
+        </Button>
       </div>
     </form>
   );

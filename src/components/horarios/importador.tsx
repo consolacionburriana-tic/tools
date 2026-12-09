@@ -230,7 +230,7 @@ export function Importador() {
               <ul className="grid gap-1.5 p-4 text-sm sm:grid-cols-2">
                 {previa.horasProfe.map((h) => (
                   <li key={h.que} className="flex min-h-10 items-center justify-between gap-2 rounded-lg bg-zinc-50 px-3 py-1.5 dark:bg-zinc-800/60">
-                    <span className="min-w-0 truncate text-zinc-800 dark:text-zinc-200">{h.que}</span>
+                    <span className="min-w-0 truncate text-zinc-800 dark:text-zinc-200" title={h.que}>{h.que}</span>
                     <span className="shrink-0 tabular-nums text-zinc-500 dark:text-zinc-400">
                       {h.horas} h · {h.profes} {h.profes === 1 ? 'profe' : 'profes'}
                     </span>

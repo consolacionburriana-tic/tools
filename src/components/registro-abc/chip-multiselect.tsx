@@ -2,6 +2,7 @@
 
 import { Check } from 'lucide-react';
 import { Filtro, Filtros } from '@/components/ui/filtro';
+import { CLASE_PASTILLA } from './chip-select';
 
 interface Option {
   value: string;
@@ -37,7 +38,7 @@ export function ChipMultiselect({ options, value, onChange, etiqueta = 'Marca la
             onClick={() => toggle(opt.value)}
             icono={selected ? <Check aria-hidden /> : undefined}
             acento="verde"
-            className="h-12 px-5"
+            className={CLASE_PASTILLA}
           >
             {opt.label}
           </Filtro>

@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { differenceInCalendarDays, format, subDays } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { CalendarIcon } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { Filtro, Filtros } from '@/components/ui/filtro';
@@ -77,16 +76,10 @@ export function DateQuickPicker({ value, onChange }: DateQuickPickerProps) {
         </Popover>
       </Filtros>
 
-      <AnimatePresence mode="wait">
-        <motion.p
-          key={value.toISOString()}
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-sm text-zinc-500 first-letter:uppercase dark:text-zinc-400"
-        >
-          {format(value, "EEEE, d 'de' MMMM", { locale: es })}
-        </motion.p>
-      </AnimatePresence>
+      {/* Sin animación: cambia a cada toque y la fecha nueva ya se lee sola. */}
+      <p className="text-sm text-zinc-500 first-letter:uppercase dark:text-zinc-400">
+        {format(value, "EEEE, d 'de' MMMM", { locale: es })}
+      </p>
     </div>
   );
 }

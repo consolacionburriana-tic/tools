@@ -59,6 +59,7 @@ export function Mobiliario({ inv }: { inv: Inventario }) {
   );
   const abiertaFila = abierta ? filas.find((f) => f.aula.id === abierta) : null;
   const suma = (k: 'sillas' | 'mesas') => inv.mobiliario.reduce((t, m) => t + (m[k] ?? 0), 0);
+  const aulasSinSillas = clases.filter((f) => (cuadreDe(f).sillas ?? 0) < 0).length;
   const faltanSillas = clases.reduce((t, f) => t + Math.max(0, -(cuadreDe(f).sillas ?? 0)), 0);
 
   return (
@@ -67,7 +68,7 @@ export function Mobiliario({ inv }: { inv: Inventario }) {
       <Cifras>
         <Cifra etiqueta="Sillas contadas" valor={suma('sillas')} />
         <Cifra etiqueta="Mesas contadas" valor={suma('mesas')} />
-        <Cifra etiqueta="Sillas que faltan" valor={faltanSillas} tono={faltanSillas ? 'aviso' : 'ok'} nota={`en ${clases.filter((f) => (cuadreDe(f).sillas ?? 0) < 0).length} aulas`} />
+        <Cifra etiqueta="Sillas que faltan" valor={faltanSillas} tono={faltanSillas ? 'aviso' : 'ok'} nota={aulasSinSillas === 1 ? 'en 1 aula' : `en ${aulasSinSillas} aulas`} />
         <Cifra etiqueta="Aulas sin contar" valor={clases.filter(sinContar).length} tono={clases.some(sinContar) ? 'aviso' : 'ok'} />
       </Cifras>
 
@@ -91,7 +92,7 @@ export function Mobiliario({ inv }: { inv: Inventario }) {
       {visibles.length === 0 ? (
         <Vacio titulo="Nada con ese filtro" />
       ) : (
-        <Tarjeta className="overflow-x-auto">
+        <Tarjeta className="overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[44rem] text-sm">
             <thead className="border-b border-zinc-100 text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
               <tr>
@@ -154,7 +155,7 @@ export function Mobiliario({ inv }: { inv: Inventario }) {
                         {c.sillas === null && c.mesas === null && <Cuadre d={null} />}
                       </span>
                     </td>
-                    <td className="max-w-72 px-3 py-2.5 text-zinc-600 dark:text-zinc-400">{f.mob?.notas}</td>
+                    <td className="max-w-72 px-3 py-2.5 break-words text-zinc-600 dark:text-zinc-400">{f.mob?.notas}</td>
                   </tr>
                 );
               })}

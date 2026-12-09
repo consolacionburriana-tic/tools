@@ -33,7 +33,18 @@ export interface Acciones {
   irA: (vista: Vista, filtro?: FiltroAlumnado) => void;
 }
 
-export function PanelDispositivos({ inicial, vistaInicial, alumnoInicial = null }: { inicial: Panel; vistaInicial: Vista; alumnoInicial?: string | null }) {
+export function PanelDispositivos({
+  inicial,
+  vistaInicial,
+  alumnoInicial = null,
+  claseInicial = '',
+}: {
+  inicial: Panel;
+  vistaInicial: Vista;
+  alumnoInicial?: string | null;
+  /** La clase elegida la última vez (cookie, leída en el servidor), o '' para todas. */
+  claseInicial?: string;
+}) {
   const [panel, setPanel] = useState(inicial);
   const [vista, setVista] = useState<Vista>(vistaInicial);
   const [filtro, setFiltro] = useState<FiltroAlumnado>('todos');
@@ -126,7 +137,7 @@ export function PanelDispositivos({ inicial, vistaInicial, alumnoInicial = null 
         </p>
       </div>
 
-      <nav className="flex gap-1 overflow-x-auto rounded-2xl bg-zinc-200/60 p-1 dark:bg-zinc-800/60" aria-label="Pestañas">
+      <nav className="flex gap-1 overflow-x-auto overscroll-x-contain rounded-2xl bg-zinc-200/60 p-1 dark:bg-zinc-800/60" aria-label="Pestañas">
         {pestanas.map((p) => (
           <button
             key={p.v}
@@ -156,7 +167,7 @@ export function PanelDispositivos({ inicial, vistaInicial, alumnoInicial = null 
         ))}
       </nav>
 
-      {vista === 'alumnado' && <TablaAlumnado panel={panel} acciones={acciones} filtro={filtro} setFiltro={setFiltro} />}
+      {vista === 'alumnado' && <TablaAlumnado panel={panel} acciones={acciones} filtro={filtro} setFiltro={setFiltro} claseInicial={claseInicial} />}
       {vista === 'cuotas' && <Cuotas panel={panel} acciones={acciones} />}
       {vista === 'cole' && <IpadsDelCole panel={panel} acciones={acciones} />}
       {vista === 'modelos' && <Modelos modelos={panel.modelos} acciones={acciones} />}

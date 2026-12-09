@@ -34,7 +34,7 @@ export function UltimosRegistros({ fichas }: { fichas: FichaRegistroData[] }) {
                     <span className="text-xs text-zinc-500 dark:text-zinc-400">+{r.behaviors.length - 2}</span>
                   )}
                 </div>
-                <p className="mt-0.5 truncate text-xs text-zinc-500 dark:text-zinc-400">{r.registradoPor}</p>
+                <p className="mt-0.5 text-xs break-words text-zinc-500 dark:text-zinc-400">{r.registradoPor}</p>
               </div>
               <time className="shrink-0 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
                 {format(parseISO(r.reportDate), 'd MMM', { locale: es })}

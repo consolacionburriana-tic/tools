@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Interruptor } from '@/components/ui/interruptor';
 import { Selector } from '@/components/ui/selector';
 import { claseTarjeta } from '@/components/ui/tarjeta';
+import { Vacio } from '@/components/ui/vacio';
 import { cn } from '@/lib/utils';
 
 interface Asignatura {
@@ -107,6 +108,9 @@ export function AsignaturasPanel({
         </Button>
       </form>
 
+      {asignaturas.length === 0 ? (
+        <Vacio titulo="Todavía no hay asignaturas">Añade la primera con el campo de arriba.</Vacio>
+      ) : (
       <ul className={cn(claseTarjeta, 'divide-y divide-zinc-100 overflow-hidden dark:divide-zinc-800')}>
         {asignaturas.map((a) => (
           <li key={a.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
@@ -134,10 +138,14 @@ export function AsignaturasPanel({
               onChange={(v) => patch(a.id, { active: v })}
               className="w-auto shrink-0"
             />
-            {ocupado === a.id && <Loader2 aria-label="Guardando" className="h-4 w-4 animate-spin text-zinc-500" />}
+            {/* El hueco del «guardando» está siempre: al aparecer no empuja la fila. */}
+            <span className="flex size-4 shrink-0 items-center justify-center">
+              {ocupado === a.id && <Loader2 aria-label="Guardando" className="size-4 animate-spin text-zinc-500" />}
+            </span>
           </li>
         ))}
       </ul>
+      )}
     </div>
   );
 }
@@ -155,7 +163,7 @@ function NombreEditable({
   const [abrev, setAbrev] = useState(abreviatura ?? '');
   const sucio = n !== nombre || abrev !== (abreviatura ?? '');
   return (
-    <div className="flex min-w-64 flex-1 items-center gap-2">
+    <div className="flex min-w-0 flex-[1_1_16rem] items-center gap-2">
       <Input value={n} onChange={(e) => setN(e.target.value)} aria-label="Nombre" className="min-w-0 flex-1 font-medium" />
       <Input
         value={abrev}
@@ -165,11 +173,18 @@ function NombreEditable({
         maxLength={12}
         className="w-24"
       />
-      {sucio && (
-        <Button type="button" size="sm" onClick={() => onGuardar(n.trim(), abrev.trim())}>
-          Guardar
-        </Button>
-      )}
+      {/* Siempre en su sitio (invisible mientras no hay cambios): si apareciera al teclear, los
+          campos encogerían bajo los dedos. */}
+      <Button
+        type="button"
+        size="sm"
+        onClick={() => onGuardar(n.trim(), abrev.trim())}
+        aria-hidden={!sucio}
+        tabIndex={sucio ? undefined : -1}
+        className={cn('shrink-0', !sucio && 'invisible')}
+      >
+        Guardar
+      </Button>
     </div>
   );
 }

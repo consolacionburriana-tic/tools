@@ -95,21 +95,17 @@ const LEYENDA_CURSO: Record<Etapa, { color: ColorCurso; nombre: string }[]> = {
   BACH: [],
 };
 
-type ModoColor = 'estado' | 'curso';
+export type ModoColor = 'estado' | 'curso';
 type Modo = 'rejilla' | 'calendario';
 
-function leerColor(): ModoColor {
+/** Antes el color se guardaba en localStorage: se lee una vez para pasarlo a la cookie. */
+function colorAntiguo(): ModoColor | null {
   try {
-    return localStorage.getItem('sust_color') === 'curso' ? 'curso' : 'estado';
+    const v = localStorage.getItem('sust_color');
+    localStorage.removeItem('sust_color');
+    return v === 'curso' ? 'curso' : null;
   } catch {
-    return 'estado';
-  }
-}
-function guardarColor(c: ModoColor) {
-  try {
-    localStorage.setItem('sust_color', c);
-  } catch {
-    // Sin almacenamiento: vuelve a colorear por estado, que es lo de siempre.
+    return null;
   }
 }
 function guardarCookie(nombre: string, valor: string) {
@@ -135,6 +131,7 @@ export function Calendario({
   inicial,
   hoy,
   modoInicial,
+  colorInicial,
   propia,
   profes,
   abrir,
@@ -142,6 +139,8 @@ export function Calendario({
   inicial: DatosSemana;
   hoy: string;
   modoInicial: Modo;
+  /** Cómo pintar las horas, de la cookie (null si aún no hay). Se lee en el servidor para que la leyenda no cambie al cargar. */
+  colorInicial: ModoColor | null;
   /** La jefatura de quien mira, o null. */
   propia: string | null;
   profes: ProfeSelector[];
@@ -150,7 +149,7 @@ export function Calendario({
   const [datos, setDatos] = useState(inicial);
   const [vista, setVista] = useState<VistaSemana>(inicial.vista);
   const [modo, setModo] = useState<Modo>(modoInicial);
-  const [color, setColor] = useState<ModoColor>('estado');
+  const [color, setColor] = useState<ModoColor>(colorInicial ?? 'estado');
   const [verBajas, setVerBajas] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
@@ -162,8 +161,15 @@ export function Calendario({
   const etapasPrimero = useMemo(() => (vista === 'todas' ? [] : etapasDeVista(vista)), [vista]);
   const conRejilla = vistaConRejilla(vista) && modo === 'rejilla';
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- se lee una vez al montar: localStorage no existe en el servidor
-  useEffect(() => setColor(leerColor()), []);
+  useEffect(() => {
+    if (colorInicial) return;
+    const antiguo = colorAntiguo();
+    if (!antiguo) return;
+    guardarCookie('sust_color', antiguo);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- una sola vez, para quien lo tenía guardado en el navegador
+    setColor(antiguo);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const cargarSemana = useCallback(async (l: string, v: VistaSemana) => {
     const n = ++peticion.current;
@@ -232,7 +238,7 @@ export function Calendario({
     function tecla(e: KeyboardEvent) {
       if (panel || e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || t.getAttribute('role') === 'tab')) return; // en las pestañas de día, las flechas cambian de día
       if (e.key === 'ArrowLeft') irA(sumarDias(lunes, -7));
       else if (e.key === 'ArrowRight') irA(sumarDias(lunes, 7));
       else if (e.key.toLowerCase() === 'n') abrirNueva({ desde: hoy >= lunes && hoy <= sumarDias(lunes, 4) ? hoy : lunes });
@@ -264,11 +270,17 @@ export function Calendario({
           <Button variant="outline" size="icon-sm" aria-label="Semana siguiente" onClick={() => irA(sumarDias(lunes, 7))}>
             <ChevronRight aria-hidden />
           </Button>
-          {lunes !== esteLunes && (
-            <Button variant="ghost" size="sm" onClick={() => irA(esteLunes, Math.max(0, [0, 1, 2, 3, 4].findIndex((i) => sumarDias(esteLunes, i) === hoy)))}>
-              Hoy
-            </Button>
-          )}
+          {/* Siempre ocupa su sitio (invisible en esta semana): el título no salta al cambiar de semana. */}
+          <Button
+            variant="ghost"
+            size="sm"
+            className={cn(lunes === esteLunes && 'invisible')}
+            aria-hidden={lunes === esteLunes}
+            tabIndex={lunes === esteLunes ? -1 : undefined}
+            onClick={() => irA(esteLunes, Math.max(0, [0, 1, 2, 3, 4].findIndex((i) => sumarDias(esteLunes, i) === hoy)))}
+          >
+            Hoy
+          </Button>
         </div>
         <h2 className="text-lg font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">{rotuloSemana(lunes)}</h2>
         <label className="relative inline-flex size-10 cursor-pointer items-center justify-center rounded-xl text-zinc-600 hover:bg-zinc-100 focus-within:ring-3 focus-within:ring-ring/50 dark:text-zinc-300 dark:hover:bg-zinc-800">
@@ -340,7 +352,7 @@ export function Calendario({
             onClick={() => {
               const c = color === 'curso' ? 'estado' : 'curso';
               setColor(c);
-              guardarColor(c);
+              guardarCookie('sust_color', c);
             }}
           >
             <Palette aria-hidden /> {vista === 'ESO' ? 'Cursos' : vista === 'EI' ? 'Cursos' : 'Ciclos'}
@@ -385,7 +397,21 @@ export function Calendario({
 
       {/* Móvil: un día */}
       <div className="md:hidden">
-        <div role="tablist" aria-label="Día" className="mb-3 grid grid-cols-5 gap-1">
+        <div
+          role="tablist"
+          aria-label="Día"
+          className="mb-3 grid grid-cols-5 gap-1"
+          onKeyDown={(e) => {
+            // Como unas pestañas de verdad: las flechas cambian de día y llevan el foco con él.
+            const paso = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+            if (!paso) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const i = Math.min(4, Math.max(0, diaMovil + paso));
+            setDiaMovil(i);
+            (e.currentTarget.children[i] as HTMLElement | undefined)?.focus();
+          }}
+        >
           {datos.dias.map((d, i) => {
             const r = rotuloDia(d.fecha);
             const del = datos.bloques.filter((b) => b.fecha === d.fecha);
@@ -396,6 +422,7 @@ export function Calendario({
                 type="button"
                 role="tab"
                 aria-selected={i === diaMovil}
+                tabIndex={i === diaMovil ? 0 : -1}
                 onClick={() => setDiaMovil(i)}
                 className={cn(
                   'flex h-14 flex-col items-center justify-center rounded-xl border text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50',

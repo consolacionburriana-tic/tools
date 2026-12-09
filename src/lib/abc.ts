@@ -71,5 +71,32 @@ export function rangoDePeriodo(periodo: string, ahora = new Date()): { from: Dat
   return { from: startOfDay(subDays(ahora, (Number.isFinite(dias) ? dias : 30) - 1)), to: endOfDay(ahora) };
 }
 
-/** Dónde recuerda el navegador el filtro de la lista de registros (y el panel lo deja al día). */
+/**
+ * Dónde recuerda el navegador el filtro de la lista de registros (y el panel lo deja al día).
+ * Es una galleta y no `localStorage` para que el servidor pinte ya el filtro guardado: leído
+ * en el cliente, la página salía con «Este curso» y saltaba al guardado un instante después.
+ */
 export const FILTROS_ABC_KEY = 'abc-registros-filtros';
+
+export interface FiltrosAbc {
+  periodo: Periodo;
+  alumnoIds: string[];
+}
+
+/** La galleta de filtros, ya validada; rota o vacía, el curso y todo el alumnado. */
+export function leerFiltrosAbc(crudo: string | null | undefined): FiltrosAbc {
+  try {
+    const g = crudo ? (JSON.parse(crudo) as { periodo?: unknown; alumnoIds?: unknown }) : {};
+    return {
+      periodo: periodoValido(typeof g.periodo === 'string' ? g.periodo : null),
+      alumnoIds: Array.isArray(g.alumnoIds) ? g.alumnoIds.filter((x): x is string => typeof x === 'string') : [],
+    };
+  } catch {
+    return { periodo: PERIODO_POR_DEFECTO, alumnoIds: [] };
+  }
+}
+
+/** El valor de la galleta (sin codificar: lo codifica quien la escribe). */
+export function escribirFiltrosAbc(filtros: FiltrosAbc): string {
+  return JSON.stringify(filtros);
+}

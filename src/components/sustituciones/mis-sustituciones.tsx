@@ -17,6 +17,8 @@ import { pedir } from './comun';
 
 export function TarjetaMia({ s, hoy }: { s: MiSustitucion; hoy: string }) {
   const [confirmada, setConfirmada] = useState(Boolean(s.confirmada));
+  // Confirmada aquí mismo: el botón se queda (apagado) para que el de calendario no se mueva bajo el dedo.
+  const [recien, setRecien] = useState(false);
   const [cargando, setCargando] = useState(false);
   const esHoy = s.fecha === hoy;
   const lugar = lugarDe(s);
@@ -27,6 +29,7 @@ export function TarjetaMia({ s, hoy }: { s: MiSustitucion; hoy: string }) {
       await pedir('/api/sustituciones/mias/confirmar', { body: { sesionId: s.id } });
       haptic.success();
       setConfirmada(true);
+      setRecien(true);
       toast.success('¡Gracias! Confirmada');
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'No se ha podido confirmar');
@@ -59,12 +62,18 @@ export function TarjetaMia({ s, hoy }: { s: MiSustitucion; hoy: string }) {
         </p>
       )}
       <p className="text-sm text-zinc-600 dark:text-zinc-300">{s.enAula ? `Ya estás en el aula: te quedas con el grupo (falta ${s.cubreA}).` : `Cubres a ${s.cubreA}.`}</p>
-      {s.indicaciones && <p className="rounded-xl bg-blue-50 px-3 py-2 text-sm whitespace-pre-line text-blue-950 dark:bg-blue-500/10 dark:text-blue-100">{s.indicaciones}</p>}
+      {s.indicaciones && <p className="rounded-xl bg-blue-50 px-3 py-2 text-sm whitespace-pre-line wrap-anywhere text-blue-950 dark:bg-blue-500/10 dark:text-blue-100">{s.indicaciones}</p>}
       <div className="flex flex-wrap gap-2">
-        {!confirmada && (
+        {!confirmada ? (
           <Button onClick={() => void confirmar()} cargando={cargando}>
             <Check aria-hidden /> Confirmar
           </Button>
+        ) : (
+          recien && (
+            <Button variant="ghost" disabled>
+              <CheckCheck aria-hidden /> Confirmada
+            </Button>
+          )
         )}
         <a
           href={enlaceGoogleCalendar({ titulo: `Sustitución · ${[s.grupos, s.materia].filter(Boolean).join(' · ') || s.cubreA}`, fecha: s.fecha, horaInicio: s.horaInicio, horaFin: s.horaFin, lugar: s.aula ? mayuscula(s.aula) : s.grupos, detalles: [`Cubres a ${s.cubreA}.`, s.indicaciones].filter(Boolean).join('\n\n') })}

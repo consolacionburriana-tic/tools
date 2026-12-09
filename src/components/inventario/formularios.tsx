@@ -137,12 +137,13 @@ export function FormMobiliario({
 
   return (
     <div className="space-y-4">
-      {alumnos !== null && <p className="text-sm text-zinc-600 dark:text-zinc-400">{alumnos} alumnos en la clase este curso.</p>}
+      {alumnos !== null && <p className="text-sm text-zinc-600 dark:text-zinc-400">{alumnos === 1 ? '1 alumno' : `${alumnos} alumnos`} en la clase este curso.</p>}
       <div className="flex flex-wrap gap-6">
         <Campo etiqueta="Sillas">
           <div className="flex items-center gap-3">
             <Contador valor={sillas} onChange={setSillas} etiqueta="Sillas" />
-            {c.sillas !== null && <Estado tono={c.sillas < 0 ? 'aviso' : 'ok'}>{textoCuadre(c.sillas)}</Estado>}
+            {/* Hueco fijo: «Falta 1» → «Sobran 12» no empuja a «Mesas» mientras se cuenta. */}
+            {alumnos !== null && <span className="min-w-24">{c.sillas !== null && <Estado tono={c.sillas < 0 ? 'aviso' : 'ok'}>{textoCuadre(c.sillas)}</Estado>}</span>}
           </div>
         </Campo>
         <Campo etiqueta="Mesas">

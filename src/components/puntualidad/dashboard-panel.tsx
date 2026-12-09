@@ -5,8 +5,10 @@
 //
 // Las preguntas que tiene que contestar de un vistazo: ¿va a peor esta semana?, ¿qué día de
 // la semana se acumulan?, ¿en qué asignatura y en qué clase?, y ¿quiénes son los de siempre?
+import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import {
@@ -54,7 +56,7 @@ function Ranking({ filas, total }: { filas: { nombre: string; valor: number }[];
       {filas.slice(0, 8).map((f) => (
         <li key={f.nombre} className="space-y-1">
           <div className="flex items-baseline justify-between gap-2 text-sm">
-            <span className="min-w-0 truncate text-zinc-700 dark:text-zinc-200">{f.nombre}</span>
+            <span className="min-w-0 break-words text-zinc-700 dark:text-zinc-200">{f.nombre}</span>
             <span className="shrink-0 font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">{f.valor}</span>
           </div>
           <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
@@ -109,6 +111,11 @@ export function DashboardPanel({
   puedeAjustar?: boolean;
 }) {
   const router = useRouter();
+  // El periodo responde al toque: la pastilla se marca ya y lo de abajo se atenúa mientras
+  // llegan los datos (antes no pasaba nada hasta que contestaba el servidor).
+  const [cambiando, startTransition] = useTransition();
+  const [pedido, setPedido] = useState(rangoActivo);
+  const activo = cambiando ? pedido : rangoActivo;
   const rangos = [
     { clave: '7', label: '7 días' },
     { clave: '30', label: '30 días' },
@@ -130,8 +137,11 @@ export function DashboardPanel({
           {rangos.map((r) => (
             <Filtro
               key={r.clave}
-              activo={rangoActivo === r.clave}
-              onClick={() => router.push(`/gestion/puntualidad?rango=${r.clave}`)}
+              activo={activo === r.clave}
+              onClick={() => {
+                setPedido(r.clave);
+                startTransition(() => router.push(`/gestion/puntualidad?rango=${r.clave}`));
+              }}
             >
               {r.label}
             </Filtro>
@@ -147,6 +157,7 @@ export function DashboardPanel({
         )}
       </div>
 
+      <div aria-busy={cambiando || undefined} className={cn('space-y-5 transition-opacity', cambiando && 'opacity-60')}>
       {datos.total === 0 ? (
         <Vacio
           icono={<CalendarOff />}
@@ -167,13 +178,13 @@ export function DashboardPanel({
           icono={<Clock />}
           etiqueta="Retrasos"
           valor={datos.total}
-          nota={`${datos.noJustificados} sin justificar · ${datos.justificados} justificados`}
+          nota={`${datos.noJustificados} sin justificar · ${datos.justificados} ${datos.justificados === 1 ? 'justificado' : 'justificados'}`}
         />
         <Cifra
           icono={<Users />}
           etiqueta="Alumnos distintos"
           valor={datos.alumnosDistintos}
-          nota={datos.total > 0 ? `${(datos.total / Math.max(1, datos.alumnosDistintos)).toFixed(1)} de media` : undefined}
+          nota={datos.total > 0 ? `${(datos.total / Math.max(1, datos.alumnosDistintos)).toLocaleString('es-ES', { maximumFractionDigits: 1 })} de media` : undefined}
         />
         <Cifra
           icono={<CalendarDays />}
@@ -205,7 +216,7 @@ export function DashboardPanel({
               <XAxis dataKey="fecha" tick={EJE} tickLine={false} axisLine={false} />
               <YAxis allowDecimals={false} tick={EJE} tickLine={false} axisLine={false} />
               <Tooltip content={<TooltipCard />} cursor={CURSOR} />
-              <Area type="monotone" dataKey="total" name="Retrasos" stroke={SERIE} strokeWidth={2} fill="url(#gradPuntualidad)" />
+              <Area type="monotone" dataKey="total" name="Retrasos" stroke={SERIE} strokeWidth={2} fill="url(#gradPuntualidad)" isAnimationActive={false} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -220,7 +231,7 @@ export function DashboardPanel({
                 <XAxis dataKey="dia" tick={EJE} tickLine={false} axisLine={false} />
                 <YAxis allowDecimals={false} tick={EJE} tickLine={false} axisLine={false} />
                 <Tooltip content={<TooltipCard />} cursor={CURSOR} />
-                <Bar dataKey="total" name="Retrasos" radius={[6, 6, 0, 0]}>
+                <Bar dataKey="total" name="Retrasos" radius={[6, 6, 0, 0]} isAnimationActive={false}>
                   {datos.porDiaSemana.map((d) => (
                     <Cell key={d.dia} fill={d.total === maxDia ? SERIE : SERIE_SUAVE} />
                   ))}
@@ -238,7 +249,7 @@ export function DashboardPanel({
                 <XAxis dataKey="hora" tick={EJE} tickLine={false} axisLine={false} />
                 <YAxis allowDecimals={false} tick={EJE} tickLine={false} axisLine={false} />
                 <Tooltip content={<TooltipCard />} cursor={CURSOR} />
-                <Bar dataKey="total" name="Retrasos" fill={SERIE} radius={[4, 4, 0, 0]} />
+                <Bar dataKey="total" name="Retrasos" fill={SERIE} radius={[4, 4, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -273,12 +284,12 @@ export function DashboardPanel({
                   href={`/gestion/puntualidad/alumno/${a.eduStudentId}`}
                   className="-mx-2 flex min-h-11 items-center gap-2 rounded-lg px-2 py-2 text-sm transition-colors outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:bg-zinc-800/60"
                 >
-                  <span className="min-w-0 flex-1 truncate text-zinc-800 dark:text-zinc-200">{a.alumno}</span>
+                  <span className="min-w-0 flex-1 break-words text-zinc-800 dark:text-zinc-200">{a.alumno}</span>
                   <Etiqueta>{a.clase}</Etiqueta>
-                  <span className="w-8 shrink-0 text-right font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
+                  <span className="min-w-8 shrink-0 text-right font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
                     {a.total}
                   </span>
-                  <span className="w-24 shrink-0 text-right text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
+                  <span className="min-w-24 shrink-0 text-right text-xs whitespace-nowrap text-zinc-500 tabular-nums dark:text-zinc-400">
                     {a.noJustificados} sin justificar
                   </span>
                 </Link>
@@ -289,6 +300,7 @@ export function DashboardPanel({
       </div>
       </>
       )}
+      </div>
     </div>
   );
 }

@@ -6,7 +6,7 @@
 // le dan. De cada iPad: modelo, nº de serie, estado y quién lo tiene. Bárbara y Amparo lo vuelcan de
 // una vez: por eso el alta es en serie («6 de este modelo») o pegando la columna de números de serie.
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Archive, ArchiveRestore, History, Loader2, Pencil, Plug, Plus, Search, Trash2, Undo2 } from 'lucide-react';
+import { AlertTriangle, Archive, ArchiveRestore, History, Loader2, Pencil, Plug, Plus, Search, Tablet, Trash2, Undo2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
@@ -35,10 +35,13 @@ import {
 import type { AparatoDis, LineaHistorial, PanelDispositivos } from '@/lib/dispositivos-server';
 import type { Acciones } from './panel';
 import { cuandoYQuien, normalizar, pedir } from './comun';
-import { buttonVariants } from '@/components/ui/button';
-import { claseCampo } from '@/components/ui/input';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Selector } from '@/components/ui/selector';
+import { Textarea } from '@/components/ui/textarea';
 import { Segmentado } from '@/components/ui/segmentado';
 import { ConfirmarEnLinea } from '@/components/ui/confirmar';
+import { Vacio } from '@/components/ui/vacio';
 
 type Filtro = 'todos' | 'almacen' | 'asignados' | 'prestados' | 'temporal' | 'reparacion' | 'sin_cargador' | 'baja';
 const FILTRO_LABEL: Record<Filtro, string> = {
@@ -137,7 +140,7 @@ export function IpadsDelCole({ panel, acciones }: { panel: PanelDispositivos; ac
           <ul className="mt-1.5 flex flex-wrap gap-2">
             {sinDevolver.map((a) => (
               <li key={a.id}>
-                <button type="button" onClick={() => setAbiertoId(a.id)} className="cursor-pointer underline">
+                <button type="button" onClick={() => setAbiertoId(a.id)} className="inline-flex min-h-10 cursor-pointer items-center underline">
                   {a.codigo} · {a.titular!.nombre}
                 </button>
               </li>
@@ -186,11 +189,14 @@ export function IpadsDelCole({ panel, acciones }: { panel: PanelDispositivos; ac
         <label className="relative min-w-[200px] flex-1 sm:max-w-xs">
           <span className="sr-only">Buscar iPad</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-          <input
+          <Input
+            type="search"
+            enterKeyHint="search"
+            autoCorrect="off"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Código, nº de serie o persona…"
-            className={cn(claseCampo, 'pl-9')}
+            className="pl-9"
           />
         </label>
         <div className="flex flex-wrap gap-1.5">
@@ -217,9 +223,13 @@ export function IpadsDelCole({ panel, acciones }: { panel: PanelDispositivos; ac
 
       <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         {lista.length === 0 ? (
-          <p className="px-4 py-10 text-center text-sm text-zinc-500">
-            {delUso.length === 0 ? `Todavía no hay iPads de ${categoria ? nombreEnFrase(categoria) : 'esta categoría'}. «Dar de alta» para empezar.` : 'Ninguno con ese filtro.'}
-          </p>
+          delUso.length === 0 ? (
+            <Vacio icono={<Tablet />} titulo={`Todavía no hay iPads de ${categoria ? nombreEnFrase(categoria) : 'esta categoría'}`} className="rounded-none border-0">
+              «Dar de alta» para empezar.
+            </Vacio>
+          ) : (
+            <Vacio icono={<Search />} titulo="Ninguno con ese filtro" className="rounded-none border-0" />
+          )
         ) : (
           lista.map((a) => (
             <button
@@ -231,12 +241,12 @@ export function IpadsDelCole({ panel, acciones }: { panel: PanelDispositivos; ac
               }}
               className="flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 border-b border-zinc-100 px-4 py-3 text-left last:border-b-0 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/50"
             >
-              <span className="w-14 text-lg font-bold text-zinc-900 dark:text-zinc-100">{a.codigo}</span>
+              <span className="min-w-14 shrink-0 text-lg font-bold text-zinc-900 dark:text-zinc-100">{a.codigo}</span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm text-zinc-700 dark:text-zinc-300">
+                <span className="block text-sm break-words text-zinc-700 dark:text-zinc-300">
                   {[a.modeloId ? modelo.get(a.modeloId) : null, a.numeroSerie].filter(Boolean).join(' · ') || 'Sin modelo ni nº de serie'}
                 </span>
-                {a.notas && <span className="block truncate text-xs text-zinc-500">{a.notas}</span>}
+                {a.notas && <span className="line-clamp-2 block text-xs break-words text-zinc-500">{a.notas}</span>}
               </span>
               <span className={cn('rounded-md px-2 py-0.5 text-xs font-medium', COLOR_ESTADO[a.estado])}>{ESTADO_APARATO_LABEL[a.estado]}</span>
               <span
@@ -248,7 +258,7 @@ export function IpadsDelCole({ panel, acciones }: { panel: PanelDispositivos; ac
                 <Plug className="h-3 w-3" />
                 {a.cargador ? (a.cargador.estado === 'activo' ? 'Cargador' : `Cargador ${ESTADO_CARGADOR_LABEL[a.cargador.estado].toLowerCase()}`) : 'Sin cargador'}
               </span>
-              <span className="w-full text-sm sm:w-64 sm:text-right">
+              <span className="w-full text-sm break-words sm:w-64 sm:text-right">
                 {a.titular ? (
                   <span className={cn(!a.titular.activo && 'font-semibold text-red-700 dark:text-red-300')}>
                     {a.titular.nombre}
@@ -324,7 +334,7 @@ function ProfesSinIpad({ panel, acciones }: { panel: PanelDispositivos; acciones
         <p className="font-semibold text-zinc-900 dark:text-zinc-100">
           {todos ? 'Profes sin iPad del cole' : 'Les toca (desde 5º EP) y no tienen iPad'} <span className="font-normal text-zinc-500">{lista.length}</span>
         </p>
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
           <input type="checkbox" checked={todos} onChange={(e) => setTodos(e.target.checked)} className="h-4 w-4" /> Ver todo el claustro
         </label>
       </div>
@@ -338,13 +348,13 @@ function ProfesSinIpad({ panel, acciones }: { panel: PanelDispositivos; acciones
           {lista.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-2 py-2">
               <span className="min-w-0 flex-1 text-sm">
-                <span className="font-medium">{p.nombre}</span>
-                <span className="block truncate text-xs text-zinc-500">{p.email}</span>
+                <span className="font-medium break-words">{p.nombre}</span>
+                <span className="block text-xs wrap-anywhere text-zinc-500">{p.email}</span>
               </span>
               {libres.length ? (
-                <select
+                <Selector
                   aria-label={`Darle un iPad a ${p.nombre}`}
-                  className="h-10 rounded-lg border border-zinc-300 bg-white px-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                  className="w-auto"
                   value=""
                   disabled={ocupado === p.id}
                   onChange={(e) => e.target.value && void dar(p.id, e.target.value)}
@@ -355,9 +365,9 @@ function ProfesSinIpad({ panel, acciones }: { panel: PanelDispositivos; acciones
                       {a.codigo}
                     </option>
                   ))}
-                </select>
+                </Selector>
               ) : (
-                <span className="text-xs text-zinc-400">No hay iPads de profesorado libres</span>
+                <span className="text-xs text-zinc-500">No hay iPads de profesorado libres</span>
               )}
               {ocupado === p.id && <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />}
             </li>
@@ -443,7 +453,7 @@ function FormCategoria({
   const motivo = fija
     ? 'Una de las dos de siempre: se puede renombrar, pero el prefijo y a quién se le da no cambian.'
     : nIpads > 0
-      ? `Ya tiene ${nIpads} iPads: el prefijo y a quién se le dan no se pueden cambiar.`
+      ? `Ya tiene ${nIpads === 1 ? '1 iPad' : `${nIpads} iPads`}: el prefijo y a quién se le dan no se pueden cambiar.`
       : null;
 
   async function guardar(e: React.FormEvent) {
@@ -490,7 +500,7 @@ function FormCategoria({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onCerrar()}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent variante="hoja" className="sm:max-w-lg">
         <form onSubmit={guardar} className="space-y-4">
           <div className="space-y-1 pr-8">
             <DialogTitle className="text-lg font-semibold">{categoria ? `Categoría ${categoria.nombre}` : 'Categoría nueva de iPads'}</DialogTitle>
@@ -504,8 +514,7 @@ function FormCategoria({
           <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_110px]">
             <label className="block space-y-1.5">
               <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Nombre</span>
-              <input
-                className={claseCampo}
+              <Input
                 value={nombre}
                 onChange={(e) => {
                   setNombre(e.target.value);
@@ -518,14 +527,15 @@ function FormCategoria({
             </label>
             <label className="block space-y-1.5">
               <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Prefijo</span>
-              <input
-                className={cn(claseCampo, 'uppercase')}
+              <Input
+                className="uppercase"
                 value={prefijo}
                 onChange={(e) => {
                   setPrefijoATocado(true);
                   setPrefijo(e.target.value.replace(/[^a-zA-Z]/g, '').slice(0, 4).toUpperCase());
                 }}
                 placeholder="TEC"
+                autoCapitalize="characters" autoCorrect="off" spellCheck={false}
                 disabled={bloqueada}
                 required
                 autoComplete="off"
@@ -551,7 +561,7 @@ function FormCategoria({
             <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
               Para qué es <span className="font-normal text-zinc-500">(opcional)</span>
             </span>
-            <input className={claseCampo} value={explica} onChange={(e) => setExplica(e.target.value)} placeholder="Los de la escuela de idiomas, para las clases de inglés" />
+            <Input value={explica} onChange={(e) => setExplica(e.target.value)} placeholder="Los de la escuela de idiomas, para las clases de inglés" />
           </label>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -561,7 +571,7 @@ function FormCategoria({
                 icono={<Trash2 className="h-4 w-4" />}
                 pregunta={
                   nVivos > 0
-                    ? `${categoria.nombre} todavía tiene ${nVivos} iPads: no se puede quitar hasta darlos de baja.`
+                    ? `${categoria.nombre} todavía tiene ${nVivos === 1 ? '1 iPad' : `${nVivos} iPads`}: no se puede quitar hasta darlos de baja.`
                     : nIpads > 0
                       ? `Todos sus iPads están de baja: se archiva ${categoria.nombre} (se puede recuperar).`
                       : `¿Borrar la categoría ${categoria.nombre}? No tiene ningún iPad.`
@@ -571,9 +581,9 @@ function FormCategoria({
                 onConfirmar={quitar}
               />
             )}
-            <button type="submit" className={cn(buttonVariants(), 'ml-auto')} disabled={ocupado || nombre.trim().length < 2 || prefijo.length < 1}>
-              {ocupado && <Loader2 className="h-4 w-4 animate-spin" />} {categoria ? 'Guardar' : 'Crear categoría'}
-            </button>
+            <Button type="submit" className="ml-auto" cargando={ocupado} disabled={nombre.trim().length < 2 || prefijo.length < 1}>
+              {categoria ? 'Guardar' : 'Crear categoría'}
+            </Button>
           </div>
         </form>
       </DialogContent>
@@ -605,7 +615,7 @@ function AltaAparatos({ categoria, panel, acciones, onCerrar }: { categoria: Cat
       });
       acciones.mezclarAparatos(r.aparatos);
       haptic.success();
-      toast.success(`${r.aparatos.length} iPads dados de alta`);
+      toast.success(r.aparatos.length === 1 ? `${r.aparatos[0].codigo} dado de alta` : `${r.aparatos.length} iPads dados de alta`);
       onCerrar();
     } catch (error) {
       haptic.warning();
@@ -617,7 +627,7 @@ function AltaAparatos({ categoria, panel, acciones, onCerrar }: { categoria: Cat
 
   return (
     <Dialog open onOpenChange={(o) => !o && onCerrar()}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent variante="hoja" className="sm:max-w-lg">
         <div className="space-y-4">
           <div className="space-y-1 pr-8">
             <DialogTitle className="text-lg font-semibold">Dar de alta iPads de {nombreEnFrase(categoria)}</DialogTitle>
@@ -649,11 +659,11 @@ function AltaAparatos({ categoria, panel, acciones, onCerrar }: { categoria: Cat
           {modo === 'cantidad' ? (
             <label className="block space-y-1.5">
               <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Cuántos</span>
-              <input
+              <Input
                 type="number"
+                inputMode="numeric"
                 min={1}
                 max={200}
-                className={claseCampo}
                 value={cantidad}
                 onChange={(e) => setCantidad(Math.max(1, Math.min(200, Number(e.target.value) || 1)))}
               />
@@ -661,8 +671,9 @@ function AltaAparatos({ categoria, panel, acciones, onCerrar }: { categoria: Cat
           ) : (
             <label className="block space-y-1.5">
               <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Números de serie, uno por línea</span>
-              <textarea
-                className={cn(claseCampo, 'h-36 py-2 font-mono text-sm uppercase')}
+              <Textarea
+                className="font-mono text-sm uppercase"
+                autoCapitalize="characters" autoCorrect="off" spellCheck={false}
                 value={texto}
                 onChange={(e) => setTexto(e.target.value)}
                 placeholder={'Pega aquí la columna del Excel'}
@@ -671,7 +682,7 @@ function AltaAparatos({ categoria, panel, acciones, onCerrar }: { categoria: Cat
           )}
           <label className="block space-y-1.5">
             <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Modelo</span>
-            <select className={claseCampo} value={modeloId} onChange={(e) => setModeloId(e.target.value)}>
+            <Selector value={modeloId} onChange={(e) => setModeloId(e.target.value)}>
               <option value="">Sin modelo</option>
               {panel.modelos
                 .filter((m) => m.activo)
@@ -680,15 +691,15 @@ function AltaAparatos({ categoria, panel, acciones, onCerrar }: { categoria: Cat
                     {m.etiqueta}
                   </option>
                 ))}
-            </select>
+            </Selector>
           </label>
           <label className="block space-y-1.5">
             <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
               Notas <span className="font-normal text-zinc-500">(opcional, para todos)</span>
             </span>
-            <input className={claseCampo} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Comprados en 2026, con funda…" />
+            <Input value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Comprados en 2026, con funda…" />
           </label>
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
             <input type="checkbox" checked={conCargador} onChange={(e) => setConCargador(e.target.checked)} className="h-4 w-4" />
             Cada iPad con su cargador (mismo código)
           </label>
@@ -697,9 +708,9 @@ function AltaAparatos({ categoria, panel, acciones, onCerrar }: { categoria: Cat
               Se crean {n === 1 ? `el ${codigos[0]}` : `del ${codigos[0]} al ${codigos[codigos.length - 1]}`}.
             </p>
           )}
-          <button type="button" className={cn(buttonVariants(), 'w-full')} disabled={ocupado || n === 0} onClick={() => void crear()}>
-            {ocupado && <Loader2 className="h-4 w-4 animate-spin" />} Dar de alta {n > 0 ? n : ''}
-          </button>
+          <Button className="w-full" cargando={ocupado} disabled={n === 0} onClick={() => void crear()}>
+            Dar de alta {n > 0 ? n : ''}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -827,7 +838,7 @@ function FichaAparato({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onCerrar()}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent variante="hoja" className="sm:max-w-lg">
         <div className="space-y-4">
           <div className="space-y-1 pr-8">
             <DialogTitle className="text-lg font-semibold">
@@ -835,7 +846,7 @@ function FichaAparato({
             </DialogTitle>
             <DialogDescription className="text-sm text-zinc-600 dark:text-zinc-400">
               {a.titular
-                ? `Lo tiene ${a.titular.nombre}${a.asignadoAt ? ` desde el ${new Date(a.asignadoAt).toLocaleDateString('es-ES')}` : ''}`
+                ? `Lo tiene ${a.titular.nombre}${a.asignadoAt ? ` desde el ${new Date(a.asignadoAt).toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' })}` : ''}`
                 : a.estado === 'activo'
                   ? titularTipo === 'nadie'
                     ? 'Del centro, sin titular'
@@ -848,7 +859,7 @@ function FichaAparato({
           <div className="space-y-2 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/50">
             {a.titular ? (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="min-w-0 flex-1 text-sm">
+                <span className="min-w-0 flex-1 text-sm break-words">
                   <span className="font-semibold">{a.titular.nombre}</span>
                   <span className={cn('block text-xs', a.titular.activo ? 'text-zinc-500' : 'font-semibold text-red-700 dark:text-red-300')}>
                     {a.titular.activo ? detalle : 'Ya no está en el cole: hay que recogerlo'}
@@ -879,15 +890,17 @@ function FichaAparato({
                     <span className="text-xs font-normal text-zinc-500">Sigue como está; solo se apunta que lo tiene</span>
                   </button>
                 </div>
-                <button type="button" className="cursor-pointer text-xs text-zinc-500 underline" onClick={() => setElegido(null)}>
+                <button type="button" className="inline-flex min-h-10 cursor-pointer items-center text-xs text-zinc-500 underline" onClick={() => setElegido(null)}>
                   Elegir a otra persona
                 </button>
               </div>
             ) : (
               <label className="block space-y-1.5">
                 <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Dárselo a…</span>
-                <input
-                  className={claseCampo}
+                <Input
+                  type="search"
+                  enterKeyHint="search"
+                  autoCorrect="off"
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                   placeholder={titularTipo === 'ambos' ? 'Nombre del profe o del alumno' : titularTipo === 'profe' ? 'Nombre del profe' : 'Nombre del alumno'}
@@ -909,8 +922,8 @@ function FichaAparato({
                           }
                           className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-left text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800"
                         >
-                          <span className="font-medium">{c.nombre}</span>
-                          <span className="text-xs text-zinc-500">{c.detalle}</span>
+                          <span className="min-w-0 font-medium break-words">{c.nombre}</span>
+                          <span className="min-w-0 text-right text-xs wrap-anywhere text-zinc-500">{c.detalle}</span>
                         </button>
                       </li>
                     ))}
@@ -923,16 +936,16 @@ function FichaAparato({
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block space-y-1.5">
               <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Código</span>
-              <input className={cn(claseCampo, 'uppercase')} value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} />
+              <Input className="uppercase" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} />
             </label>
             <label className="block space-y-1.5">
               <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Nº de serie</span>
-              <input className={cn(claseCampo, 'uppercase')} value={numeroSerie} onChange={(e) => setNumeroSerie(e.target.value.toUpperCase())} autoComplete="off" />
+              <Input className="uppercase" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={numeroSerie} onChange={(e) => setNumeroSerie(e.target.value.toUpperCase())} autoComplete="off" />
             </label>
           </div>
           <label className="block space-y-1.5">
             <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Modelo</span>
-            <select className={claseCampo} value={modeloId} onChange={(e) => setModeloId(e.target.value)}>
+            <Selector value={modeloId} onChange={(e) => setModeloId(e.target.value)}>
               <option value="">Sin modelo</option>
               {panel.modelos
                 .filter((m) => m.activo || m.id === modeloId)
@@ -941,7 +954,7 @@ function FichaAparato({
                     {m.etiqueta}
                   </option>
                 ))}
-            </select>
+            </Selector>
           </label>
           <fieldset className="space-y-1.5">
             <legend className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Estado</legend>
@@ -965,13 +978,13 @@ function FichaAparato({
           </fieldset>
           <label className="block space-y-1.5">
             <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Notas</span>
-            <input className={claseCampo} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Pantalla rajada, en el SAT desde…" />
+            <Input value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Pantalla rajada, en el SAT desde…" />
           </label>
 
           {/* Su cargador */}
           <fieldset className="space-y-2 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/50">
             <legend className="sr-only">Cargador</legend>
-            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
               <input type="checkbox" checked={tieneCargador} onChange={(e) => setTieneCargador(e.target.checked)} className="h-4 w-4" />
               <Plug className="h-4 w-4" /> Tiene cargador
             </label>
@@ -980,7 +993,7 @@ function FichaAparato({
                 <div className="grid gap-2 sm:grid-cols-2">
                   <label className="block space-y-1.5">
                     <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Lo que lleva escrito</span>
-                    <input className={cn(claseCampo, 'uppercase')} value={cargadorCodigo} onChange={(e) => setCargadorCodigo(e.target.value.toUpperCase())} />
+                    <Input className="uppercase" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={cargadorCodigo} onChange={(e) => setCargadorCodigo(e.target.value.toUpperCase())} />
                   </label>
                   <div className="grid grid-cols-3 gap-2 self-end">
                     {ESTADOS_CARGADOR.map((s) => (
@@ -999,7 +1012,7 @@ function FichaAparato({
                     ))}
                   </div>
                 </div>
-                <input className={claseCampo} value={cargadorNotas} onChange={(e) => setCargadorNotas(e.target.value)} placeholder="Notas del cargador (cable roto, sin bloque…)" />
+                <Input value={cargadorNotas} onChange={(e) => setCargadorNotas(e.target.value)} placeholder="Notas del cargador (cable roto, sin bloque…)" />
               </div>
             )}
           </fieldset>
@@ -1019,9 +1032,9 @@ function FichaAparato({
               <button type="button" className={buttonVariants({ variant: 'outline' })} disabled={ocupado} onClick={() => setConfirmarBorrar(true)} aria-label="Borrar (alta por error)">
                 <Trash2 className="h-4 w-4" />
               </button>
-              <button type="button" className={cn(buttonVariants(), 'flex-1')} disabled={ocupado} onClick={() => void guardar()}>
-                {ocupado && <Loader2 className="h-4 w-4 animate-spin" />} Guardar
-              </button>
+              <Button className="flex-1" cargando={ocupado} onClick={() => void guardar()}>
+                Guardar
+              </Button>
             </div>
           )}
 
@@ -1030,7 +1043,7 @@ function FichaAparato({
               <History className="h-3.5 w-3.5" /> Historial
             </p>
             {historial === null ? (
-              <p className="text-sm text-zinc-400">Cargando…</p>
+              <p className="text-sm text-zinc-500">Cargando…</p>
             ) : (
               <ul className="space-y-1.5">
                 {historial.map((h, i) => (

@@ -33,8 +33,8 @@ export function Cuotas({ panel, acciones }: { panel: PanelDispositivos; acciones
   const de = (g: Grupo) => filas.filter((f) => (g === 'falta' ? f.cuota.aviso : f.cuota.concepto === g && !f.cuota.aviso));
 
   const tarjetas: { g: Grupo; titulo: string; n: number; detalle: string }[] = [
-    { g: 'mensual', titulo: CONCEPTO_LABEL.mensual, n: resumen.mensual.n, detalle: `${resumen.mensual.total} € al mes` },
-    { g: 'anual', titulo: CONCEPTO_LABEL.anual, n: resumen.anual.n, detalle: `${resumen.anual.total} € este curso` },
+    { g: 'mensual', titulo: CONCEPTO_LABEL.mensual, n: resumen.mensual.n, detalle: `${resumen.mensual.total.toLocaleString('es-ES')} € al mes` },
+    { g: 'anual', titulo: CONCEPTO_LABEL.anual, n: resumen.anual.n, detalle: `${resumen.anual.total.toLocaleString('es-ES')} € este curso` },
     { g: 'falta', titulo: 'Falta un dato', n: resumen.avisos, detalle: 'Sin curso de compra: no se sabe' },
   ];
 
@@ -120,13 +120,13 @@ export function Cuotas({ panel, acciones }: { panel: PanelDispositivos; acciones
                 {de(abierto).map(({ alumno: a, cuota: c }) => (
                   <tr key={a.id} className="border-t border-zinc-100 dark:border-zinc-800">
                     <td className="px-4 py-2.5">
-                      <button type="button" className="cursor-pointer text-left font-medium hover:underline" onClick={() => acciones.abrirFicha(a.id)}>
+                      <button type="button" className="cursor-pointer text-left font-medium break-words hover:underline" onClick={() => acciones.abrirFicha(a.id)}>
                         {a.nombre}
                       </button>
                     </td>
                     <td className="px-4 py-2.5 whitespace-nowrap text-zinc-600 dark:text-zinc-400">{a.clase}</td>
                     <td className="hidden px-4 py-2.5 text-zinc-600 sm:table-cell dark:text-zinc-400">{c.aviso ?? c.motivo}</td>
-                    <td className="px-4 py-2.5 text-right font-semibold whitespace-nowrap">{c.aviso ? '¿?' : `${c.importe} €`}</td>
+                    <td className="px-4 py-2.5 text-right font-semibold whitespace-nowrap">{c.aviso ? '¿?' : `${c.importe.toLocaleString('es-ES')} €`}</td>
                   </tr>
                 ))}
               </tbody>

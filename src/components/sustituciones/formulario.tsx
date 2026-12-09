@@ -659,9 +659,9 @@ function restoDeHora(s: { horaInicio: string; horaFin: string }, r: { inicio: st
 function Franja({ rango, onCambiar, etiqueta }: { rango: { inicio: string; fin: string }; onCambiar: (inicio: string, fin: string) => void; etiqueta: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-sm text-zinc-600 dark:text-zinc-400">
-      <input aria-label={`${etiqueta}: desde`} type="time" step={300} value={rango.inicio} onChange={(e) => onCambiar(e.target.value, rango.fin)} className="h-10 rounded-lg border border-zinc-300 bg-white px-2 tabular-nums dark:border-zinc-700 dark:bg-zinc-900" />
+      <Input aria-label={`${etiqueta}: desde`} type="time" step={300} value={rango.inicio} onChange={(e) => onCambiar(e.target.value, rango.fin)} className="h-10 w-auto px-2 tabular-nums" />
       –
-      <input aria-label={`${etiqueta}: hasta`} type="time" step={300} value={rango.fin} onChange={(e) => onCambiar(rango.inicio, e.target.value)} className="h-10 rounded-lg border border-zinc-300 bg-white px-2 tabular-nums dark:border-zinc-700 dark:bg-zinc-900" />
+      <Input aria-label={`${etiqueta}: hasta`} type="time" step={300} value={rango.fin} onChange={(e) => onCambiar(rango.inicio, e.target.value)} className="h-10 w-auto px-2 tabular-nums" />
     </span>
   );
 }
@@ -748,7 +748,7 @@ function FilaHora({
                     })}
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="w-28 shrink-0 truncate font-medium">{elegido.nombre}</span>
+                    <span className="w-28 shrink-0 truncate font-medium" title={elegido.nombre}>{elegido.nombre}</span>
                     <Franja rango={rango1} onCambiar={onRango1} etiqueta={`Franja de ${elegido.nombre}`} />
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-sm">

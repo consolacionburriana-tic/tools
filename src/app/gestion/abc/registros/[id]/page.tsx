@@ -119,7 +119,7 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
             ))}
           </div>
           {report.involvedWith && (
-            <p className="pt-1 text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="pt-1 text-sm wrap-anywhere text-zinc-600 dark:text-zinc-400">
               <span className="text-zinc-500 dark:text-zinc-400">Producido con: </span>
               <span className="font-medium text-zinc-800 dark:text-zinc-200">{report.involvedWith}</span>
             </p>
@@ -131,7 +131,7 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
                 <Etiqueta key={p}>{label(PRESENT_PEOPLE, p)}</Etiqueta>
               ))}
               {report.presentNames && (
-                <span className="text-xs text-zinc-500 italic dark:text-zinc-400">({report.presentNames})</span>
+                <span className="min-w-0 text-xs wrap-anywhere text-zinc-500 italic dark:text-zinc-400">({report.presentNames})</span>
               )}
             </div>
           )}
@@ -142,7 +142,7 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
         <Tarjeta as="section">
           <TarjetaCabecera titulo="Situación problemática" />
           <TarjetaCuerpo>
-            <p className="text-sm leading-relaxed whitespace-pre-line text-zinc-700 dark:text-zinc-300">
+            <p className="text-sm leading-relaxed whitespace-pre-line wrap-anywhere text-zinc-700 dark:text-zinc-300">
               {report.situationDescription}
             </p>
           </TarjetaCuerpo>
@@ -174,7 +174,7 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
                   ))}
                 </div>
                 {report.reasonOther && (
-                  <p className="mt-2 text-xs text-zinc-500 italic dark:text-zinc-400">&ldquo;{report.reasonOther}&rdquo;</p>
+                  <p className="mt-2 text-xs wrap-anywhere text-zinc-500 italic dark:text-zinc-400">&ldquo;{report.reasonOther}&rdquo;</p>
                 )}
               </>
             ) : (
@@ -187,7 +187,7 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
           <TarjetaCabecera titulo="Acciones de reconducción" />
           <TarjetaCuerpo>
             {report.redirectActions ? (
-              <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{report.redirectActions}</p>
+              <p className="text-sm leading-relaxed whitespace-pre-line wrap-anywhere text-zinc-700 dark:text-zinc-300">{report.redirectActions}</p>
             ) : (
               <p className="text-sm text-zinc-500 italic dark:text-zinc-400">No registradas</p>
             )}
@@ -200,7 +200,7 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
         <Tarjeta as="section">
           <TarjetaCabecera titulo="Comentarios" />
           <TarjetaCuerpo>
-            <p className="text-sm leading-relaxed text-zinc-700 italic dark:text-zinc-300">&ldquo;{report.comments}&rdquo;</p>
+            <p className="text-sm leading-relaxed whitespace-pre-line wrap-anywhere text-zinc-700 italic dark:text-zinc-300">&ldquo;{report.comments}&rdquo;</p>
           </TarjetaCuerpo>
         </Tarjeta>
       )}
@@ -217,13 +217,14 @@ function MetaCard({
   icon, label, value, sub,
 }: { icon: React.ReactNode; label: string; value: string; sub?: React.ReactNode }) {
   return (
-    <Tarjeta className="p-4">
+    <Tarjeta className="min-w-0 p-4">
       <div className="mb-1.5 flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400 [&_svg]:size-4">
         {icon}
         <span className="text-xs font-semibold tracking-wider uppercase">{label}</span>
       </div>
-      <p className="text-base leading-tight font-semibold text-zinc-900 dark:text-zinc-100">{value}</p>
-      {sub && <div className="mt-1 truncate text-xs text-zinc-500 dark:text-zinc-400">{sub}</div>}
+      <p className="text-base leading-tight font-semibold break-words text-zinc-900 dark:text-zinc-100">{value}</p>
+      {/* El «sub» puede ser lo que se escribió en «Otros» (dónde): se lee entero, no se corta. */}
+      {sub && <div className="mt-1 text-xs wrap-anywhere text-zinc-500 dark:text-zinc-400">{sub}</div>}
     </Tarjeta>
   );
 }
@@ -240,7 +241,7 @@ function AbcPanel({
         <h2 className="text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">{title}</h2>
       </div>
       {content ? (
-        <p className="flex-1 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{content}</p>
+        <p className="flex-1 text-sm leading-relaxed whitespace-pre-line wrap-anywhere text-zinc-700 dark:text-zinc-300">{content}</p>
       ) : (
         <p className="flex-1 text-sm text-zinc-500 italic dark:text-zinc-400">{hint} (no registrado)</p>
       )}

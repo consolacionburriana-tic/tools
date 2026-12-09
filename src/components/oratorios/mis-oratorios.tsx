@@ -53,7 +53,7 @@ function Fila({ s, datos, email }: { s: SesionOra; datos: DatosMios; email: stri
       <p className="mt-1 flex items-center gap-1.5 text-sm">
         <CalendarDays className="h-4 w-4 text-zinc-400" aria-hidden /> {capital(fechaLarga(s.fecha))} · {horaBonita(s.horaInicio)}–{horaBonita(s.horaFin)}
       </p>
-      <p className="text-sm text-zinc-500">
+      <p className="text-sm text-zinc-500 wrap-anywhere">
         {lleva ? profesDe(s).map((p) => `${p.materia ?? '—'} · ${p.nombre}`).join(', ') || '—' : `Lo lleva ${s.responsableNombre ?? s.responsableEmail}`}
       </p>
     </li>

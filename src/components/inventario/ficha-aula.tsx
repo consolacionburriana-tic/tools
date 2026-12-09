@@ -57,7 +57,7 @@ export function FichaAula({ inv, aulaId }: { inv: Inventario; aulaId: string }) 
             !esClase
               ? (f.aula.notas ?? undefined)
               : f.cartel
-                ? [`${f.cartel} este curso`, f.tutores.join(' y '), f.alumnos !== null ? `${f.alumnos} alumnos` : null].filter(Boolean).join(' · ')
+                ? [`${f.cartel} este curso`, f.tutores.join(' y '), f.alumnos !== null ? (f.alumnos === 1 ? '1 alumno' : `${f.alumnos} alumnos`) : null].filter(Boolean).join(' · ')
                 : 'Sin clase este curso'
           }
           acciones={
@@ -73,7 +73,7 @@ export function FichaAula({ inv, aulaId }: { inv: Inventario; aulaId: string }) 
         >
           {f.nombre}
         </TituloPagina>
-        {esClase && f.aula.notas && <p className="-mt-3 text-sm whitespace-pre-line text-zinc-600 dark:text-zinc-400">{f.aula.notas}</p>}
+        {esClase && f.aula.notas && <p className="-mt-3 text-sm break-words whitespace-pre-line text-zinc-600 dark:text-zinc-400">{f.aula.notas}</p>}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
@@ -105,7 +105,7 @@ export function FichaAula({ inv, aulaId }: { inv: Inventario; aulaId: string }) 
             <TarjetaCabecera
               icono={<Wrench />}
               titulo="Arreglos"
-              descripcion={f.pendientes.length ? `${f.pendientes.length} pendientes` : 'Nada pendiente'}
+              descripcion={f.pendientes.length === 0 ? 'Nada pendiente' : f.pendientes.length === 1 ? '1 pendiente' : `${f.pendientes.length} pendientes`}
             />
             <TarjetaCuerpo className="pt-1">
               <ListaArreglos arreglos={f.arreglos} aulaId={aulaId} areaPorDefecto="av" filas={filas} />
@@ -132,7 +132,7 @@ export function FichaAula({ inv, aulaId }: { inv: Inventario; aulaId: string }) 
                 <ul className="space-y-2">
                   {f.antenas.map((a) => (
                     <li key={a.id} className="flex flex-wrap items-center gap-2 text-sm">
-                      <Etiqueta className="font-mono">{a.nombreActual}</Etiqueta>
+                      <Etiqueta className="font-mono whitespace-normal wrap-anywhere">{a.nombreActual}</Etiqueta>
                       {antenaPorRenombrar(a) ? (
                         <Estado tono="aviso">Renombrar a {a.nombreNuevo}</Estado>
                       ) : (
@@ -151,7 +151,7 @@ export function FichaAula({ inv, aulaId }: { inv: Inventario; aulaId: string }) 
               titulo="Robótica en esta aula"
               descripcion={
                 f.kits.length
-                  ? `${f.kits.length} kits${arreglosKits.length ? ` · ${arreglosKits.length} con algo que arreglar` : ''}`
+                  ? `${f.kits.length === 1 ? '1 kit' : `${f.kits.length} kits`}${arreglosKits.length ? ` · ${arreglosKits.length} con algo que arreglar` : ''}`
                   : 'Ningún kit guardado aquí'
               }
               accion={
@@ -224,8 +224,8 @@ export function FichaAula({ inv, aulaId }: { inv: Inventario; aulaId: string }) 
                   <ul className="space-y-1 text-sm">
                     {historia.map((o) => (
                       <li key={o.academicYear} className="flex justify-between gap-3">
-                        <span className="text-zinc-500 tabular-nums dark:text-zinc-400">{o.academicYear}</span>
-                        <span className="font-medium text-zinc-900 dark:text-zinc-100">{o.curso ? cartelClase(o.curso, o.letra) : o.etiqueta}</span>
+                        <span className="shrink-0 text-zinc-500 tabular-nums dark:text-zinc-400">{o.academicYear}</span>
+                        <span className="min-w-0 text-right font-medium break-words text-zinc-900 dark:text-zinc-100">{o.curso ? cartelClase(o.curso, o.letra) : o.etiqueta}</span>
                       </li>
                     ))}
                   </ul>

@@ -97,8 +97,8 @@ function Hecho({ nueva, horas }: { nueva: boolean; horas: HoraDeEnlace[] }) {
             />
           )}
           <motion.span
-            initial={quieto ? false : { scale: 0 }}
-            animate={{ scale: 1 }}
+            initial={quieto ? false : { scale: 0.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 260, damping: 15 }}
             className="flex size-20 items-center justify-center rounded-full bg-emerald-500 text-white"
           >
@@ -130,7 +130,8 @@ function Hecho({ nueva, horas }: { nueva: boolean; horas: HoraDeEnlace[] }) {
             key={`${h.fecha}-${h.horaInicio}-${i}`}
             initial={quieto ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7 + i * 0.12, type: 'spring', stiffness: 200, damping: 20 }}
+            // Detrás del titular y con poco escalonado: con cinco horas, la última no espera más de un segundo.
+            transition={{ delay: 0.55 + Math.min(i, 5) * 0.06, type: 'spring', stiffness: 200, damping: 20 }}
           >
             <TarjetaHora h={h} destacada={i === 0} />
           </motion.li>
@@ -160,7 +161,7 @@ function TarjetaHora({ h, destacada }: { h: HoraDeEnlace; destacada: boolean }) 
       </div>
       <div className="space-y-3 p-5">
         <div>
-          <p className="flex items-center gap-2 text-4xl font-semibold tracking-tight text-zinc-900 tabular-nums dark:text-zinc-50">
+          <p className="flex items-center gap-2 text-3xl font-semibold min-[360px]:text-4xl tracking-tight text-zinc-900 tabular-nums dark:text-zinc-50">
             <Clock aria-hidden className="size-6 text-zinc-400" />
             <span>
               {hora(h.horaInicio)} <span className="text-zinc-400">–</span> {hora(h.horaFin)}
@@ -178,7 +179,7 @@ function TarjetaHora({ h, destacada }: { h: HoraDeEnlace; destacada: boolean }) 
           <UserRound aria-hidden className="mt-0.5 size-5 shrink-0 text-zinc-500" />
           {h.enAula ? `Ya estás en el aula: te quedas con el grupo (falta ${h.cubreA}).` : `Cubres a ${h.cubreA}.`}
         </p>
-        {h.indicaciones && <p className="rounded-xl bg-blue-50 px-3 py-2 text-sm whitespace-pre-line text-blue-950 dark:bg-blue-500/10 dark:text-blue-100">{h.indicaciones}</p>}
+        {h.indicaciones && <p className="rounded-xl bg-blue-50 px-3 py-2 text-sm whitespace-pre-line wrap-anywhere text-blue-950 dark:bg-blue-500/10 dark:text-blue-100">{h.indicaciones}</p>}
         <a href={enlace} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: destacada ? 'default' : 'suave' }), 'w-full')}>
           <CalendarPlus aria-hidden /> Añadir a mi Google Calendar
         </a>

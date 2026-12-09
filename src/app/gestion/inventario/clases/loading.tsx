@@ -1,17 +1,16 @@
-import { Skeleton, SkeletonKpis, SkeletonPage, SkeletonTabla } from '@/components/ui/skeleton';
+import { Skeleton, SkeletonPage, SkeletonTabla } from '@/components/ui/skeleton';
 
+// Clases de cada aula: volver, el título con el curso y la tabla (sin cifras arriba).
 export default function Loading() {
   return (
-    <SkeletonPage label="Cargando el inventario">
+    <SkeletonPage label="Cargando las clases de cada aula">
       <div className="space-y-5">
-        <SkeletonKpis />
-        <div className="flex flex-wrap gap-2">
-          <Skeleton className="h-11 w-72 rounded-xl" />
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-10 w-28 rounded-full" />
-          ))}
+        <div className="space-y-3">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-8 w-72 max-w-full" />
+          <Skeleton className="h-4 w-full max-w-lg" />
         </div>
-        <SkeletonTabla n={10} columnas={6} />
+        <SkeletonTabla n={12} columnas={4} />
       </div>
     </SkeletonPage>
   );

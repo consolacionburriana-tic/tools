@@ -1,0 +1,362 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { format, parseISO } from 'date-fns';
+import { es } from 'date-fns/locale';
+import { Check, ChevronRight, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Etiqueta } from '@/components/ui/etiqueta';
+import { Filtro, Filtros } from '@/components/ui/filtro';
+import { SkeletonRows } from '@/components/ui/skeleton';
+import { claseTarjeta } from '@/components/ui/tarjeta';
+import { Vacio } from '@/components/ui/vacio';
+import { Aviso } from '@/components/ui/aviso';
+import { FichaRegistroModal, type FichaRegistroData } from '@/components/registro-abc/ficha-registro';
+import { BEHAVIORS, CONTEXTS, TIME_SLOTS } from '@/lib/constants';
+import { periodoValido, type FiltrosAbc } from '@/lib/abc';
+import { EsqueletoInforme } from '@/components/registro-abc/esqueleto-informe';
+import { guardarFiltrosAbc } from '@/components/registro-abc/filtros-guardados';
+import { getDateRange, label, TIME_PRESETS, type ReportRow } from '@/lib/abc-registros';
+import type { Teacher } from '@/db/schema';
+import type { AbcStudentPanel } from '@/lib/abc-server';
+
+// El informe agregado (recharts, el chunk de cliente más pesado del repo) solo se pinta en
+// mode === 'informe'; el listado nunca debe descargarlo. Mientras baja el trozo se ve el mismo
+// esqueleto que mientras llegan los datos (sin `loading`, el hueco quedaba vacío un momento).
+const RegistrosCharts = dynamic(() => import('@/components/registro-abc/registros-charts'), {
+  ssr: false,
+  loading: () => <EsqueletoInforme />,
+});
+
+// ─────────────────────────────────────────────────────────────────────────
+export function Registros({
+  alumnos,
+  filtrosIniciales,
+}: {
+  /** El alumnado del módulo, del servidor (siglas y clase). */
+  alumnos: AbcStudentPanel[];
+  /** Lo que se estaba mirando la última vez (galleta, ver `FILTROS_ABC_KEY`). */
+  filtrosIniciales: FiltrosAbc;
+}) {
+  const [reports, setReports] = useState<ReportRow[]>([]);
+  // De qué vista son los datos que hay en pantalla: mientras llega lo nuevo, lo de antes se
+  // queda (atenuado) si es de la misma vista, en vez de caer al esqueleto y volver.
+  const [reportsMode, setReportsMode] = useState<'list' | 'informe' | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [mode, setMode] = useState<'list' | 'informe'>('informe');
+  const [timePreset, setTimePreset] = useState<string>(filtrosIniciales.periodo);
+  const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>(filtrosIniciales.alumnoIds);
+  const [page, setPage] = useState(1);
+  const [error, setError] = useState<string | null>(null);
+
+  // Recuerda el filtro entre visitas (por navegador): David entra a mirar siempre el mismo caso.
+  const cambiarFiltros = (periodo: string, ids: string[]) => {
+    setTimePreset(periodo);
+    setSelectedStudentIds(ids);
+    setPage(1);
+    guardarFiltrosAbc({ periodo: periodoValido(periodo), alumnoIds: ids });
+  };
+
+  const [teachers, setTeachers] = useState<Teacher[]>([]);
+
+  useEffect(() => {
+    fetch('/api/teachers')
+      .then((r) => (r.ok ? r.json() : []))
+      .then(setTeachers)
+      .catch(() => {
+        // sin el catálogo, cada registro dice «Desconocido» o el nombre que se tecleó
+      });
+  }, []);
+
+  useEffect(() => {
+    const range = getDateRange(timePreset);
+    const params = new URLSearchParams();
+    if (range) {
+      params.set('from', format(range.from, 'yyyy-MM-dd'));
+      params.set('to', format(range.to, 'yyyy-MM-dd'));
+    }
+    if (selectedStudentIds.length > 0) params.set('studentIds', selectedStudentIds.join(','));
+
+    if (mode === 'informe') {
+      params.set('all', 'true');
+    } else {
+      params.set('page', String(page));
+      params.set('limit', '20');
+    }
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga al montar/cambiar el filtro: el spinner tiene que encenderse aquí
+    setLoading(true);
+    setError(null);
+    fetch(`/api/reports?${params}`)
+      .then(async (r) => {
+        if (!r.ok) throw new Error(r.status === 401 ? 'Tu sesión ha caducado o no tienes acceso al módulo.' : `Error ${r.status} del servidor`);
+        return r.json();
+      })
+      .then((data) => setReports(data))
+      .catch((e: unknown) => {
+        setReports([]);
+        setError(`No se han podido cargar los registros. ${e instanceof Error ? e.message : ''}`.trim());
+      })
+      .finally(() => {
+        setReportsMode(mode);
+        setLoading(false);
+      });
+  }, [mode, timePreset, selectedStudentIds, page]);
+
+  const studentMap = useMemo(() => {
+    const m = new Map<string, AbcStudentPanel>();
+    alumnos.forEach((s) => m.set(s.id, s));
+    return m;
+  }, [alumnos]);
+
+  const teacherMap = useMemo(() => {
+    const m = new Map<string, Teacher>();
+    teachers.forEach((t) => m.set(t.id, t));
+    return m;
+  }, [teachers]);
+
+  // El esqueleto, solo si no hay nada de esta vista que enseñar; si lo hay, se queda y se atenúa.
+  const sinDatos = loading && reportsMode !== mode;
+  const refrescando = loading && !sinDatos;
+
+  return (
+    <div className="space-y-5">
+      <h1 className="sr-only">Registros</h1>
+      {/* Bajo las secciones del módulo no va otro segmentado: las dos vistas son filtros. */}
+      <Filtros etiqueta="Ver">
+        <Filtro activo={mode === 'informe'} onClick={() => setMode('informe')}>
+          Informe agregado
+        </Filtro>
+        <Filtro activo={mode === 'list'} onClick={() => setMode('list')}>
+          Listado
+        </Filtro>
+      </Filtros>
+
+      <FiltersBar
+        timePreset={timePreset}
+        onTimePresetChange={(v) => cambiarFiltros(v, selectedStudentIds)}
+        students={alumnos}
+        selectedStudentIds={selectedStudentIds}
+        onStudentsChange={(ids) => cambiarFiltros(timePreset, ids)}
+      />
+
+      {error && <Aviso tono="error">{error}</Aviso>}
+
+      <div aria-busy={loading} className={cn('transition-opacity', refrescando && 'opacity-60')}>
+        {mode === 'list'
+          ? <ListView reports={reports} studentMap={studentMap} teacherMap={teacherMap} loading={sinDatos} page={page} onPageChange={setPage} />
+          : <RegistrosCharts reports={reports} loading={sinDatos} timePreset={timePreset} studentMap={studentMap} teacherMap={teacherMap} selectedStudentIds={selectedStudentIds} />
+        }
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+function FiltersBar({
+  timePreset, onTimePresetChange, students, selectedStudentIds, onStudentsChange,
+}: {
+  timePreset: string;
+  onTimePresetChange: (v: string) => void;
+  students: AbcStudentPanel[];
+  selectedStudentIds: string[];
+  onStudentsChange: (ids: string[]) => void;
+}) {
+  const [studentsOpen, setStudentsOpen] = useState(false);
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Filtros etiqueta="Periodo">
+        {TIME_PRESETS.map((p) => (
+          <Filtro key={p.value} activo={timePreset === p.value} onClick={() => onTimePresetChange(p.value)}>
+            {p.label}
+          </Filtro>
+        ))}
+      </Filtros>
+
+      {/* El desplegable común: en el móvil, con el botón a la derecha de la fila, el panel
+          propio (anclado a la izquierda, 256 px) se salía de la pantalla; este se recoloca, se
+          cierra con Esc y no deja que el scroll de la lista arrastre la página. */}
+      <Popover open={studentsOpen} onOpenChange={setStudentsOpen}>
+        <PopoverTrigger className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+          {selectedStudentIds.length === 0
+            ? 'Todos los alumnos'
+            : `${selectedStudentIds.length} alumno${selectedStudentIds.length > 1 ? 's' : ''}`}
+          <ChevronRight aria-hidden className={cn('transition-transform', studentsOpen && 'rotate-90')} />
+        </PopoverTrigger>
+        <PopoverContent
+          align="start"
+          className="max-h-80 w-64 gap-0 overflow-y-auto overscroll-contain rounded-xl p-1.5"
+        >
+          <button
+            type="button"
+            onClick={() => onStudentsChange([])}
+            className="flex h-10 w-full items-center rounded-lg px-3 text-left text-sm font-medium text-zinc-600 outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            Todos los alumnos
+          </button>
+          <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
+          {students.map((s) => {
+            const checked = selectedStudentIds.includes(s.id);
+            return (
+              <button
+                type="button"
+                key={s.id}
+                aria-pressed={checked}
+                onClick={() => {
+                  onStudentsChange(
+                    checked
+                      ? selectedStudentIds.filter((id) => id !== s.id)
+                      : [...selectedStudentIds, s.id]
+                  );
+                }}
+                className="flex h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-zinc-700 outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              >
+                <span
+                  className={cn(
+                    'flex size-4 shrink-0 items-center justify-center rounded border',
+                    checked ? 'border-blue-600 bg-blue-600' : 'border-zinc-300 dark:border-zinc-600',
+                  )}
+                >
+                  {checked && <Check aria-hidden className="size-3 text-white" />}
+                </span>
+                <span className="flex-1 truncate">{s.siglas}</span>
+                <span className="text-xs text-zinc-500 dark:text-zinc-400">{s.clase}</span>
+              </button>
+            );
+          })}
+        </PopoverContent>
+      </Popover>
+
+      {selectedStudentIds.length > 0 && (
+        <Button variant="ghost" size="sm" onClick={() => onStudentsChange([])}>
+          <X aria-hidden />
+          Limpiar
+        </Button>
+      )}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+function ListView({
+  reports, studentMap, teacherMap, loading, page, onPageChange,
+}: {
+  reports: ReportRow[];
+  studentMap: Map<string, AbcStudentPanel>;
+  teacherMap: Map<string, Teacher>;
+  loading: boolean;
+  page: number;
+  onPageChange: (p: number) => void;
+}) {
+  const [abierto, setAbierto] = useState<string | null>(null);
+
+  // Las fichas que se leen en la ventana: las del listado, con las siglas y quién registró ya resueltos
+  const fichas: FichaRegistroData[] = useMemo(
+    () =>
+      reports.map((r) => {
+        const alumno = studentMap.get(r.studentId);
+        const profe = r.teacherId ? teacherMap.get(r.teacherId) : undefined;
+        return {
+          id: r.id,
+          siglas: alumno?.siglas ?? '—',
+          clase: alumno?.clase ?? '',
+          reportDate: r.reportDate,
+          registradoPor: profe ? `${profe.firstName} ${profe.lastName}`.trim() : (r.otherTeacherName ?? 'Desconocido'),
+          context: r.context,
+          contextNote: r.contextNote,
+          timeSlot: r.timeSlot,
+          presentPeople: r.presentPeople ?? [],
+          presentNames: r.presentNames,
+          behaviors: r.behaviors ?? [],
+          involvedWith: r.involvedWith,
+          situationDescription: r.situationDescription,
+          antecedents: r.antecedents,
+          consequences: r.consequences,
+          redirectActions: r.redirectActions,
+          reasons: r.reasons ?? [],
+          reasonOther: r.reasonOther,
+          effectivenessRating: r.effectivenessRating,
+          comments: r.comments,
+          createdAt: r.createdAt,
+        };
+      }),
+    [reports, studentMap, teacherMap],
+  );
+
+  return (
+    <div className="space-y-3">
+      {loading ? (
+        <SkeletonRows n={6} />
+      ) : reports.length === 0 ? (
+        // Con 20 justos, «Siguiente» lleva a una página vacía: ahí no es que no haya registros.
+        <Vacio titulo={page > 1 ? 'No hay más registros.' : 'Sin registros para estos filtros.'} />
+      ) : (
+        <ul className={cn(claseTarjeta, 'divide-y divide-zinc-100 overflow-hidden dark:divide-zinc-800')}>
+          {reports.map((r) => {
+            const student = studentMap.get(r.studentId);
+            const behaviors = r.behaviors ?? [];
+            return (
+              <li key={r.id}>
+                <button
+                  type="button"
+                  onClick={() => setAbierto(r.id)}
+                  className="flex w-full cursor-pointer items-center gap-4 px-5 py-3.5 text-left outline-none transition-colors hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset dark:hover:bg-zinc-800/50"
+                >
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-sm font-bold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                    {student?.siglas?.charAt(0) ?? '?'}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                        {student?.siglas ?? '—'}
+                      </span>
+                      <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                        {label(CONTEXTS, r.context)} · {label(TIME_SLOTS, r.timeSlot)}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {behaviors.slice(0, 3).map((b) => (
+                        <Etiqueta key={b}>{label(BEHAVIORS, b)}</Etiqueta>
+                      ))}
+                      {behaviors.length > 3 && (
+                        <span className="text-xs text-zinc-500 dark:text-zinc-400">+{behaviors.length - 3}</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-xs font-medium whitespace-nowrap text-zinc-600 tabular-nums dark:text-zinc-300">
+                      {format(parseISO(r.reportDate), "d MMM", { locale: es })}
+                    </p>
+                    <p className="text-xs text-zinc-500 capitalize dark:text-zinc-400">
+                      {format(parseISO(r.reportDate), 'EEE', { locale: es })}
+                    </p>
+                  </div>
+                  <ChevronRight aria-hidden className="size-4 shrink-0 text-zinc-400" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <FichaRegistroModal fichas={fichas} abierto={abierto} onCambiar={setAbierto} />
+
+      {/* Con todo en una página, los dos botones apagados solo estorban. */}
+      {(page > 1 || reports.length >= 20) && (
+        <div className="flex items-center justify-center gap-3">
+          <Button variant="outline" size="sm" onClick={() => onPageChange(Math.max(1, page - 1))} disabled={page === 1}>
+            Anterior
+          </Button>
+          <span className="text-sm text-zinc-500 tabular-nums dark:text-zinc-400">Página {page}</span>
+          <Button variant="outline" size="sm" onClick={() => onPageChange(page + 1)} disabled={loading || reports.length < 20}>
+            Siguiente
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}

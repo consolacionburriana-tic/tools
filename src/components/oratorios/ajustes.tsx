@@ -74,12 +74,16 @@ export function Ajustes({ e }: { e: Estado }) {
               >
                 <span aria-hidden className="text-2xl">{t.emoji}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-medium">
+                  <span className="block font-medium break-words">
                     {t.nombre}
                     {!t.activo && <span className="ml-2 text-sm font-normal text-zinc-500">· inactivo</span>}
                   </span>
-                  <span className="block truncate text-xs text-zinc-500">
-                    {t.cantidad} {FRECUENCIA_LABELS[t.frecuencia]} · {t.clases?.length ? `${t.clases.length} clases` : t.etapas.map((x) => ETAPA_LABELS[x]).join(' + ') || '—'} · aviso {t.avisoDias} días antes ·{' '}
+                  <span className="block text-xs text-zinc-500">
+                    {t.cantidad} {FRECUENCIA_LABELS[t.frecuencia]} ·{' '}
+                    {t.clases?.length
+                      ? `${t.clases.length} ${t.clases.length === 1 ? 'clase' : 'clases'}`
+                      : t.etapas.map((x) => ETAPA_LABELS[x]).join(' + ') || '—'}{' '}
+                    · {t.avisoDias === 0 ? 'aviso el mismo día' : `aviso ${t.avisoDias} ${t.avisoDias === 1 ? 'día' : 'días'} antes`} ·{' '}
                     {t.calendarioId ? 'con calendario' : 'sin calendario'}
                   </span>
                 </span>
@@ -125,7 +129,7 @@ export function Ajustes({ e }: { e: Estado }) {
         <h2 className="text-base font-semibold">Qué le llega al profe y cuándo</h2>
         <div className={cn(claseTarjeta, 'space-y-1 p-3 text-sm')}>
           <p>
-            <b>Al confirmar</b> · con «Confirmar y enviar invitación», Google manda la invitación al profe y con ella te confirma (✅ verde en la app). Con «Solo confirmar», el evento aparece en su calendario sin correo.
+            <b>Al confirmar</b> · con «Confirmar y enviar invitación», Google manda la invitación al profe y con ella te confirma (sale «Aceptada» en verde). Con «Solo confirmar», el evento aparece en su calendario sin correo.
           </p>
           <p>
             <b>3, 7 o 10 días antes</b> (por defecto {diasAviso}, según el tipo) · sale tu correo con tu texto. También puedes mandarlo ya con 📨 en Sesiones.
@@ -235,7 +239,7 @@ function EditorTipo({ e, tipo, onClose }: { e: Estado; tipo: TipoMomento | null;
             <Input id="ora-tipo-correo" value={f.nombreCorreo} onChange={(ev) => set('nombreCorreo', ev.target.value)} placeholder={f.nombre.toLowerCase()} />
           </Campo>
           <Campo etiqueta="Objetivo" id="ora-tipo-cantidad">
-            <Input id="ora-tipo-cantidad" type="number" min={1} max={20} value={f.cantidad} onChange={(ev) => set('cantidad', Number(ev.target.value) || 1)} />
+            <Input id="ora-tipo-cantidad" type="number" inputMode="numeric" min={1} max={20} value={f.cantidad} onChange={(ev) => set('cantidad', Number(ev.target.value) || 1)} />
           </Campo>
           <Campo etiqueta="por clase" id="ora-tipo-frecuencia" className="col-span-3">
             <Selector id="ora-tipo-frecuencia" value={f.frecuencia} onChange={(ev) => set('frecuencia', ev.target.value as EntradaTipo['frecuencia'])}>
@@ -274,7 +278,7 @@ function EditorTipo({ e, tipo, onClose }: { e: Estado; tipo: TipoMomento | null;
             {!fijas && <p className="text-xs text-zinc-500">{automaticas.length} clases</p>}
           </div>
           <Campo etiqueta="Calendario de Google (id)" id="ora-tipo-calendario" className="col-span-4">
-            <Input id="ora-tipo-calendario" value={f.calendarioId ?? ''} onChange={(ev) => set('calendarioId', ev.target.value || null)} placeholder="c_…@group.calendar.google.com" className="font-mono text-sm sm:text-sm" />
+            <Input id="ora-tipo-calendario" value={f.calendarioId ?? ''} onChange={(ev) => set('calendarioId', ev.target.value || null)} placeholder="c_…@group.calendar.google.com" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="font-mono sm:text-sm" />
           </Campo>
           <Campo etiqueta="Texto extra del correo" id="ora-tipo-texto" className="col-span-4">
             <Textarea id="ora-tipo-texto" value={f.textoCorreo ?? ''} onChange={(ev) => set('textoCorreo', ev.target.value || null)} rows={3} />
@@ -288,7 +292,7 @@ function EditorTipo({ e, tipo, onClose }: { e: Estado; tipo: TipoMomento | null;
             />
           </div>
           <Campo etiqueta="Aviso, días antes" id="ora-tipo-aviso" className="col-span-2">
-            <Input id="ora-tipo-aviso" type="number" min={0} max={60} value={f.avisoDias} onChange={(ev) => set('avisoDias', Number(ev.target.value) || 0)} />
+            <Input id="ora-tipo-aviso" type="number" inputMode="numeric" min={0} max={60} value={f.avisoDias} onChange={(ev) => set('avisoDias', Number(ev.target.value) || 0)} />
           </Campo>
           <div className="col-span-2 flex items-end">
             <Interruptor activo={f.activo} onChange={(v) => set('activo', v)} etiqueta="Activo" />

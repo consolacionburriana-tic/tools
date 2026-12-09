@@ -136,7 +136,9 @@ export function EditorDisponibilidad({ e }: { e: Estado }) {
       else nuevos.push(hueco);
     }
     guardar(nuevos);
-    toast.success(`${deEstaVez.size} horas de tu horario marcadas como óptimas`);
+    toast.success(
+      deEstaVez.size === 1 ? '1 hora de tu horario marcada como óptima' : `${deEstaVez.size} horas de tu horario marcadas como óptimas`,
+    );
   }
 
   // Si se sale con un cambio sin guardar (el guardado espera 0,7 s), el navegador pregunta.
@@ -160,8 +162,10 @@ export function EditorDisponibilidad({ e }: { e: Estado }) {
             </Filtro>
           ))}
         </Filtros>
-        <span role="status" className="ml-auto text-xs text-zinc-500">
-          {estado === 'ok' ? 'Guardado' : 'Guardando…'}
+        {/* Las dos palabras en la misma celda: el ancho es el de la más larga y no baila al guardar. */}
+        <span role="status" className="ml-auto inline-grid text-xs text-zinc-500">
+          <span className={cn('col-start-1 row-start-1', estado !== 'ok' && 'invisible')}>Guardado</span>
+          <span className={cn('col-start-1 row-start-1', estado === 'ok' && 'invisible')}>Guardando…</span>
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -216,7 +220,7 @@ export function EditorDisponibilidad({ e }: { e: Estado }) {
       )}
       {!profeId && <Aviso tono="aviso">{email} no está en la BBDD central de profes: no se puede pintar su horario.</Aviso>}
 
-      <div className="-mx-4 overflow-x-auto px-4">
+      <div className="-mx-4 overflow-x-auto overscroll-x-contain px-4">
         <div className="grid min-w-[560px] gap-1" style={{ gridTemplateColumns: '3.5rem repeat(5, minmax(0, 1fr))' }}>
           <div />
           {[1, 2, 3, 4, 5].map((d) => (

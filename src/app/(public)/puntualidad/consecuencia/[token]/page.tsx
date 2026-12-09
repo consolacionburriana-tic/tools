@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import Image from 'next/image';
 import { consecuenciaPorToken } from '@/lib/puntualidad-server';
+import { hoyEnEspana } from '@/lib/oratorios';
 import { ConsecuenciaForm } from '@/components/puntualidad/consecuencia-form';
 
 export const metadata = {
@@ -15,7 +16,7 @@ export default async function ConsecuenciaTokenPage({ params }: { params: Promis
   const consecuencia = await consecuenciaPorToken(token);
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+    <div className="min-h-dvh bg-zinc-50 dark:bg-zinc-950">
       <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <div className="container mx-auto flex h-14 max-w-xl items-center gap-2.5 px-4">
           <Image src="/logobur.png" alt="" width={24} height={24} className="rounded" />
@@ -28,6 +29,7 @@ export default async function ConsecuenciaTokenPage({ params }: { params: Promis
           <ConsecuenciaForm
             consecuencia={consecuencia}
             endpoint={`/api/puntualidad/consecuencia/${token}`}
+            hoy={hoyEnEspana()}
           />
         ) : (
           <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center dark:border-zinc-700 dark:bg-zinc-900">

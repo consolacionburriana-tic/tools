@@ -157,7 +157,7 @@ export function PanelCalendarios({ iniciales, errorInicial }: { iniciales: Calen
       const r = await post<{ calendarios: number; clases: number; seQuedan: number }>(`${API}/vaciar`, { confirmacion: 'VACIAR' });
       haptic.success();
       toast.success(
-        `Registro vaciado: ${r.calendarios} calendarios y ${r.clases} clases` +
+        `Registro vaciado: ${calendarios(r.calendarios)} y ${r.clases === 1 ? '1 clase' : `${r.clases} clases`}` +
           (r.seQuedan ? ` · se quedan ${r.seQuedan} de clases que siguen en Classroom` : ''),
       );
       await recargar();
@@ -214,7 +214,7 @@ export function PanelCalendarios({ iniciales, errorInicial }: { iniciales: Calen
 
       await recargar();
       haptic.success();
-      toast.success(`Escaneo terminado: ${clases} clases de Classroom`);
+      toast.success(`Escaneo terminado: ${clases === 1 ? '1 clase' : `${clases} clases`} de Classroom`);
     } catch (e) {
       haptic.warning();
       toast.error(e instanceof Error ? e.message : 'El escaneo se ha cortado');
@@ -241,7 +241,9 @@ export function PanelCalendarios({ iniciales, errorInicial }: { iniciales: Calen
       }
       if (fallos) {
         haptic.warning();
-        toast.warning(`${ok} borrados · ${fallos} no se han podido (mira el motivo en cada uno)`);
+        toast.warning(
+          `${ok === 1 ? '1 borrado' : `${ok} borrados`} · ${fallos === 1 ? '1 no se ha podido' : `${fallos} no se han podido`} (mira el motivo en cada uno)`,
+        );
       } else {
         haptic.success();
         toast.success(`${calendarios(ok)} ${ok === 1 ? 'borrado' : 'borrados'}`);
@@ -391,7 +393,7 @@ export function PanelCalendarios({ iniciales, errorInicial }: { iniciales: Calen
           {pestana !== 'borrados' && borrables.length > 0 && (
             <div className="border-b border-zinc-100 px-4 py-1 dark:border-zinc-800">
               <Casilla marcada={borrables.every((c) => seleccion.has(c.id))} onCambio={alternarTodos}>
-                Elegir los {borrables.length} que se ven
+                {borrables.length === 1 ? 'Elegir el único que se ve' : `Elegir los ${borrables.length} que se ven`}
               </Casilla>
             </div>
           )}
@@ -441,13 +443,23 @@ export function PanelCalendarios({ iniciales, errorInicial }: { iniciales: Calen
         palabra="BORRAR"
       >
         <ul className="list-disc space-y-1 pl-5 text-sm text-zinc-700 dark:text-zinc-300">
-          <li>{elegidosConEventos} tienen eventos</li>
+          <li>
+            {elegidosConEventos === 0
+              ? 'Ninguno tiene eventos'
+              : elegidosConEventos === 1
+                ? '1 tiene eventos'
+                : `${elegidosConEventos} tienen eventos`}
+          </li>
           {elegidosConFuturos > 0 && (
-            <li className="text-amber-700 dark:text-amber-400">{elegidosConFuturos} tienen eventos por venir</li>
+            <li className="text-amber-700 dark:text-amber-400">
+              {elegidosConFuturos === 1 ? '1 tiene eventos por venir' : `${elegidosConFuturos} tienen eventos por venir`}
+            </li>
           )}
           {elegidosActivos > 0 && (
             <li className="text-amber-700 dark:text-amber-400">
-              {elegidosActivos} son de clases que siguen activas en Classroom
+              {elegidosActivos === 1
+                ? '1 es de una clase que sigue activa en Classroom'
+                : `${elegidosActivos} son de clases que siguen activas en Classroom`}
             </li>
           )}
         </ul>
@@ -478,7 +490,7 @@ function Fila({ c, marcado, onAlternar }: { c: CalendarioFila; marcado: boolean;
       )}
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-zinc-900 dark:text-zinc-100">
-          <span className="truncate">{nombre}</span>
+          <span className="min-w-0 break-words">{nombre}</span>
           {c.courseSeccion && <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">{c.courseSeccion}</span>}
           {c.curso && <Etiqueta>{c.curso}</Etiqueta>}
           {c.esClassroom && c.courseEstado && (
@@ -487,22 +499,22 @@ function Fila({ c, marcado, onAlternar }: { c: CalendarioFila; marcado: boolean;
             </Estado>
           )}
         </p>
-        <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="mt-0.5 text-xs text-zinc-500 wrap-anywhere dark:text-zinc-400">
           {propietario ?? 'Propietario desconocido'}
           {c.suscriptores > 0 && ` · le sale a ${c.suscriptores} ${c.suscriptores === 1 ? 'persona' : 'personas'}`}
           {c.courseCreadoAt && ` · clase creada el ${fecha(c.courseCreadoAt)}`}
         </p>
         {c.borradoAt && (
-          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="mt-0.5 text-xs text-zinc-500 wrap-anywhere dark:text-zinc-400">
             Borrado el {fecha(c.borradoAt)} por {c.borradoPor}
           </p>
         )}
         {!c.borradoAt && c.borradoError && (
-          <p className="mt-0.5 text-xs text-red-700 dark:text-red-400">No se pudo borrar: {c.borradoError}</p>
+          <p className="mt-0.5 text-xs text-red-700 wrap-anywhere dark:text-red-400">No se pudo borrar: {c.borradoError}</p>
         )}
         {noBorrable && !c.borradoAt && <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-400">{noBorrable}</p>}
         {c.eventos === null && c.eventosError && (
-          <p className="mt-0.5 text-xs text-red-700 dark:text-red-400">No se pudieron contar los eventos: {c.eventosError}</p>
+          <p className="mt-0.5 text-xs text-red-700 wrap-anywhere dark:text-red-400">No se pudieron contar los eventos: {c.eventosError}</p>
         )}
       </div>
       <Eventos c={c} />
@@ -522,10 +534,10 @@ function Eventos({ c }: { c: CalendarioFila }) {
   return (
     <span className="shrink-0 text-right text-xs tabular-nums">
       <span className="block font-semibold text-zinc-800 dark:text-zinc-200">
-        {c.eventos} {c.eventos === 1 ? 'evento' : 'eventos'}
+        {c.eventos.toLocaleString('es-ES')} {c.eventos === 1 ? 'evento' : 'eventos'}
       </span>
       {(c.eventosFuturos ?? 0) > 0 ? (
-        <span className="block text-amber-700 dark:text-amber-400">{c.eventosFuturos} por venir</span>
+        <span className="block text-amber-700 dark:text-amber-400">{c.eventosFuturos?.toLocaleString('es-ES')} por venir</span>
       ) : (
         <span className="block text-zinc-500 dark:text-zinc-400">último {fecha(c.ultimoEventoAt)}</span>
       )}
@@ -538,7 +550,7 @@ function Permisos({ admin, comprobaciones }: { admin: string; comprobaciones: Co
   return (
     <div className="space-y-3 rounded-xl border border-zinc-200 p-3 text-sm dark:border-zinc-700">
       <p className="text-sm text-zinc-500 dark:text-zinc-400">
-        Suplantando a <b className="font-semibold text-zinc-800 dark:text-zinc-200">{admin}</b> (tiene que ser
+        Suplantando a <b className="font-semibold text-zinc-800 wrap-anywhere dark:text-zinc-200">{admin}</b> (tiene que ser
         administrador del dominio; se cambia con <code className="font-mono text-xs">GOOGLE_ADMIN_BUZON</code>)
       </p>
       <ul className="space-y-1.5 text-zinc-700 dark:text-zinc-300">
