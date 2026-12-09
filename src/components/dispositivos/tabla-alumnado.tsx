@@ -25,8 +25,9 @@ import {
 import type { AlumnoDis, AparatoDis, EstadoDis, PanelDispositivos } from '@/lib/dispositivos-server';
 import type { Acciones } from './panel';
 import { COLOR_MODALIDAD, COLOR_SEGURO, normalizar, pedir } from './comun';
-import { buttonVariants } from '@/components/ui/button';
-import { claseCampo } from '@/components/ui/input';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Selector } from '@/components/ui/selector';
 import { Filtro, Filtros } from '@/components/ui/filtro';
 import { Vacio } from '@/components/ui/vacio';
 
@@ -136,14 +137,14 @@ export function TablaAlumnado({
         <label className="relative min-w-[220px] flex-1 sm:max-w-xs">
           <span className="sr-only">Buscar alumno</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-          <input
+          <Input
             type="search"
             enterKeyHint="search"
             autoCorrect="off"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar en todo el alcance…"
-            className={cn(claseCampo, 'pl-9')}
+            className="pl-9"
           />
         </label>
         <Filtros etiqueta="Mostrar">
@@ -448,9 +449,9 @@ function EnBloque({
             <button type="button" className={buttonVariants({ variant: 'outline' })} onClick={() => setConfirmar(false)} disabled={ocupado}>
               Cancelar
             </button>
-            <button type="button" className={buttonVariants()} onClick={() => void aplicar()} disabled={ocupado}>
-              {ocupado && <Loader2 className="h-4 w-4 animate-spin" />} {n === 1 ? 'Sí, a ese' : `Sí, a los ${n}`}
-            </button>
+            <Button onClick={() => void aplicar()} cargando={ocupado}>
+              {n === 1 ? 'Sí, a ese' : `Sí, a los ${n}`}
+            </Button>
           </div>
         </>
       ) : (
@@ -458,10 +459,10 @@ function EnBloque({
           <span className="text-amber-950 dark:text-amber-100">
             <strong>{n}</strong> sin informar en {donde}. A todos:
           </span>
-          <select
+          <Selector
             value={modalidad}
             onChange={(e) => setModalidad(e.target.value as Modalidad | '')}
-            className="h-10 rounded-lg border border-zinc-300 bg-white px-2 dark:border-zinc-700 dark:bg-zinc-950"
+            className="w-auto"
             aria-label="Modalidad para todos"
           >
             <option value="">Elige…</option>
@@ -470,12 +471,12 @@ function EnBloque({
                 {MODALIDAD_LABEL[m]}
               </option>
             ))}
-          </select>
+          </Selector>
           {modalidad && llevaCompra(modalidad) && (
-            <select
+            <Selector
               value={curso}
               onChange={(e) => setCurso(e.target.value)}
-              className="h-10 rounded-lg border border-zinc-300 bg-white px-2 dark:border-zinc-700 dark:bg-zinc-950"
+              className="w-auto"
               aria-label="Curso de compra para todos"
             >
               <option value="">Curso de compra…</option>
@@ -484,7 +485,7 @@ function EnBloque({
                   {c}
                 </option>
               ))}
-            </select>
+            </Selector>
           )}
           <button
             type="button"

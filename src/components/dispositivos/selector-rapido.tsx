@@ -5,13 +5,15 @@
 // la firma— se hace en Dispositivos 1:1, y para eso está el enlace.
 import { useState } from 'react';
 import Link from 'next/link';
-import { ExternalLink, Loader2 } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { academicYearActual } from '@/lib/constants';
 import { cursosDeCompra, esModalidad, llevaCompra, MODALIDAD_LABEL, MODALIDADES, type Modalidad } from '@/lib/dispositivos';
 import { COLOR_MODALIDAD, pedir } from './comun';
+import { Button } from '@/components/ui/button';
+import { Selector } from '@/components/ui/selector';
 
 export interface DispositivoActual {
   modalidad: string;
@@ -80,18 +82,14 @@ export function SelectorRapido({
       {modalidad && llevaCompra(modalidad) && (
         <label className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-zinc-700 dark:text-zinc-300">Curso de compra{modalidad === 'hermano' ? ' (el del hermano)' : ''}</span>
-          <select
-            value={curso}
-            onChange={(e) => setCurso(e.target.value)}
-            className="h-10 rounded-lg border border-zinc-300 bg-white px-2 dark:border-zinc-700 dark:bg-zinc-950"
-          >
+          <Selector value={curso} onChange={(e) => setCurso(e.target.value)} className="w-auto">
             <option value="">No se sabe</option>
             {cursosDeCompra(cursoActual, 8).map((c) => (
               <option key={c} value={c}>
                 {c}
               </option>
             ))}
-          </select>
+          </Selector>
         </label>
       )}
       {modalidad === 'prestado' && (
@@ -116,14 +114,9 @@ export function SelectorRapido({
         </div>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          disabled={!modalidad || ocupado}
-          onClick={() => void guardar()}
-          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-default disabled:opacity-50"
-        >
-          {ocupado && <Loader2 className="h-4 w-4 animate-spin" />} {actual ? 'Cambiar' : 'Guardar'}
-        </button>
+        <Button disabled={!modalidad} cargando={ocupado} onClick={() => void guardar()}>
+          {actual ? 'Cambiar' : 'Guardar'}
+        </Button>
         <Link
           href={`/gestion/dispositivos?vista=alumnado&alumno=${eduStudentId}`}
           className="inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:underline dark:text-blue-300"

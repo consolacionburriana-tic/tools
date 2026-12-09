@@ -4,7 +4,7 @@
 // le presta, la firma, de qué hermano viene, modelo y nº de serie de uno propio, notas) y el
 // historial de lo que ha pasado.
 import { useEffect, useState } from 'react';
-import { History, Loader2 } from 'lucide-react';
+import { History } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
@@ -22,8 +22,9 @@ import {
 import type { AlumnoDis, LineaHistorial, PanelDispositivos } from '@/lib/dispositivos-server';
 import type { Acciones } from './panel';
 import { COLOR_MODALIDAD, cuandoYQuien, pedir } from './comun';
-import { buttonVariants } from '@/components/ui/button';
-import { claseCampo } from '@/components/ui/input';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Selector } from '@/components/ui/selector';
 
 export function FichaEstado({
   alumno: a,
@@ -132,8 +133,7 @@ export function FichaEstado({
           {modalidad === 'hermano' && (
             <label className="block space-y-1.5">
               <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">De qué hermano viene</span>
-              <select
-                className={claseCampo}
+              <Selector
                 value={hermanoId}
                 onChange={(ev) => {
                   setHermanoId(ev.target.value);
@@ -149,7 +149,7 @@ export function FichaEstado({
                     {h.cursoCompra ? ` · comprado ${h.cursoCompra}` : ''}
                   </option>
                 ))}
-              </select>
+              </Selector>
             </label>
           )}
 
@@ -158,14 +158,14 @@ export function FichaEstado({
               <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Curso de compra{modalidad === 'hermano' ? ' (el del hermano)' : ''}
               </span>
-              <select className={claseCampo} value={cursoCompra} onChange={(ev) => setCursoCompra(ev.target.value)}>
+              <Selector value={cursoCompra} onChange={(ev) => setCursoCompra(ev.target.value)}>
                 <option value="">No se sabe todavía</option>
                 {cursosDeCompra(panel.cursoActual, 10).map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
                 ))}
-              </select>
+              </Selector>
               <span className="block text-xs text-zinc-500">
                 {seguro.estado === 'sin_dato'
                   ? 'Sin el curso de compra no se sabe si el seguro sigue en vigor.'
@@ -204,7 +204,7 @@ export function FichaEstado({
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block space-y-1.5">
                   <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">iPad del cole</span>
-                  <select className={claseCampo} value={aparatoId} onChange={(ev) => setAparatoId(ev.target.value)}>
+                  <Selector value={aparatoId} onChange={(ev) => setAparatoId(ev.target.value)}>
                     <option value="">{libres.length ? 'Sin iPad todavía' : 'No hay iPads de sustitución libres'}</option>
                     {libres.map((x) => (
                       <option key={x.id} value={x.id}>
@@ -212,13 +212,13 @@ export function FichaEstado({
                         {x.numeroSerie ? ` · ${x.numeroSerie}` : ''}
                       </option>
                     ))}
-                  </select>
+                  </Selector>
                 </label>
                 <label className="block space-y-1.5">
                   <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                     Firmado el <span className="font-normal text-zinc-500">(opcional)</span>
                   </span>
-                  <input type="date" className={claseCampo} value={firmadoAt} onChange={(ev) => setFirmadoAt(ev.target.value)} />
+                  <Input type="date" value={firmadoAt} onChange={(ev) => setFirmadoAt(ev.target.value)} />
                 </label>
               </div>
               {libres.length === 0 && (
@@ -235,21 +235,21 @@ export function FichaEstado({
                 <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                   Modelo <span className="font-normal text-zinc-500">(opcional)</span>
                 </span>
-                <select className={claseCampo} value={modeloId} onChange={(ev) => setModeloId(ev.target.value)}>
+                <Selector value={modeloId} onChange={(ev) => setModeloId(ev.target.value)}>
                   <option value="">No se sabe</option>
                   {modelos.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.etiqueta}
                     </option>
                   ))}
-                </select>
+                </Selector>
               </label>
               <label className="block space-y-1.5">
                 <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                   Nº de serie <span className="font-normal text-zinc-500">(opcional)</span>
                 </span>
-                <input
-                  className={cn(claseCampo, 'uppercase')}
+                <Input
+                  className="uppercase"
                   autoCapitalize="characters"
                   autoCorrect="off"
                   spellCheck={false}
@@ -266,7 +266,7 @@ export function FichaEstado({
               <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Notas <span className="font-normal text-zinc-500">(opcional)</span>
               </span>
-              <input className={claseCampo} value={notas} onChange={(ev) => setNotas(ev.target.value)} placeholder="Pantalla rajada, funda del cole…" />
+              <Input value={notas} onChange={(ev) => setNotas(ev.target.value)} placeholder="Pantalla rajada, funda del cole…" />
             </label>
           )}
 
@@ -291,9 +291,9 @@ export function FichaEstado({
             <button type="button" className={cn(buttonVariants({ variant: 'outline' }), 'flex-1')} onClick={onCerrar}>
               Cancelar
             </button>
-            <button type="button" className={cn(buttonVariants(), 'flex-1')} onClick={() => void guardar()} disabled={ocupado}>
-              {ocupado && <Loader2 className="h-4 w-4 animate-spin" />} Guardar
-            </button>
+            <Button className="flex-1" onClick={() => void guardar()} cargando={ocupado}>
+              Guardar
+            </Button>
           </div>
 
           <div className="space-y-2 border-t border-zinc-200 pt-4 dark:border-zinc-800">
@@ -301,7 +301,7 @@ export function FichaEstado({
               <History className="h-3.5 w-3.5" /> Historial
             </p>
             {historial === null ? (
-              <p className="text-sm text-zinc-400">Cargando…</p>
+              <p className="text-sm text-zinc-500">Cargando…</p>
             ) : historial.length === 0 ? (
               <p className="text-sm text-zinc-500">Todavía no ha pasado nada.</p>
             ) : (
