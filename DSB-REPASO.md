@@ -14,14 +14,14 @@ arrancada con sesión ni datos para medir con el script.
 ## Pendiente (de lo más diario a lo menos)
 - [x] Sustituciones (gestión, `/sustituciones` y Mis sustituciones)
 - [x] Mi horario y Horarios (móvil, animaciones y criterio: sin cambios que hacer)
-- [ ] Puntualidad (gestión y pública)
+- [x] Puntualidad (gestión y pública)
 - [ ] Tareas y Tableros
-- [ ] Registro ABC (gestión y `/registro-abc`)
+- [x] Registro ABC (gestión y `/registro-abc`)
 - [ ] Evaluaciones (gestión y encuesta)
 - [ ] Salidas (gestión y familias)
 - [ ] Licencias (gestión, familias y cobro)
-- [ ] Inventario y Dispositivos
+- [x] Inventario y Dispositivos
 - [ ] Banco de libros
 - [ ] Nouvinguts, Alumnado, Profes, Cuaderno
-- [ ] Calendarios, Oratorios, Números, Educamos, Autoasm, Cuentas
+- [ ] Calendarios, Oratorios, Números, Educamos, Autoasm, Cuentas (hechos Oratorios y Números; Calendarios a medias)
 - [ ] Ajustes, Usuarios, Diseño
