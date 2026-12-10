@@ -188,8 +188,12 @@ function GrupoTarjeta({ grupo, setGrupos, personas }: { grupo: GrupoVista; setGr
               icono={<Trash2 aria-hidden />}
               pregunta={
                 <>
-                  ¿Borrar el grupo {grupo.nombre}? Sus {grupo.miembros.length} personas pierden los módulos que les daba (lo
-                  de su rol y lo dado a mano se queda).
+                  ¿Borrar el grupo {grupo.nombre}?{' '}
+                  {grupo.miembros.length === 0
+                    ? 'No tiene a nadie dentro.'
+                    : grupo.miembros.length === 1
+                      ? 'La persona que está dentro pierde los módulos que le daba (lo de su rol y lo dado a mano se queda).'
+                      : `Sus ${grupo.miembros.length} personas pierden los módulos que les daba (lo de su rol y lo dado a mano se queda).`}
                 </>
               }
               confirmar="Sí, borrar el grupo"
@@ -237,15 +241,17 @@ function GrupoTarjeta({ grupo, setGrupos, personas }: { grupo: GrupoVista; setGr
                 .map(({ email, nombre }) => (
                   <li
                     key={email}
-                    className="inline-flex h-10 items-center gap-1 rounded-full bg-zinc-100 pl-3.5 text-sm text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
+                    className="inline-flex min-h-10 max-w-full items-center gap-1 rounded-full bg-zinc-100 pl-3.5 text-sm text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
                   >
-                    <span title={email}>{nombre ?? email}</span>
+                    <span title={email} className="min-w-0 wrap-anywhere">
+                      {nombre ?? email}
+                    </span>
                     <button
                       type="button"
                       disabled={guardando}
                       onClick={() => void miembro(email, false)}
                       aria-label={`Sacar a ${nombre ?? email} del grupo`}
-                      className="inline-flex size-10 items-center justify-center rounded-full text-zinc-500 outline-none hover:text-red-600 focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-zinc-400 dark:hover:text-red-300"
+                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-zinc-500 outline-none hover:text-red-600 focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-zinc-400 dark:hover:text-red-300"
                     >
                       <X aria-hidden className="h-4 w-4" />
                     </button>
@@ -274,6 +280,7 @@ function GrupoTarjeta({ grupo, setGrupos, personas }: { grupo: GrupoVista; setGr
                       type="button"
                       variant="suave"
                       size="sm"
+                      partir
                       disabled={guardando}
                       onClick={() => {
                         void miembro(p.email, true);

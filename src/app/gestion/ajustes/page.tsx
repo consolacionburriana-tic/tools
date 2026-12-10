@@ -57,7 +57,7 @@ export default async function AjustesPage() {
           </p>
           <JefaturasForm inicial={jefes} candidatos={candidatos} />
           {metaJefaturas.updatedAt && (
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs wrap-anywhere text-zinc-500 dark:text-zinc-400">
               Último cambio: {metaJefaturas.updatedAt.toLocaleString('es-ES', { timeZone: 'Europe/Madrid' })}
               {metaJefaturas.updatedByEmail && ` · ${metaJefaturas.updatedByEmail}`}
             </p>
@@ -73,7 +73,7 @@ export default async function AjustesPage() {
               <div key={a.nombre} className="flex flex-col gap-1.5 px-4 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{a.nombre}</p>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400">{a.valor}</p>
+                  <p className="text-sm break-words text-zinc-600 dark:text-zinc-400">{a.valor}</p>
                   {a.nota && <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{a.nota}</p>}
                 </div>
                 <div className="flex shrink-0 flex-col items-start gap-1 sm:items-end">
@@ -136,7 +136,7 @@ export default async function AjustesPage() {
           </p>
           <AjustesIAForm inicial={{ activado: ia.activado, modelo: ia.modelo, contexto: ia.contexto }} hayClave={hayClaveIA()} huella={huellaClaveIA()} />
           {ia.updatedAt && (
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs wrap-anywhere text-zinc-500 dark:text-zinc-400">
               Último cambio: {ia.updatedAt.toLocaleString('es-ES', { timeZone: 'Europe/Madrid' })}
               {ia.updatedByEmail && ` · ${ia.updatedByEmail}`}
             </p>

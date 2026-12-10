@@ -146,7 +146,11 @@ export function AjustesIAForm({
         />
       </label>
 
-      {prueba && <Aviso tono={prueba.ok ? 'ok' : 'error'}>{prueba.texto}</Aviso>}
+      {prueba && (
+        <Aviso tono={prueba.ok ? 'ok' : 'error'}>
+          <span className="wrap-anywhere">{prueba.texto}</span>
+        </Aviso>
+      )}
 
       <div className="flex flex-wrap items-center justify-end gap-3">
         <Button

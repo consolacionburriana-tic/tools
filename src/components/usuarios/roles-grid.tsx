@@ -198,11 +198,11 @@ export function RolesGrid({
             >
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                  <p className="text-sm font-medium wrap-anywhere text-zinc-900 dark:text-zinc-100">
                     {f.nombre ?? f.email}
                     {f.email === miEmail && <span className="ml-1 text-xs text-zinc-500">(tú)</span>}
                   </p>
-                  <p className="truncate text-xs text-zinc-500">
+                  <p className="text-xs wrap-anywhere text-zinc-500">
                     {f.email}
                     {susGrupos.length > 0 && (
                       <span className="text-indigo-700 dark:text-indigo-300"> · {susGrupos.join(', ')}</span>
