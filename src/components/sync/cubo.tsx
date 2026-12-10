@@ -43,7 +43,11 @@ export function Cubo({
             vacio ? 'text-zinc-500 dark:text-zinc-400' : 'text-zinc-900 dark:text-zinc-100',
           )}
         >
-          {icono && <span className="text-zinc-500 dark:text-zinc-400">{icono}</span>}
+          {icono && (
+            <span aria-hidden className="text-zinc-500 dark:text-zinc-400">
+              {icono}
+            </span>
+          )}
           {titulo}
           <span className="font-mono text-sm text-zinc-500 tabular-nums dark:text-zinc-400">{n}</span>
         </span>
