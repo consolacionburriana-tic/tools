@@ -210,7 +210,11 @@ export function RolesGrid({
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1">
-                  {guardando === f.email && <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-400" />}
+                  {/* La ruedecita tiene su hueco siempre: al guardar no empuja los chips de rol. */}
+                  <Loader2
+                    aria-hidden
+                    className={`h-3.5 w-3.5 animate-spin text-zinc-400 ${guardando === f.email ? '' : 'invisible'}`}
+                  />
                   {f.bloqueado ? (
                     <>
                       <Estado tono="error">Sin acceso</Estado>
