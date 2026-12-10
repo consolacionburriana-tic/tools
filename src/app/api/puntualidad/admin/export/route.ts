@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { isGuardResponse, requireModule } from '@/lib/auth-guards';
 import { alcanceClases, listarRetrasos } from '@/lib/puntualidad-server';
 import { csvRetrasos } from '@/lib/puntualidad-exports';
+import { hoyEnEspana } from '@/lib/oratorios';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,11 +15,12 @@ export async function GET(request: Request) {
       {
         desde: searchParams.get('desde') ?? undefined,
         hasta: searchParams.get('hasta') ?? undefined,
+        soloNoJustificados: searchParams.get('sinJustificar') === '1',
         clases: await alcanceClases(guard),
       },
       5000,
     );
-    const hoy = new Date().toISOString().slice(0, 10);
+    const hoy = hoyEnEspana();
     return new NextResponse(csvRetrasos(filas), {
       headers: {
         'Content-Type': 'text/csv; charset=utf-8',

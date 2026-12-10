@@ -12,6 +12,7 @@ import { Etiqueta } from '@/components/ui/etiqueta';
 import { Rotulo } from '@/components/ui/rotulo';
 import { Tarjeta, TarjetaCabecera, TarjetaCuerpo, claseTarjeta } from '@/components/ui/tarjeta';
 import { Vacio } from '@/components/ui/vacio';
+import { hoyEnEspana } from '@/lib/oratorios';
 
 export const metadata = { title: 'Ficha de puntualidad · Tools Consolación' };
 
@@ -57,7 +58,7 @@ export default async function FichaAlumnoPage({ params }: { params: Promise<{ id
     redirect('/gestion/puntualidad');
   }
 
-  const hoy = format(new Date(), 'yyyy-MM-dd');
+  const hoy = hoyEnEspana();
   const historial = await historialAlumno(id, hoy);
   if (!historial) notFound();
 

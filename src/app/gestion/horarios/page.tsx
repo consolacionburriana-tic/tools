@@ -20,6 +20,7 @@ import { EsqueletoRejilla } from '@/components/horarios/esqueleto';
 import { Navegador } from '@/components/horarios/navegador';
 import { Selector } from '@/components/horarios/selector';
 import { SelectorPeriodo } from '@/components/horarios/selector-periodo';
+import { hoyEnEspana } from '@/lib/oratorios';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +37,7 @@ export default async function HorariosPage({
   // periodos a Neon, así que eran dos viajes (~300 ms) para la misma fila.
   const periodos = await getPeriodos();
   const periodo =
-    periodos.find((p) => p.id === sp.periodo) ?? elegirPeriodoVigente(periodos, new Date().toISOString().slice(0, 10));
+    periodos.find((p) => p.id === sp.periodo) ?? elegirPeriodoVigente(periodos, hoyEnEspana());
 
   if (!periodo) {
     return (

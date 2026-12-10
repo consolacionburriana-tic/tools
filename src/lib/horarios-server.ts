@@ -1139,7 +1139,7 @@ export async function getPeriodos(): Promise<PeriodoListado[]> {
 }
 
 /** El periodo que manda una fecha; si no hay ninguno, el ordinario más reciente. */
-export async function getPeriodoVigente(iso = new Date().toISOString().slice(0, 10)): Promise<PeriodoListado | null> {
+export async function getPeriodoVigente(iso = hoyEnEspana()): Promise<PeriodoListado | null> {
   return elegirPeriodoVigente(await getPeriodos(), iso);
 }
 
