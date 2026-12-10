@@ -19,9 +19,9 @@ arrancada con sesión ni datos para medir con el script.
 - [x] Registro ABC (gestión y `/registro-abc`)
 - [ ] Evaluaciones (gestión y encuesta)
 - [ ] Salidas (gestión y familias)
-- [ ] Licencias (gestión, familias y cobro)
+- [x] Licencias (gestión, familias y cobro)
 - [x] Inventario y Dispositivos
-- [ ] Banco de libros
+- [x] Banco de libros
 - [ ] Nouvinguts, Alumnado, Profes, Cuaderno
 - [ ] Calendarios, Oratorios, Números, Educamos, Autoasm, Cuentas (hechos Oratorios y Números; Calendarios a medias)
 - [ ] Ajustes, Usuarios, Diseño
