@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
+import { plural } from '@/lib/texto';
 import { ESTADO_LABEL, type EstadoFila } from '@/lib/cuentas';
 import { Button } from '@/components/ui/button';
 import { copiarTexto } from '@/components/ui/copiable';
@@ -85,9 +86,9 @@ export function haceTiempo(s: string | null, ahora = Date.now()): string {
   const horas = min / 60;
   if (horas < 24) return `hace ${Math.round(horas)} h`;
   const dias = horas / 24;
-  if (dias < 45) return `hace ${Math.round(dias)} días`;
+  if (dias < 45) return `hace ${plural(Math.round(dias), 'día', 'días')}`;
   const meses = dias / 30.4;
-  if (meses < 24) return `hace ${Math.round(meses)} meses`;
+  if (meses < 24) return `hace ${plural(Math.round(meses), 'mes', 'meses')}`;
   return `hace ${Math.round(meses / 12)} años`;
 }
 

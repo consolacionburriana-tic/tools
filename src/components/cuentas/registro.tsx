@@ -86,8 +86,8 @@ export function Registro() {
                     <b className="font-medium">{ACCION_LABEL[e.accion] ?? e.accion}</b>{' '}
                     <span className="font-mono text-xs break-all">{e.objetivo}</span>
                   </p>
-                  {e.detalle && <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">{e.detalle}</p>}
-                  {e.error && <p className="text-xs text-red-700 dark:text-red-400">{e.error}</p>}
+                  {e.detalle && <p className="text-xs wrap-anywhere text-zinc-500 dark:text-zinc-400">{e.detalle}</p>}
+                  {e.error && <p className="text-xs wrap-anywhere text-red-700 dark:text-red-400">{e.error}</p>}
                 </div>
                 <p className="shrink-0 text-right text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
                   {fechaHora(e.at)}

@@ -154,7 +154,7 @@ function DialogoGrupos({ coberturaId, onCerrar }: { coberturaId: string; onCerra
                             </span>
                           )}
                         </span>
-                        <span className="block truncate font-mono text-xs text-zinc-500 dark:text-zinc-400">{g.email}</span>
+                        <span className="block font-mono text-xs wrap-anywhere text-zinc-500 dark:text-zinc-400">{g.email}</span>
                         {g.bloqueado && <span className="mt-0.5 block text-xs text-zinc-500 dark:text-zinc-400">{g.bloqueado}</span>}
                       </span>
                     </label>

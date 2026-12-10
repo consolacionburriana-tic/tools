@@ -925,7 +925,7 @@ function Linea({ etiqueta, children }: { etiqueta: string; children: React.React
   return (
     <div className="flex min-w-0 items-baseline justify-between gap-2 py-0.5">
       <span className="shrink-0 text-xs text-zinc-500 dark:text-zinc-400">{etiqueta}</span>
-      <span className="min-w-0 truncate px-1.5 py-1 text-right text-sm text-zinc-800 dark:text-zinc-100">{children}</span>
+      <span className="min-w-0 px-1.5 py-1 text-right text-sm wrap-anywhere text-zinc-800 dark:text-zinc-100">{children}</span>
     </div>
   );
 }
