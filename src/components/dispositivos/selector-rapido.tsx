@@ -7,11 +7,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { academicYearActual } from '@/lib/constants';
 import { cursosDeCompra, esModalidad, llevaCompra, MODALIDAD_LABEL, MODALIDADES, type Modalidad } from '@/lib/dispositivos';
-import { COLOR_MODALIDAD, pedir } from './comun';
+import { pedir } from './comun';
+import { Segmentado } from '@/components/ui/segmentado';
 import { Button } from '@/components/ui/button';
 import { Selector } from '@/components/ui/selector';
 
@@ -60,25 +60,13 @@ export function SelectorRapido({
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {MODALIDADES.map((m) => (
-          <button
-            key={m}
-            type="button"
-            aria-pressed={modalidad === m}
-            onClick={() => {
-              haptic.tap();
-              setModalidad(m);
-            }}
-            className={cn(
-              'h-11 cursor-pointer rounded-xl border text-sm transition-colors',
-              modalidad === m ? cn(COLOR_MODALIDAD[m], 'font-semibold') : 'border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800',
-            )}
-          >
-            {MODALIDAD_LABEL[m]}
-          </button>
-        ))}
-      </div>
+      <Segmentado
+        etiqueta="Cómo tiene el iPad"
+        lleno
+        valor={modalidad}
+        onChange={setModalidad}
+        opciones={MODALIDADES.map((m) => ({ valor: m, etiqueta: MODALIDAD_LABEL[m] }))}
+      />
       {modalidad && llevaCompra(modalidad) && (
         <label className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-zinc-700 dark:text-zinc-300">Curso de compra{modalidad === 'hermano' ? ' (el del hermano)' : ''}</span>
@@ -93,25 +81,15 @@ export function SelectorRapido({
         </label>
       )}
       {modalidad === 'prestado' && (
-        <div className="flex flex-wrap gap-2">
-          {[
-            { v: true, t: 'Se lo lleva a casa' },
-            { v: false, t: 'Se queda en el cole' },
-          ].map((o) => (
-            <button
-              key={o.t}
-              type="button"
-              aria-pressed={aCasa === o.v}
-              onClick={() => setACasa(o.v)}
-              className={cn(
-                'h-10 cursor-pointer rounded-lg border px-3 text-sm',
-                aCasa === o.v ? 'border-zinc-900 bg-zinc-100 font-semibold dark:border-zinc-100 dark:bg-zinc-800' : 'border-zinc-300 dark:border-zinc-700',
-              )}
-            >
-              {o.t}
-            </button>
-          ))}
-        </div>
+        <Segmentado
+          etiqueta="Dónde está el iPad"
+          valor={aCasa ? 'casa' : 'cole'}
+          onChange={(v) => setACasa(v === 'casa')}
+          opciones={[
+            { valor: 'casa', etiqueta: 'Se lo lleva a casa' },
+            { valor: 'cole', etiqueta: 'Se queda en el cole' },
+          ]}
+        />
       )}
       <div className="flex flex-wrap items-center gap-3">
         <Button disabled={!modalidad} cargando={ocupado} onClick={() => void guardar()}>

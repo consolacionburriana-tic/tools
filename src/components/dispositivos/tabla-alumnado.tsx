@@ -20,12 +20,15 @@ import {
   seguroDe,
   TEXTO_SEGURO,
   USO_SUSTITUCION,
+  type EstadoSeguro,
   type Modalidad,
 } from '@/lib/dispositivos';
 import type { AlumnoDis, AparatoDis, EstadoDis, PanelDispositivos } from '@/lib/dispositivos-server';
 import type { Acciones } from './panel';
-import { COLOR_MODALIDAD, COLOR_SEGURO, normalizar, pedir } from './comun';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { normalizar, pedir } from './comun';
+import { Button } from '@/components/ui/button';
+import { Estado, type TonoEstado } from '@/components/ui/estado';
+import { Segmentado } from '@/components/ui/segmentado';
 import { Input } from '@/components/ui/input';
 import { Selector } from '@/components/ui/selector';
 import { Filtro, Filtros } from '@/components/ui/filtro';
@@ -42,6 +45,13 @@ const FILTRO_LABEL: Record<FiltroAlumnado, string> = {
   hermano: 'De hermano',
   vencido: 'Seguro vencido',
   falta: 'Falta un dato',
+};
+
+const TONO_SEGURO: Record<EstadoSeguro, TonoEstado> = {
+  vigente: 'ok',
+  ultimo: 'info',
+  vencido: 'aviso',
+  sin_dato: 'aviso',
 };
 
 function claveDe(a: { curso: string; letra: string | null }) {
@@ -74,7 +84,6 @@ export function TablaAlumnado({
   const [busca, setBusca] = useState('');
 
   function elegirClase(c: string) {
-    haptic.tap();
     setClase(c);
     try {
       document.cookie = `${COOKIE_CLASE}=${encodeURIComponent(c)}; path=/gestion/dispositivos; samesite=lax`;
@@ -122,16 +131,16 @@ export function TablaAlumnado({
   return (
     <div className="space-y-4">
       {/* Clases: un carril fijo, como en Alumnado. */}
-      <div className="flex flex-wrap gap-1.5">
-        <BotonClase activo={!clase} onClick={() => elegirClase('')}>
+      <Filtros etiqueta="Clase" className="gap-1.5">
+        <Filtro activo={!clase} onClick={() => elegirClase('')}>
           Todas
-        </BotonClase>
+        </Filtro>
         {clases.map(([k, label]) => (
-          <BotonClase key={k} activo={clase === k} onClick={() => elegirClase(k)}>
+          <Filtro key={k} activo={clase === k} onClick={() => elegirClase(k)}>
             {label}
-          </BotonClase>
+          </Filtro>
         ))}
-      </div>
+      </Filtros>
 
       <div className="flex flex-wrap items-center gap-2">
         <label className="relative min-w-[220px] flex-1 sm:max-w-xs">
@@ -198,23 +207,6 @@ export function TablaAlumnado({
   );
 }
 
-function BotonClase({ activo, onClick, children }: { activo: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        'h-10 cursor-pointer rounded-lg border px-3 text-sm whitespace-nowrap',
-        activo
-          ? 'border-zinc-900 bg-zinc-900 font-semibold text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
-          : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300',
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
 function Fila({
   alumno: a,
   delCole,
@@ -234,7 +226,6 @@ function Fila({
 
   function elegir(m: Modalidad) {
     if (e?.modalidad === m) return acciones.abrirFicha(a.id);
-    haptic.tap();
     void acciones.guardar({ eduStudentId: a.id, modalidad: m }).then((ok) => {
       // Prestado sin iPad todavía: se abre la ficha para elegir cuál.
       if (ok && m === 'prestado') acciones.abrirFicha(a.id);
@@ -243,7 +234,11 @@ function Fila({
 
   return (
     <div className="flex flex-col gap-2.5 border-b border-zinc-100 px-4 py-3 last:border-b-0 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_84px] lg:items-center lg:gap-4 dark:border-zinc-800">
-      <button type="button" onClick={() => acciones.abrirFicha(a.id)} className="min-w-0 cursor-pointer text-left">
+      <button
+        type="button"
+        onClick={() => acciones.abrirFicha(a.id)}
+        className="-mx-1 min-h-10 min-w-0 cursor-pointer rounded-lg px-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
         <span className="block font-medium break-words text-zinc-900 hover:underline dark:text-zinc-100">{a.nombre}</span>
         <span className="block text-xs break-words text-zinc-500">
           {conClase ? `${a.clase} · ` : ''}iPad
@@ -251,26 +246,15 @@ function Fila({
         </span>
       </button>
 
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`Cómo tiene el iPad ${a.nombre}`}>
-        {MODALIDADES.map((m) => (
-          <button
-            key={m}
-            type="button"
-            disabled={ocupado}
-            onClick={() => elegir(m)}
-            aria-pressed={e?.modalidad === m}
-            className={cn(
-              'h-11 cursor-pointer rounded-lg border px-3 text-sm disabled:cursor-wait',
-              e?.modalidad === m
-                ? cn(COLOR_MODALIDAD[m], 'font-semibold')
-                : e
-                  ? 'border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
-                  : 'border-dashed border-amber-500 bg-amber-50/60 text-zinc-700 hover:bg-amber-50 dark:bg-amber-500/5 dark:text-zinc-300',
-            )}
-          >
-            {MODALIDAD_LABEL[m]}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {/* Tocar la que ya tiene abre la ficha. Sin informar, ninguna elegida. */}
+        <Segmentado
+          etiqueta={`Cómo tiene el iPad ${a.nombre}`}
+          valor={e?.modalidad ?? null}
+          disabled={ocupado}
+          onChange={elegir}
+          opciones={MODALIDADES.map((m) => ({ valor: m, etiqueta: MODALIDAD_LABEL[m] }))}
+        />
         {/* Siempre en su sitio (invisible si no guarda): los botones no se recolocan al tocar. */}
         <Loader2 aria-hidden className={cn('h-4 w-4 text-zinc-500', ocupado ? 'animate-spin' : 'invisible')} />
       </div>
@@ -310,43 +294,29 @@ function Detalle({
   if (e.modalidad === 'casa') return <span className="text-sm text-zinc-500">Comprado fuera del cole</span>;
 
   if (e.modalidad === 'prestado') {
-    const boton = (aCasa: boolean, label: string) => (
-      <button
-        type="button"
-        onClick={() => {
-          if (Boolean(e.aCasa) === aCasa) return;
-          haptic.tap();
-          void acciones.guardar({ eduStudentId: a.id, modalidad: 'prestado', aCasa });
-        }}
-        aria-pressed={Boolean(e.aCasa) === aCasa}
-        className={cn(
-          'h-10 cursor-pointer rounded-md px-3 text-sm',
-          Boolean(e.aCasa) === aCasa
-            ? 'bg-zinc-900 font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900'
-            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',
-        )}
-      >
-        {label}
-      </button>
-    );
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-800">
-          {boton(true, 'A casa')}
-          {boton(false, 'En el cole')}
-        </div>
-        <button
-          type="button"
+        <Segmentado
+          etiqueta={`Dónde está el iPad de ${a.nombre}`}
+          valor={e.aCasa ? 'casa' : 'cole'}
+          onChange={(v) => {
+            const aCasa = v === 'casa';
+            if (Boolean(e.aCasa) === aCasa) return;
+            void acciones.guardar({ eduStudentId: a.id, modalidad: 'prestado', aCasa });
+          }}
+          opciones={[
+            { valor: 'casa', etiqueta: 'A casa' },
+            { valor: 'cole', etiqueta: 'En el cole' },
+          ]}
+        />
+        <Button
+          variant={delCole ? 'suave' : 'outline'}
+          size="sm"
+          className={cn(!delCole && 'border-dashed border-amber-500 text-amber-900 dark:border-amber-500 dark:text-amber-200')}
           onClick={() => acciones.abrirFicha(a.id)}
-          className={cn(
-            'h-10 cursor-pointer rounded-lg px-3 text-sm font-semibold',
-            delCole
-              ? 'bg-blue-50 text-blue-800 dark:bg-blue-500/15 dark:text-blue-200'
-              : 'border border-dashed border-amber-500 bg-amber-50 text-amber-900 dark:bg-amber-500/10 dark:text-amber-200',
-          )}
         >
           {delCole ? delCole.codigo : '¿Qué iPad?'}
-        </button>
+        </Button>
       </div>
     );
   }
@@ -356,19 +326,16 @@ function Detalle({
   const hermano = e.modalidad === 'hermano' ? a.hermanos.find((h) => h.id === e.hermanoId) : undefined;
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <label className="sr-only" htmlFor={`compra-${a.id}`}>
-        Curso de compra de {a.nombre}
-      </label>
-      <select
-        id={`compra-${a.id}`}
+      <Selector
+        aria-label={`Curso de compra de ${a.nombre}`}
         value={e.cursoCompra ?? ''}
         onChange={(ev) => {
           haptic.tap();
           void acciones.guardar({ eduStudentId: a.id, modalidad: e.modalidad, cursoCompra: ev.target.value || null });
         }}
         className={cn(
-          'h-10 cursor-pointer rounded-lg border bg-white px-2 text-sm dark:bg-zinc-950',
-          e.cursoCompra ? 'border-zinc-300 dark:border-zinc-700' : 'border-dashed border-amber-500 text-amber-900 dark:text-amber-200',
+          'w-auto',
+          !e.cursoCompra && '[&_select]:border-dashed [&_select]:border-amber-500 [&_select]:text-amber-900 dark:[&_select]:text-amber-200',
         )}
       >
         <option value="">¿Curso de compra?</option>
@@ -377,16 +344,16 @@ function Detalle({
             {c}
           </option>
         ))}
-      </select>
+      </Selector>
       {seguro.estado !== 'sin_dato' && (
-        <span className={cn('rounded-md px-2 py-1 text-xs', COLOR_SEGURO[seguro.estado])}>
+        <Estado tono={TONO_SEGURO[seguro.estado]}>
           {seguro.estado === 'vigente' ? `seguro hasta ${seguro.hasta}` : TEXTO_SEGURO[seguro.estado]}
-        </span>
+        </Estado>
       )}
       {e.modalidad === 'hermano' && (
-        <button type="button" onClick={() => acciones.abrirFicha(a.id)} className="inline-flex min-h-10 cursor-pointer items-center text-xs text-teal-700 underline dark:text-teal-300">
+        <Button variant="ghost" size="sm" onClick={() => acciones.abrirFicha(a.id)}>
           {hermano ? `de ${hermano.nombre.split(' ')[0]}` : '¿de quién?'}
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -444,9 +411,9 @@ function EnBloque({
             ¿{texto} {n === 1 ? 'al único' : `a los ${n}`} sin informar de {donde}?
           </span>
           <div className="ml-auto flex gap-2">
-            <button type="button" className={buttonVariants({ variant: 'outline' })} onClick={() => setConfirmar(false)} disabled={ocupado}>
+            <Button variant="outline" onClick={() => setConfirmar(false)} disabled={ocupado}>
               Cancelar
-            </button>
+            </Button>
             <Button onClick={() => void aplicar()} cargando={ocupado}>
               {n === 1 ? 'Sí, a ese' : `Sí, a los ${n}`}
             </Button>
@@ -485,9 +452,10 @@ function EnBloque({
               ))}
             </Selector>
           )}
-          <button
-            type="button"
-            className={cn(buttonVariants({ variant: 'outline' }), 'ml-auto h-10')}
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-auto"
             disabled={!modalidad}
             onClick={() => {
               haptic.tap();
@@ -495,7 +463,7 @@ function EnBloque({
             }}
           >
             Aplicar…
-          </button>
+          </Button>
         </>
       )}
     </div>
