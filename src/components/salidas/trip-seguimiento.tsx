@@ -175,7 +175,7 @@ export function TripSeguimiento({ alumnos: inicial, tripId, tipoPago = 'transfer
               >
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                    {a.nombre}
+                    <span className="min-w-0 break-words">{a.nombre}</span>
                     <Etiqueta>{a.clase}</Etiqueta>
                     {a.manual && (
                       <Estado tono="aviso" icono={<TriangleAlert aria-hidden />}>
@@ -184,7 +184,7 @@ export function TripSeguimiento({ alumnos: inicial, tripId, tipoPago = 'transfer
                     )}
                   </p>
                   {a.manual && a.manualIdentificador && (
-                    <p className="mt-0.5 text-xs text-amber-800 dark:text-amber-300">Tecleó: {a.manualIdentificador}</p>
+                    <p className="mt-0.5 text-xs wrap-anywhere text-amber-800 dark:text-amber-300">Tecleó: {a.manualIdentificador}</p>
                   )}
                   {a.manual && enlazando === a.signupId && (
                     <div className="mt-2 w-80 max-w-full space-y-1.5 rounded-xl border border-zinc-200 bg-white p-2 dark:border-zinc-700 dark:bg-zinc-900">
@@ -207,8 +207,8 @@ export function TripSeguimiento({ alumnos: inicial, tripId, tipoPago = 'transfer
                                 onClick={() => void enlazar(a.signupId!, x.eduStudentId!)}
                                 className="flex min-h-10 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm text-zinc-800 outline-none hover:bg-zinc-100 focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-zinc-200 dark:hover:bg-zinc-800"
                               >
-                                <span>{x.nombre}</span>
-                                <span className="text-xs text-zinc-500 dark:text-zinc-400">{x.clase}</span>
+                                <span className="min-w-0 break-words">{x.nombre}</span>
+                                <span className="shrink-0 text-xs text-zinc-500 dark:text-zinc-400">{x.clase}</span>
                               </button>
                             </li>
                           ))}
@@ -216,7 +216,7 @@ export function TripSeguimiento({ alumnos: inicial, tripId, tipoPago = 'transfer
                     </div>
                   )}
                   {a.justificanteSubidoAt && (
-                    <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                    <p className="mt-0.5 text-xs wrap-anywhere text-zinc-500 dark:text-zinc-400">
                       Subido el{' '}
                       {new Date(a.justificanteSubidoAt).toLocaleDateString('es-ES', {
                         day: 'numeric',

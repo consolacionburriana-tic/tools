@@ -27,6 +27,7 @@ import { Input } from '@/components/ui/input';
 import { claseTarjeta } from '@/components/ui/tarjeta';
 import { stepAnim } from '@/lib/motion';
 import { COLEGIO } from '@/lib/colegio';
+import { importeEuros } from '@/lib/salidas';
 import { CONFIGURACION } from '@/lib/configuracion';
 
 interface Hijo {
@@ -351,12 +352,12 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                 )}
               </div>
               {token && (
-                <Button type="button" variant="ghost" size="sm" className="-ml-3" onClick={entrarConDocumento}>
+                <Button type="button" variant="ghost" size="sm" className="-ml-3 h-auto min-h-10 py-2 text-left whitespace-normal" onClick={entrarConDocumento}>
                   ¿Falta algún hijo/a? Entrar con DNI/NIE o NIA
                 </Button>
               )}
               {!modoManual && !token && (
-                <Button type="button" variant="ghost" size="sm" className="-ml-3" onClick={() => void abrirManual()}>
+                <Button type="button" variant="ghost" size="sm" className="-ml-3 h-auto min-h-10 py-2 text-left whitespace-normal" onClick={() => void abrirManual()}>
                   ¿No te encuentra? Introduce los datos a mano
                 </Button>
               )}
@@ -415,7 +416,7 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                       onClick={() => void elegirHijo(h)}
                       className={claseOpcion}
                     >
-                      <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                      <span className="min-w-0 font-semibold break-words text-zinc-900 dark:text-zinc-100">
                         {h.maskedName}
                         <span className="ml-2 text-sm font-normal text-zinc-500 dark:text-zinc-400">{claseDe(h)}</span>
                       </span>
@@ -448,7 +449,7 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                   Datos introducidos a mano: el equipo del cole los revisará al enlazar el justificante.
                 </Aviso>
               )}
-              <h2 className="mt-3 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+              <h2 className="mt-3 text-lg font-semibold break-words text-zinc-900 dark:text-zinc-100">
                 Salidas de {hijo.maskedName}{' '}
                 <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">{claseDe(hijo)}</span>
               </h2>
@@ -471,10 +472,10 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                       className={cn(claseOpcion, 'flex-wrap')}
                     >
                       <span className="min-w-0">
-                        <span className="block font-semibold text-zinc-900 dark:text-zinc-100">{t.nombre}</span>
+                        <span className="block font-semibold break-words text-zinc-900 dark:text-zinc-100">{t.nombre}</span>
                         <span className="block text-sm text-zinc-500 dark:text-zinc-400">
                           {fechaBonita(t.fecha) ?? 'fecha por concretar'}
-                          {t.importe ? ` · ${t.importe} €` : ''}
+                          {t.importe ? ` · ${importeEuros(t.importe)}` : ''}
                         </span>
                       </span>
                       <EstadoChip estado={t.estado} />
@@ -502,16 +503,16 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                 <ChevronLeft aria-hidden /> {trips && trips.length > 1 ? 'Otras salidas' : 'Atrás'}
               </Button>
               <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">{trip.nombre}</h2>
+                <div className="min-w-0">
+                  <h2 className="text-lg font-semibold break-words text-zinc-900 dark:text-zinc-100">{trip.nombre}</h2>
                   <p className="text-sm text-zinc-500 dark:text-zinc-400">
                     {fechaBonita(trip.fecha) ?? 'fecha por concretar'}
-                    {trip.importe ? ` · ${trip.importe} €` : ''} · {hijo.maskedName}
+                    {trip.importe ? ` · ${importeEuros(trip.importe)}` : ''} · {hijo.maskedName}
                   </p>
                 </div>
                 <EstadoChip estado={trip.estado} />
               </div>
-              {trip.descripcion && <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-300">{trip.descripcion}</p>}
+              {trip.descripcion && <p className="mt-3 text-sm break-words whitespace-pre-line text-zinc-600 dark:text-zinc-300">{trip.descripcion}</p>}
 
               {trip.estado === 'no_va' ? (
                 <Aviso tono="info" className="mt-5">
@@ -541,7 +542,7 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                 className="mt-5 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-zinc-300 px-4 py-7 text-center hover:border-blue-400 hover:bg-blue-50/50 dark:border-zinc-700 dark:hover:border-blue-500 dark:hover:bg-blue-500/5"
               >
                 <FileUp aria-hidden className={cn('h-7 w-7', file ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400')} />
-                <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                <span className="max-w-full text-sm font-medium wrap-anywhere text-zinc-900 dark:text-zinc-100">
                   {file ? file.name : trip.estado === 'subido' ? 'Sustituir justificante' : 'Foto o PDF del justificante de pago'}
                 </span>
                 <span className="text-xs text-zinc-500 dark:text-zinc-400">jpg, png, heic o pdf · máx. {CONFIGURACION.archivos.maxMB} MB</span>
@@ -594,7 +595,7 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
               </motion.div>
               <p className="mt-4 text-lg font-semibold text-zinc-900 dark:text-zinc-100">¡Justificante enviado!</p>
               <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                El equipo responsable de &quot;{trip.nombre}&quot; lo revisará.{' '}
+                El equipo responsable de «{trip.nombre}» lo revisará.{' '}
                 {email.trim() ? 'Te hemos enviado una confirmación por email.' : ''}
               </p>
               {trips && trips.length > 1 ? (
@@ -621,7 +622,7 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
         )}
       </AnimatePresence>
 
-      <p className="text-center text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="text-center text-sm wrap-anywhere text-zinc-500 dark:text-zinc-400">
         ¿Dudas? Escríbenos a{' '}
         <a href={`mailto:${COLEGIO.correoTic}`} className="underline underline-offset-2 hover:text-zinc-700 dark:hover:text-zinc-200">
           {COLEGIO.correoTic}

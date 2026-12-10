@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Archive, Bus, CalendarDays, ChevronRight, Plus, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { agruparPorNivel, claseLabel, cursoDeSalida, tripArchivada } from '@/lib/salidas';
+import { agruparPorNivel, claseLabel, cursoDeSalida, importeEuros, plural, tripArchivada } from '@/lib/salidas';
 import { NavPending } from '@/components/ui/nav-pending';
 import { buttonVariants } from '@/components/ui/button';
 import { Estado } from '@/components/ui/estado';
@@ -115,7 +115,7 @@ function TripCard({ trip: t }: { trip: TripConStats }) {
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 font-semibold text-zinc-900 dark:text-zinc-100">
-            {t.nombre}
+            <span className="min-w-0 break-words">{t.nombre}</span>
             <Estado tono={t.estado === 'abierta' ? 'ok' : 'neutro'}>{t.estado === 'abierta' ? 'Abierta' : 'Cerrada'}</Estado>
           </p>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-zinc-500 dark:text-zinc-400">
@@ -125,9 +125,9 @@ function TripCard({ trip: t }: { trip: TripConStats }) {
                 {new Date(t.fecha + 'T00:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}
               </span>
             )}
-            {t.importe && <span className="tabular-nums">{t.importe} €</span>}
-            <span className="inline-flex items-center gap-1">
-              <Users aria-hidden className="h-4 w-4" />
+            {t.importe && <span className="tabular-nums">{importeEuros(t.importe)}</span>}
+            <span className="inline-flex min-w-0 items-center gap-1">
+              <Users aria-hidden className="h-4 w-4 shrink-0" />
               {(t.clases ?? []).map((c) => claseLabel(c)).join(', ')}
             </span>
             {t.responsables.length > 0 && <span>Resp.: {t.responsables.map((r) => r.nombre).join(', ')}</span>}
@@ -141,7 +141,7 @@ function TripCard({ trip: t }: { trip: TripConStats }) {
       </div>
       <Progreso className="mt-3" hechos={t.stats.entregados} total={entregables} etiqueta={`Justificantes de ${t.nombre}`} />
       <p className="mt-1.5 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
-        {t.stats.entregados}/{entregables} justificantes ({pct} %) · {t.stats.pendientes} pendientes · {t.stats.noVan} no van
+        {t.stats.entregados}/{entregables} justificantes ({pct} %) · {plural(t.stats.pendientes, 'pendiente', 'pendientes')} · {t.stats.noVan} {t.stats.noVan === 1 ? 'no va' : 'no van'}
       </p>
     </Link>
   );

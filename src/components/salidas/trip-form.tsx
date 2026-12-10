@@ -177,7 +177,7 @@ export function TripForm({ clases, profes, inicial }: TripFormProps) {
           creadas++;
         }
         haptic.success();
-        toast.success(`${creadas} salidas creadas (una por clase)`);
+        toast.success(creadas === 1 ? '1 salida creada' : `${creadas} salidas creadas (una por clase)`);
         router.push('/gestion/salidas');
         router.refresh();
         return;

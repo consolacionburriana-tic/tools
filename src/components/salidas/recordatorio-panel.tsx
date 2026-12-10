@@ -5,6 +5,7 @@ import { ChevronDown, Mail, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
+import { importeEuros, plural } from '@/lib/salidas';
 import { Button } from '@/components/ui/button';
 import { Campo } from '@/components/ui/campo';
 import { ConfirmarDialogo } from '@/components/ui/confirmar';
@@ -56,7 +57,9 @@ export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago }: 
       });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error);
-      toast.success(accion === 'test' ? `Prueba enviada a ${testEmail}` : `Enviados ${d.enviados} recordatorios (${d.errores} errores)`);
+      toast.success(accion === 'test' ? `Prueba enviada a ${testEmail}` : d.errores > 0
+            ? `${d.enviados === 1 ? 'Enviado' : 'Enviados'} ${plural(d.enviados, 'recordatorio', 'recordatorios')} (${plural(d.errores, 'error', 'errores')})`
+            : `${d.enviados === 1 ? 'Enviado' : 'Enviados'} ${plural(d.enviados, 'recordatorio', 'recordatorios')}`);
       haptic.success();
       if (accion === 'send') setAbierto(false);
     } catch (e) {
@@ -80,7 +83,7 @@ export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago }: 
         <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-zinc-800 dark:text-zinc-200">
           <Mail aria-hidden className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
           Recordar el pago a las familias pendientes
-          <Estado tono="aviso">{count === null ? '…' : `${count} pendientes`}</Estado>
+          <Estado tono="aviso">{count === null ? '…' : plural(count, 'pendiente', 'pendientes')}</Estado>
         </span>
         <ChevronDown
           aria-hidden
@@ -100,7 +103,7 @@ export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago }: 
               <>
                 Cada familia recibe solo el de su hijo/a ({nombre}
                 {fecha ? ` · ${new Date(fecha + 'T00:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}` : ''}
-                {importe ? ` · ${importe} €` : ''}). No se escribe a quien no va.
+                {importe ? ` · ${importeEuros(importe)}` : ''}). No se escribe a quien no va.
               </>
             }
           >
@@ -141,17 +144,17 @@ export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago }: 
             onClick={() => setConfirming(true)}
             disabled={!subject.trim() || !body.trim()}
           >
-            {!busy && <Send aria-hidden />}
-            Enviar a {count} familias
+            <Send aria-hidden />
+            Enviar a {plural(count ?? 0, 'familia', 'familias')}
           </Button>
           <ConfirmarDialogo
             abierto={confirming}
             onCerrar={() => setConfirming(false)}
             onConfirmar={() => enviar('send')}
             peligro={false}
-            titulo={`¿Enviar el recordatorio a ${count} familias?`}
+            titulo={`¿Enviar el recordatorio a ${plural(count ?? 0, 'familia', 'familias')}?`}
             descripcion="Les llega ahora mismo por correo y no se puede deshacer."
-            boton={`Enviar a ${count} familias`}
+            boton={`Enviar a ${plural(count ?? 0, 'familia', 'familias')}`}
           />
         </div>
       )}
