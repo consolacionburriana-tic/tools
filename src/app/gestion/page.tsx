@@ -32,11 +32,11 @@ import { Escritorio, type Aviso, type Cifra } from '@/components/home/escritorio
 import { SelectorTema } from '@/components/home/selector-tema';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { BarraSuperior } from '@/components/ui/cabecera-modulo';
+import { plural } from '@/lib/texto';
 
 export const metadata = { title: 'Escritorio · Tools Consolación' };
 
 const ZONA = CONFIGURACION.calendario.zonaHoraria;
-const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
 // Ficha: docs/03-escritorio-admin.md. Aquí se resuelve qué ve cada uno y se cuenta lo que haga
 // falta (todo en una tanda); el reparto en grupos está en `src/lib/escritorio.ts` y la pantalla,

@@ -8,6 +8,7 @@
 // Un módulo nuevo = una entrada en `HERRAMIENTAS`, en su grupo.
 import { canAccess, type Acceso } from '@/lib/permissions';
 import { esSolicitable, TEXTO_SOLICITAR } from '@/lib/solicitud-acceso';
+import { plural } from '@/lib/texto';
 
 export const GRUPOS = ['dia', 'alumnado', 'familias', 'centro', 'tic', 'config'] as const;
 export type Grupo = (typeof GRUPOS)[number];
@@ -101,7 +102,6 @@ const tiene = (m: Parameters<typeof canAccess>[1]) => (a: Acceso) => canAccess(a
  */
 const esClaustroEstandar = (a: Acceso) => a.role === 'profe' || a.role === 'tutor';
 
-const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
 /**
  * Todas las herramientas, en el orden en que salen dentro de su grupo (lo más usado arriba).

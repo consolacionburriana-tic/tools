@@ -129,7 +129,4 @@ export function importeEuros(importe: string | null | undefined): string {
   });
 }
 
-/** «1 familia» / «3 familias». */
-export function plural(n: number, uno: string, varios: string): string {
-  return `${n} ${n === 1 ? uno : varios}`;
-}
+export { plural } from '@/lib/texto';

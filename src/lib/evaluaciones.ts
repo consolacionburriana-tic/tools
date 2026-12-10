@@ -849,7 +849,4 @@ export function colorAleatorio(evitar: readonly string[] = []): string {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-/** «1 respuesta» / «3 respuestas»: el número y la palabra en singular o plural. */
-export function plural(n: number, uno: string, varios: string): string {
-  return `${n} ${n === 1 ? uno : varios}`;
-}
+export { plural } from '@/lib/texto';
