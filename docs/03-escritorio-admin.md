@@ -79,8 +79,9 @@ herramienta: `proximamente` (gris, no se toca) o `solicitar` (gris, un toque avi
 - **Bienvenida** (`lib/bienvenida.ts`): la primera vez que alguien entra, el saludo cae palabra a
   palabra, saluda la mano, cae confeti desde las esquinas y suben burbujas con iconos de cole
   (`components/ui/estallido.tsx`), sale una frase con guasa y lo que ya había entra con rebote
-  (`.bienvenida` en `globals.css`). Se decide en el servidor con una cookie por persona, así que
-  no hay parpadeo. `?bienvenida=1` la repite. Con «reducir movimiento» sale todo quieto.
+  (`.bienvenida` en `globals.css`). Se decide en el servidor, así que no hay parpadeo, y sale
+  **una vez por persona** entre en el dispositivo que entre (tabla `auth_vistos`, por correo; quien
+  ya la vio con la cookie de antes no la vuelve a ver). Emulando no sale. `?bienvenida=1` la repite. Con «reducir movimiento» sale todo quieto.
 
 ## Decisiones cerradas
 

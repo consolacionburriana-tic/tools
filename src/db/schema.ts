@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { type AnyPgColumn, boolean, date, doublePrecision, index, integer, jsonb, numeric, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { type AnyPgColumn, boolean, date, doublePrecision, index, integer, jsonb, numeric, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 // Solo el tipo (se borra al compilar) y ruta relativa: drizzle-kit no resuelve el alias '@/'.
 import type { Etapa } from '../lib/cursos';
 
@@ -510,6 +510,18 @@ export const authUsers = pgTable('auth_users', {
 
 export type AuthUser = typeof authUsers.$inferSelect;
 export type NewAuthUser = typeof authUsers.$inferInsert;
+
+// Lo que cada persona ya ha visto una vez (la bienvenida de un estreno…), por correo y no por
+// navegador: un profe que entra desde otro iPad no la vuelve a ver. SQL: src/db/sql/auth-vistos.sql.
+export const authVistos = pgTable(
+  'auth_vistos',
+  {
+    email: text('email').notNull(),
+    clave: text('clave').notNull(),
+    vistoAt: timestamp('visto_at').defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.email, t.clave] })],
+);
 
 // Grupos de usuarios: equipos (Pastoral, Comunicación…) que dan módulos a sus miembros ENCIMA
 // del rol, y se puede estar en varios. Solo suman; quitar algo a alguien se hace con sus
