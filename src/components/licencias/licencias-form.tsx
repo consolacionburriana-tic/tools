@@ -724,7 +724,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                       className="absolute inset-0 rounded-full bg-emerald-500/25"
                       initial={{ scale: 1, opacity: 0 }}
                       animate={{ scale: [1, 1.9, 1.9], opacity: [0.6, 0, 0] }}
-                      transition={{ duration: 2.2, repeat: 2, ease: 'easeOut', delay }}
+                      transition={{ duration: 2.2, ease: 'easeOut', delay }}
                     />
                   ))}
                   {!quieto && [-1, 1].flatMap((dx) =>
@@ -746,7 +746,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                   >
                     <motion.span
                       animate={quieto ? undefined : { scale: [1, 1.1, 1] }}
-                      transition={{ duration: 2, repeat: 2, ease: 'easeInOut', delay: 0.55 }}
+                      transition={{ duration: 2, ease: 'easeInOut', delay: 0.55 }}
                     >
                       <Check className="h-11 w-11" strokeWidth={3} />
                     </motion.span>
