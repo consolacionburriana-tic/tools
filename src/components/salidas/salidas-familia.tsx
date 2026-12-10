@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import {
   Bus,
   Check,
@@ -94,6 +94,7 @@ const claseOpcion =
   'flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-left outline-none transition-colors hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800';
 
 export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | null }) {
+  const quieto = useReducedMotion();
   const [identificador, setIdentificador] = useState('');
   // Acceso por enlace: el token hace de identificador en todas las llamadas. Si el enlace ya
   // no identifica a nadie (revocado/caducado), lo soltamos y caemos al DNI/NIA de siempre.
@@ -369,8 +370,9 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
 
               {modoManual && (
                 <motion.div
-                  initial={{ opacity: 0, height: 0 }}
+                  initial={quieto ? false : { opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
+                  transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
                   className="overflow-hidden"
                 >
                   <div className="mt-2 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800/50">
@@ -604,7 +606,7 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
         {paso === 'hecho' && hijo && trip && (
           <motion.div key="hecho" {...stepAnim}>
             <div className={cn(claseTarjeta, 'flex flex-col items-center px-5 py-10 text-center sm:p-10')}>
-              <motion.div initial={{ scale: 0, rotate: -12 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 18 }}>
+              <motion.div initial={{ scale: 0.5, opacity: 0, rotate: -12 }} animate={{ scale: 1, opacity: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 18 }}>
                 <CheckCircle2 aria-hidden className="h-16 w-16 text-emerald-500" />
               </motion.div>
               <p className="mt-4 text-lg font-semibold text-zinc-900 dark:text-zinc-100">¡Justificante enviado!</p>

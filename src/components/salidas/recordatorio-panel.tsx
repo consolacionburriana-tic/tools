@@ -77,7 +77,7 @@ export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago, pe
         </span>
         <ChevronDown
           aria-hidden
-          className={cn('h-4 w-4 shrink-0 text-zinc-500 transition-transform dark:text-zinc-400', abierto && 'rotate-180')}
+          className={cn('h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200 ease-fuerte dark:text-zinc-400', abierto && 'rotate-180')}
         />
       </button>
 
