@@ -17,8 +17,8 @@ arrancada con sesión ni datos para medir con el script.
 - [x] Puntualidad (gestión y pública)
 - [ ] Tareas y Tableros
 - [x] Registro ABC (gestión y `/registro-abc`)
-- [ ] Evaluaciones (gestión y encuesta)
-- [ ] Salidas (gestión y familias)
+- [x] Evaluaciones (gestión y encuesta)
+- [x] Salidas (gestión y familias)
 - [x] Licencias (gestión, familias y cobro)
 - [x] Inventario y Dispositivos
 - [x] Banco de libros
