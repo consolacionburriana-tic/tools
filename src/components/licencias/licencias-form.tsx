@@ -320,7 +320,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
       setStep('done');
     } catch {
       haptic.warning();
-      setError(`No se pudo registrar el pedido. Inténtalo de nuevo y si continua contacta con ${COLEGIO.correoLicencias}`);
+      setError(`No se pudo registrar el pedido. Inténtalo de nuevo y, si continúa, escribe a con ${COLEGIO.correoLicencias}`);
     } finally {
       setLoading(false);
     }
@@ -473,7 +473,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
 
               <p className="mt-6 text-xs text-zinc-500">
                 ¿Dudas o algún error? Escríbenos a{' '}
-                <a href={`mailto:${COLEGIO.correoTic}`} className="wrap-anywhere underline hover:text-zinc-600 dark:hover:text-zinc-300">
+                <a href={`mailto:${COLEGIO.correoLicencias}`} className="wrap-anywhere underline hover:text-zinc-600 dark:hover:text-zinc-300">
                   {COLEGIO.correoLicencias}
                 </a>
               </p>
