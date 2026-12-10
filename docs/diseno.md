@@ -143,7 +143,8 @@ lo que escribe la gente (el nombre de un tablero, un comentario); nunca para dec
 
 **Familias y alumnado** (portada, Licencias, Salidas, encuestas, formularios): su propio estilo,
 centrado, con el logo, una columna y el botón grande abajo. Manchas de color de fondo, solo en la
-**portada** y en las **encuestas**.
+**portada** y en las **encuestas**. El paso a paso cambia con `stepAnim` (`lib/motion.ts`): entra
+en 220 ms con la curva fuerte y sale en 120, para que entre paso y paso no se note la espera.
 
 **iPad y accesibilidad.**
 - **Nada solo al pasar el ratón** ni solo en un `title`: en el iPad no existen. Editar y borrar se
