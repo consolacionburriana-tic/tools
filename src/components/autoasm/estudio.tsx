@@ -363,13 +363,13 @@ export function EstudioAsm({ estadoInicial }: { estadoInicial: EstadoApi | null 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {ORDEN_ARCHIVOS.map((archivo) => (
             <TarjetaArchivo
-                key={archivo}
-                archivo={archivo}
-                filas={proyecto?.archivos[archivo].length ?? 0}
-                errores={porArchivo[archivo]?.errores ?? 0}
-                avisos={porArchivo[archivo]?.avisos ?? 0}
-                vacio={proyecto === null}
-              />
+              key={archivo}
+              archivo={archivo}
+              filas={proyecto?.archivos[archivo].length ?? 0}
+              errores={porArchivo[archivo]?.errores ?? 0}
+              avisos={porArchivo[archivo]?.avisos ?? 0}
+              vacio={proyecto === null}
+            />
           ))}
         </div>
         {proyecto && (
@@ -511,7 +511,7 @@ function AvisoEstado({ estado }: { estado: EstadoApi }) {
             {visibles.map((a) => (
               <li
                 key={`${a.nombre}-${a.alta}`}
-                className="rounded-md bg-white/80 px-2 py-1 text-xs text-amber-950 dark:bg-amber-500/15 dark:text-amber-100"
+                className="max-w-full rounded-md bg-white/80 px-2 py-1 text-xs break-words text-amber-950 dark:bg-amber-500/15 dark:text-amber-100"
               >
                 {a.nombre} <span className="text-amber-800 dark:text-amber-300">· {a.grupo}</span>
               </li>
@@ -519,7 +519,7 @@ function AvisoEstado({ estado }: { estado: EstadoApi }) {
           </ul>
           {!todos && nuevos.length > visibles.length && (
             <Button variant="outline" size="sm" className="mt-3" onClick={() => setTodos(true)}>
-              Ver los {nuevos.length - visibles.length} restantes
+              {nuevos.length - visibles.length === 1 ? 'Ver el que falta' : `Ver los ${nuevos.length - visibles.length} restantes`}
             </Button>
           )}
         </>
@@ -708,7 +708,7 @@ function PanelIncidencias({ incidencias }: { incidencias: Incidencia[] }) {
           {!todo && grupos.length > GRUPOS_VISIBLES && (
             <li className="px-4 py-2">
               <Button variant="ghost" size="sm" className="-ml-3" onClick={() => setTodo(true)}>
-                Ver los {grupos.length - GRUPOS_VISIBLES} tipos restantes
+                {grupos.length - GRUPOS_VISIBLES === 1 ? 'Ver el tipo que falta' : `Ver los ${grupos.length - GRUPOS_VISIBLES} tipos restantes`}
               </Button>
             </li>
           )}
@@ -770,7 +770,7 @@ function PanelHorario({
           {!todo && cambian.length > visibles.length && (
             <li className="px-4 py-2">
               <Button variant="ghost" size="sm" className="-ml-3" onClick={() => setTodo(true)}>
-                Ver las {cambian.length - visibles.length} restantes
+                {cambian.length - visibles.length === 1 ? 'Ver la que falta' : `Ver las ${cambian.length - visibles.length} restantes`}
               </Button>
             </li>
           )}
