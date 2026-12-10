@@ -46,6 +46,7 @@ import { Selector } from '@/components/ui/selector';
 import { Tarjeta, claseTarjeta } from '@/components/ui/tarjeta';
 import { EnlaceVolver } from '@/components/ui/cabecera-modulo';
 import { BORDE_RESPONSABLE, pedir } from './comun';
+import { plural } from '@/lib/texto';
 
 const CURSOS = cursosOfrecidos();
 
@@ -325,7 +326,9 @@ function TraerAltas() {
         return;
       }
       haptic.success();
-      toast.success(`${r.nuevos} entran en nouvinguts${r.vinculados ? ` · ${r.vinculados} vinculados con lo apuntado` : ''}`);
+      toast.success(
+        `${r.nuevos === 1 ? '1 entra' : `${r.nuevos} entran`} en nouvinguts${r.vinculados ? ` · ${plural(r.vinculados, 'vinculado', 'vinculados')} con lo apuntado` : ''}`,
+      );
       setPrevia(null);
       router.push('/gestion/nouvinguts');
       router.refresh();

@@ -110,7 +110,7 @@ export function TablaParticipacion({
                         onClick={() =>
                           pedir({
                             clave: `${c}-si`,
-                            pregunta: `¿${TITULO[c]}: SÍ a los ${alumnos.length} alumnos de ${ambito}?`,
+                            pregunta: `¿${TITULO[c]}: SÍ ${alumnos.length === 1 ? 'al único alumno' : `a los ${alumnos.length} alumnos`} de ${ambito}?`,
                             boton: 'Sí, todos a SÍ',
                             tono: 'verde',
                             hacer: () => guardar(`${c}-si`, alumnos.map((a) => a.id), c, true),
@@ -128,7 +128,7 @@ export function TablaParticipacion({
                         onClick={() =>
                           pedir({
                             clave: `${c}-no`,
-                            pregunta: `¿${TITULO[c]}: NO a los ${alumnos.length} alumnos de ${ambito}?`,
+                            pregunta: `¿${TITULO[c]}: NO ${alumnos.length === 1 ? 'al único alumno' : `a los ${alumnos.length} alumnos`} de ${ambito}?`,
                             boton: 'Sí, todos a NO',
                             tono: 'rojo',
                             hacer: () => guardar(`${c}-no`, alumnos.map((a) => a.id), c, false),

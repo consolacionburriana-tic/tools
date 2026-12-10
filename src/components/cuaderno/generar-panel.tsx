@@ -50,6 +50,7 @@ import { Rotulo } from '@/components/ui/rotulo';
 import { Estado } from '@/components/ui/estado';
 import { Tarjeta, TarjetaCabecera, TarjetaCuerpo } from '@/components/ui/tarjeta';
 import { Casilla } from './casilla';
+import { plural } from '@/lib/texto';
 
 interface DocumentoPrevisto {
   plantillaNombre: string;
@@ -351,8 +352,8 @@ export function GenerarPanel({
                     </summary>
                     <ul className="mt-1 space-y-0.5 text-xs">
                       {plan.previsto.map((p) => (
-                        <li key={p.nombre} className="truncate">
-                          {p.nombre} <span className="text-zinc-500">· {p.numAlumnos} alumnos</span>
+                        <li key={p.nombre} className="break-words">
+                          {p.nombre} <span className="text-zinc-500">· {plural(p.numAlumnos, 'alumno', 'alumnos')}</span>
                         </li>
                       ))}
                     </ul>
@@ -375,7 +376,7 @@ export function GenerarPanel({
       >
         <Button onClick={lanzar} disabled={bloqueado} cargando={lanzando}>
           {!lanzando && <Play />}
-          Generar {documentos ? `${documentos} documentos` : 'el cuaderno'}
+          Generar {documentos ? plural(documentos, 'documento', 'documentos') : 'el cuaderno'}
         </Button>
       </BarraAcciones>
     </div>
@@ -652,13 +653,13 @@ export function TiradaEnMarcha({
           {progreso.items.map((item) => (
             <li key={item.id} className="flex min-h-11 items-center gap-2 px-4 py-1 text-sm">
               <IconoItem estado={item.estado} />
-              <span className="min-w-0 flex-1 truncate text-zinc-700 dark:text-zinc-300">
+              <span className="min-w-0 flex-1 break-words text-zinc-700 dark:text-zinc-300">
                 {item.indiceTutor}. {nombrePlantilla.get(item.plantillaId) ?? 'Plantilla'} — {item.curso}
                 {item.letra}{' '}
-                <span className="text-zinc-500 dark:text-zinc-400">· {item.alumnoIds.length} alumnos</span>
+                <span className="text-zinc-500 dark:text-zinc-400">· {plural(item.alumnoIds.length, 'alumno', 'alumnos')}</span>
               </span>
               {item.error && (
-                <span className="max-w-56 truncate text-xs text-amber-700 dark:text-amber-400">{item.error}</span>
+                <span className="max-w-56 text-xs break-words text-amber-700 dark:text-amber-400">{item.error}</span>
               )}
               {item.docUrl && (
                 <a
@@ -728,7 +729,7 @@ function Bitacora({ eventos }: { eventos: EventoUI[] }) {
           {eventos.map((evento) => (
             <div key={evento.id} className="flex gap-2">
               <span className="shrink-0 text-zinc-500 tabular-nums dark:text-zinc-400">
-                {new Date(evento.createdAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                {new Date(evento.createdAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Europe/Madrid' })}
               </span>
               <span className="shrink-0 text-zinc-500 dark:text-zinc-400">{evento.fase}</span>
               <span className={cn('min-w-0 flex-1', color(evento.nivel))}>{evento.mensaje}</span>

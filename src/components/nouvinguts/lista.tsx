@@ -24,6 +24,7 @@ import { claseTarjeta } from '@/components/ui/tarjeta';
 import { NavPending } from '@/components/ui/nav-pending';
 import { AltaNouvingut } from './alta';
 import { ANCHO_PASO, BORDE_RESPONSABLE, LineaPasos, Leyenda, pedir, textoDias } from './comun';
+import { plural } from '@/lib/texto';
 
 type FiltroLista = 'todos' | 'aviso' | 'atasco' | 'esperando' | 'listos';
 type Dueno = 'todos' | Responsable;
@@ -132,7 +133,7 @@ export function ListaNouvinguts({
               <Link href={`/gestion/nouvinguts/${n.id}`} className="font-semibold hover:underline">
                 {n.nombre}
               </Link>{' '}
-              ({n.clase}) ya tiene todos sus pasos hechos{n.dias > 0 ? ` tras ${n.dias} días` : ''}. Ciérralo y sale de
+              ({n.clase}) ya tiene todos sus pasos hechos{n.dias > 0 ? ` tras ${plural(n.dias, 'día', 'días')}` : ''}. Ciérralo y sale de
               nouvinguts.
             </Aviso>
           ))}

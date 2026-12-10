@@ -29,7 +29,7 @@ import { useConfirmar } from '@/components/ui/confirmar';
 import { Vacio } from '@/components/ui/vacio';
 
 const cuando = (iso: string) =>
-  new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
 
 const quien = (por: string | null) => (por ? por.split('@')[0] : 'El sistema');
 const campoLabel = (c: string) => CAMPO_LABEL[c as CampoAuditado] ?? c;

@@ -196,7 +196,7 @@ export function TablaMateriales({
                                 onClick={() =>
                                   pedir({
                                     clave,
-                                    pregunta: `¿«${m.nombre}»: ${nombre} a los ${ids.length} alumnos de ${ambito}?`,
+                                    pregunta: `¿«${m.nombre}»: ${nombre} ${ids.length === 1 ? 'al único alumno' : `a los ${ids.length} alumnos`} de ${ambito}?`,
                                     boton: `Sí, todos a ${nombre}`,
                                     tono: b.tono === 'gris' ? 'neutro' : b.tono,
                                     hacer: () => marcar(clave, m.id, ids, b.estado),

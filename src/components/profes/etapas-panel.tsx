@@ -102,7 +102,7 @@ function FilaEtapas({ profe }: { profe: ProfeEtapasUI }) {
 
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
-      <p className="min-w-0 flex-1 truncate text-sm text-zinc-900 dark:text-zinc-100">{profe.nombre}</p>
+      <p className="min-w-0 flex-1 text-sm break-words text-zinc-900 dark:text-zinc-100">{profe.nombre}</p>
       <Filtros etiqueta={`Etapas de ${profe.nombre}`} className="gap-1.5">
         {guardando && <Loader2 aria-label="Guardando" className="h-4 w-4 animate-spin text-zinc-400" />}
         {ETAPAS.map((e) => {

@@ -155,7 +155,7 @@ export function TarjetaProteccion({
           </div>
           {proteccion.actualizadoAt && (
             <p className="mt-1 text-right text-xs text-zinc-500 dark:text-zinc-400">
-              Última vez: {new Date(proteccion.actualizadoAt).toLocaleDateString('es-ES')}
+              Última vez: {new Date(proteccion.actualizadoAt).toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' })}
               {proteccion.actualizadoPor && ` · ${proteccion.actualizadoPor.split('@')[0]}`}
             </p>
           )}

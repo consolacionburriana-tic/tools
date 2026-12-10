@@ -109,10 +109,10 @@ function FilaProfe({ profe }: { profe: ProfeNombreUI }) {
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm text-zinc-900 dark:text-zinc-100">
+        <p className="text-sm break-words text-zinc-900 dark:text-zinc-100">
           {[pila, profe.apellidos].filter(Boolean).join(' ')}
         </p>
-        <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="text-xs break-words text-zinc-500 dark:text-zinc-400">
           Educamos: {profe.educamos}
           {profe.esTutor && profe.claseTutor ? ` · tutor/a de ${profe.claseTutor}` : ''}
         </p>

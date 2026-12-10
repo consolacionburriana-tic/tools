@@ -64,8 +64,8 @@ export function EmularPanel({ profes, miEmail }: { profes: ProfeEmularUI[]; miEm
                   {grupo.items.map((p) => (
                     <li key={p.id} className="flex items-center gap-3 py-1.5">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm text-zinc-900 dark:text-zinc-100">{p.nombre}</p>
-                        <p className="truncate text-xs text-zinc-500">{p.email}</p>
+                        <p className="text-sm break-words text-zinc-900 dark:text-zinc-100">{p.nombre}</p>
+                        <p className="text-xs wrap-anywhere text-zinc-500">{p.email}</p>
                       </div>
                       {p.email !== miEmail && <BotonEmular email={p.email} nombre={p.nombre} />}
                     </li>

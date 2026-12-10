@@ -38,6 +38,7 @@ import {
 } from '@/lib/cuaderno/campos';
 import { ETAPAS_VISIBLES, type Etapa } from '@/lib/cursos';
 import { haptic } from '@/lib/haptics';
+import { plural } from '@/lib/texto';
 
 export function PlantillasPanel({ plantillas, cuenta }: { plantillas: PlantillaUI[]; cuenta: string | null }) {
   return (
@@ -110,7 +111,7 @@ function Ayuda() {
                     {CAMPOS.filter((c) => c.ambito === ambito).map((campo) => (
                       <li key={campo.id} className="flex min-w-0 items-baseline gap-2 text-xs">
                         <Etiqueta mono>{`<<${campo.id}>>`}</Etiqueta>
-                        <span className="min-w-0 truncate text-zinc-500 dark:text-zinc-400">
+                        <span className="min-w-0 break-words text-zinc-500 dark:text-zinc-400">
                           {campo.label} · p. ej. {campo.ejemplo}
                         </span>
                       </li>
@@ -240,7 +241,7 @@ function FilaPlantilla({ plantilla }: { plantilla: PlantillaUI }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <Etiqueta className="tabular-nums">{plantilla.orden}</Etiqueta>
-            <h3 className="min-w-0 truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">{plantilla.nombre}</h3>
+            <h3 className="min-w-0 text-sm font-semibold break-words text-zinc-900 dark:text-zinc-100">{plantilla.nombre}</h3>
             {!plantilla.activa && <Estado tono="neutro">Desactivada</Estado>}
             {lista ? (
               <Estado tono="ok" icono={<Check />}>
@@ -257,7 +258,7 @@ function FilaPlantilla({ plantilla }: { plantilla: PlantillaUI }) {
             {` · ${etiquetaEtapas(plantilla)}`}
             {plantilla.tieneFilas ? ' · con tabla de alumnos' : ''}
             {plantilla.generaPdf ? ' · también en PDF' : ' · solo Google Doc'}
-            {plantilla.hojasHechas > 0 ? ` · ${plantilla.hojasHechas} hojas hechas este curso` : ''}
+            {plantilla.hojasHechas > 0 ? ` · ${plural(plantilla.hojasHechas, 'hoja hecha', 'hojas hechas')} este curso` : ''}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">

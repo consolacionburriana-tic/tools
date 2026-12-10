@@ -310,7 +310,7 @@ export function RepartoAlumnos({
                 />
                 <span className="w-5 shrink-0 text-right text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{i + 1}</span>
                 <span
-                  className={`min-w-0 flex-1 truncate text-sm ${
+                  className={`min-w-0 flex-1 text-sm break-words ${
                     indiceDe(reparto[a.id]) >= 0
                       ? 'text-zinc-800 dark:text-zinc-100'
                       : 'text-zinc-500 italic dark:text-zinc-400'
@@ -351,7 +351,7 @@ export function RepartoAlumnos({
         {datos.confirmadoAt ? (
           <>
             <Estado tono="ok" icono={<Check aria-hidden />}>
-              Reparto confirmado el {new Date(datos.confirmadoAt).toLocaleDateString('es-ES')}
+              Reparto confirmado el {new Date(datos.confirmadoAt).toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' })}
               {datos.confirmadoPor ? ` por ${datos.confirmadoPor}` : ''}
             </Estado>
             <Button variant="ghost" size="sm" disabled={confirmando} onClick={() => void confirmar(false)}>

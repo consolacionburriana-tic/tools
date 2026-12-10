@@ -328,7 +328,7 @@ export function FichaAlumnoPanel({
                 etiqueta="domicilio"
                 className="min-w-0 text-right text-sm text-zinc-800 dark:text-zinc-100"
               >
-                <span className="block truncate">{ficha.domicilio.calle}</span>
+                <span className="block break-words">{ficha.domicilio.calle}</span>
               </Copiable>
             </div>
           )}
