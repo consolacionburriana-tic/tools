@@ -60,10 +60,10 @@ export function SelectorPersonas({
           {seleccionados.map((p) => (
             <span
               key={p.email}
-              className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 py-0.5 pr-1 pl-0.5 text-sm dark:bg-zinc-800"
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-zinc-100 py-0.5 pr-1 pl-0.5 text-sm dark:bg-zinc-800"
             >
               <Avatar email={p.email} nombre={p.nombre} tamano="sm" className="ring-0" />
-              {p.nombre}
+              <span className="min-w-0 break-words">{p.nombre}</span>
               <button
                 type="button"
                 onClick={() => onChange(seleccionados.filter((s) => s.email !== p.email))}
@@ -101,8 +101,8 @@ export function SelectorPersonas({
               >
                 <Avatar email={p.email} nombre={p.nombre} className="ring-0" />
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{p.nombre}</span>
-                  <span className="block truncate text-xs text-zinc-500">{p.email}</span>
+                  <span className="block text-sm font-medium break-words text-zinc-900 dark:text-zinc-100">{p.nombre}</span>
+                  <span className="block text-xs wrap-anywhere text-zinc-500">{p.email}</span>
                 </span>
               </button>
             </li>

@@ -203,7 +203,7 @@ export function LanzadorTareas({
                           </button>
                         ) : null}
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm leading-snug text-zinc-800 dark:text-zinc-200">{t.titulo}</p>
+                          <p className="text-sm leading-snug wrap-anywhere text-zinc-800 dark:text-zinc-200">{t.titulo}</p>
                           <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                             {t.tipo === 'modulo' ? 'Sugerencia' : etiquetaModulo(t.modulo)}
                           </p>

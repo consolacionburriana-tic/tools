@@ -156,7 +156,7 @@ function ItemCheck({
           type="button"
           onClick={() => setEditando(true)}
           className={cn(
-            'min-h-10 min-w-0 flex-1 cursor-text rounded-lg px-1 py-2 text-left text-sm break-words outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+            'min-h-10 min-w-0 flex-1 cursor-text rounded-lg px-1 py-2 text-left text-sm wrap-anywhere outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
             item.hecho ? 'text-zinc-500 line-through dark:text-zinc-400' : 'text-zinc-800 dark:text-zinc-200',
           )}
         >

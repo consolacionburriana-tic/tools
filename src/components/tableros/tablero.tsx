@@ -547,7 +547,7 @@ function ColumnaVista({
         ) : (
           <h3
             onDoubleClick={() => setRenombrando(true)}
-            className="min-w-0 flex-1 truncate text-sm font-semibold text-zinc-800 dark:text-zinc-100"
+            className="min-w-0 flex-1 text-sm font-semibold break-words text-zinc-800 dark:text-zinc-100"
           >
             {columna.nombre}
           </h3>
@@ -1118,7 +1118,7 @@ function DialogoArchivadas({
             {lista.map((t) => (
               <li key={t.id} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
                 <span className="min-w-0 flex-1 basis-48">
-                  <span className="block truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{t.titulo}</span>
+                  <span className="block text-sm font-medium break-words text-zinc-900 dark:text-zinc-100">{t.titulo}</span>
                   <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
                     {t.archivadaAt && `Archivada el ${new Date(t.archivadaAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}`}
                     {t.vence && <ChipVence vence={t.vence} hoy={hoy} hecha />}

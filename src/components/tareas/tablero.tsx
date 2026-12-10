@@ -260,7 +260,7 @@ function FilaFallo({
         ) : (
           <p
             className={cn(
-              'text-[15px] leading-snug text-zinc-900 dark:text-zinc-100',
+              'text-[15px] leading-snug wrap-anywhere text-zinc-900 dark:text-zinc-100',
               (hecho || t.estado === 'descartado') && 'text-zinc-500 line-through dark:text-zinc-400',
             )}
           >
@@ -281,8 +281,8 @@ function FilaFallo({
               </option>
             ))}
           </select>
-          {t.ruta && <code className="text-xs text-zinc-500 dark:text-zinc-400">{t.ruta}</code>}
-          <span>
+          {t.ruta && <code className="text-xs wrap-anywhere text-zinc-500 dark:text-zinc-400">{t.ruta}</code>}
+          <span className="min-w-0 wrap-anywhere">
             {t.createdByNombre ?? t.createdBy} · {fechaCorta(t.createdAt)}
           </span>
         </p>
@@ -371,9 +371,9 @@ function TarjetaModulo({
               className="font-semibold"
             />
           ) : (
-            <h2 className="text-lg leading-snug font-semibold text-zinc-900 dark:text-zinc-100">{t.titulo}</h2>
+            <h2 className="text-lg leading-snug font-semibold break-words text-zinc-900 dark:text-zinc-100">{t.titulo}</h2>
           )}
-          <p className="mt-0.5 text-xs text-zinc-500">
+          <p className="mt-0.5 text-xs wrap-anywhere text-zinc-500">
             {t.createdByNombre ?? t.createdBy} · {fechaCorta(t.createdAt)}
             {total > 0 && (
               <>
@@ -406,7 +406,7 @@ function TarjetaModulo({
               placeholder="Definición funcional: qué resuelve, quién lo usa, cómo funciona…"
             />
           ) : t.descripcion ? (
-            <p className="text-[15px] leading-relaxed whitespace-pre-wrap text-zinc-700 dark:text-zinc-300">
+            <p className="text-[15px] leading-relaxed whitespace-pre-wrap wrap-anywhere text-zinc-700 dark:text-zinc-300">
               {t.descripcion}
             </p>
           ) : (
@@ -443,7 +443,7 @@ function TarjetaModulo({
                     </button>
                     <span
                       className={cn(
-                        'flex-1 text-sm text-zinc-800 dark:text-zinc-200',
+                        'min-w-0 flex-1 py-2 text-sm wrap-anywhere text-zinc-800 dark:text-zinc-200',
                         item.hecho && 'text-zinc-500 line-through dark:text-zinc-400',
                       )}
                     >
