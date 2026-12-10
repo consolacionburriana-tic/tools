@@ -8,7 +8,6 @@ import { useMemo, useState } from 'react';
 import { CONFIGURACION } from '@/lib/configuracion';
 import { plural } from '@/lib/texto';
 import Link from 'next/link';
-import { motion } from 'motion/react';
 import {
   ArrowRight,
   CalendarClock,
@@ -362,21 +361,15 @@ export function EstudioAsm({ estadoInicial }: { estadoInicial: EstadoApi | null 
       {/* PASO 2 · Los ficheros ------------------------------------------ */}
       <Paso n={2} titulo="Los seis ficheros" sub="Toca cualquiera para navegar por sus filas y comprobar lo que sea.">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {ORDEN_ARCHIVOS.map((archivo, i) => (
-            <motion.div
-              key={archivo}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, delay: i * 0.03, ease: 'easeOut' }}
-            >
-              <TarjetaArchivo
+          {ORDEN_ARCHIVOS.map((archivo) => (
+            <TarjetaArchivo
+                key={archivo}
                 archivo={archivo}
                 filas={proyecto?.archivos[archivo].length ?? 0}
                 errores={porArchivo[archivo]?.errores ?? 0}
                 avisos={porArchivo[archivo]?.avisos ?? 0}
                 vacio={proyecto === null}
               />
-            </motion.div>
           ))}
         </div>
         {proyecto && (
