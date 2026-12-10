@@ -79,7 +79,7 @@ export function FileDropzone({
         {file ? (
           <>
             <FileSpreadsheet className={`${icono} text-emerald-600 dark:text-emerald-400`} />
-            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{file.name}</span>
+            <span className="max-w-full text-sm font-medium text-zinc-900 wrap-anywhere dark:text-zinc-100">{file.name}</span>
             <span className="text-xs text-zinc-500">Suelta otro fichero aquí o toca para elegirlo</span>
           </>
         ) : (

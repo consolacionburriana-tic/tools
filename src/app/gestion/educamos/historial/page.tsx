@@ -6,6 +6,7 @@ import { Estado } from '@/components/ui/estado';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { Vacio } from '@/components/ui/vacio';
 import { getSyncRuns } from '@/lib/educamos-server';
+import { plural } from '@/lib/texto';
 
 export const metadata = { title: 'Historial de sincronizaciones · Educamos' };
 
@@ -45,11 +46,13 @@ export default async function HistorialSyncsPage() {
                   {tipo === 'alumnado' ? 'Alumnado' : 'Profesorado'}
                 </Estado>
                 <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{fmt(run.createdAt)}</span>
-                {run.quienEmail && <span className="text-xs text-zinc-500 dark:text-zinc-400">· {run.quienEmail}</span>}
+                {run.quienEmail && (
+                  <span className="min-w-0 text-xs text-zinc-500 wrap-anywhere dark:text-zinc-400">· {run.quienEmail}</span>
+                )}
               </div>
 
               {run.filename && (
-                <p className="mt-1 truncate text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-zinc-500 wrap-anywhere dark:text-zinc-400">
                   {run.filename}
                   {run.formato && ` · ${run.formato}`}
                 </p>
@@ -58,28 +61,30 @@ export default async function HistorialSyncsPage() {
               {r && (
                 <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-zinc-600 dark:text-zinc-300">
                   <span>
-                    <strong className="text-zinc-900 dark:text-zinc-100">{r.altas}</strong> altas
+                    <strong className="text-zinc-900 dark:text-zinc-100">{r.altas}</strong> {r.altas === 1 ? 'alta' : 'altas'}
                   </span>
                   <span>
-                    <strong className="text-zinc-900 dark:text-zinc-100">{r.cambios}</strong> cambios
+                    <strong className="text-zinc-900 dark:text-zinc-100">{r.cambios}</strong> {r.cambios === 1 ? 'cambio' : 'cambios'}
                   </span>
                   <span>
                     <strong className="text-zinc-900 dark:text-zinc-100">{r.desactivados}</strong>{' '}
-                    {tipo === 'alumnado' ? 'desactivados' : 'con baja'}
+                    {tipo === 'alumnado' ? (r.desactivados === 1 ? 'desactivado' : 'desactivados') : 'con baja'}
                   </span>
                   {r.sinCambios !== undefined && <span>{r.sinCambios} sin cambios</span>}
-                  {r.conflictosResueltos > 0 && <span>{r.conflictosResueltos} conflictos resueltos</span>}
-                  {r.tutores !== undefined && <span>{r.tutores} tutores</span>}
-                  {r.vinculos !== undefined && <span>{r.vinculos} vínculos</span>}
+                  {r.conflictosResueltos > 0 && (
+                    <span>{plural(r.conflictosResueltos, 'conflicto resuelto', 'conflictos resueltos')}</span>
+                  )}
+                  {r.tutores !== undefined && <span>{plural(r.tutores, 'tutor', 'tutores')}</span>}
+                  {r.vinculos !== undefined && <span>{plural(r.vinculos, 'vínculo', 'vínculos')}</span>}
                 </div>
               )}
 
               {errores.length > 0 && (
                 <details className="mt-2">
                   <summary className="inline-flex min-h-10 cursor-pointer items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-300">
-                    <TriangleAlert className="h-3.5 w-3.5" /> {errores.length} aviso(s)
+                    <TriangleAlert className="h-3.5 w-3.5" aria-hidden /> {plural(errores.length, 'aviso', 'avisos')}
                   </summary>
-                  <ul className="mt-1 list-inside list-disc text-xs text-amber-700 dark:text-amber-300">
+                  <ul className="mt-1 list-inside list-disc text-xs text-amber-700 wrap-anywhere dark:text-amber-300">
                     {errores.map((e, i) => (
                       <li key={i}>{e}</li>
                     ))}

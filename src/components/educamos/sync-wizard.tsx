@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
+import { plural } from '@/lib/texto';
 import { FileDropzone } from '@/components/educamos/file-dropzone';
 import { Button } from '@/components/ui/button';
 import { Segmentado } from '@/components/ui/segmentado';
@@ -204,7 +205,11 @@ export function SyncWizard() {
     if (!file || !preview) return;
     const gordosSinResolver = preview.plan.cambios.filter((c) => c.tieneGordos && !conflictos[c.studentId]);
     if (gordosSinResolver.length > 0) {
-      toast.warning(`Hay ${gordosSinResolver.length} conflicto(s) sin decidir: se mantendrá lo de la BBDD en esos alumnos.`);
+      toast.warning(
+        gordosSinResolver.length === 1
+          ? 'Hay 1 conflicto sin decidir: se mantendrá lo de la BBDD en ese alumno.'
+          : `Hay ${gordosSinResolver.length} conflictos sin decidir: se mantendrá lo de la BBDD en esos alumnos.`,
+      );
     }
     setCargando('aplicar');
     try {
@@ -264,7 +269,7 @@ export function SyncWizard() {
         <>
           <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
             <span>
-              {preview.totalFilas} filas ({preview.formato}) · cursos: {plan.cursosEnFichero.join(', ') || '—'}
+              {plural(preview.totalFilas, 'fila', 'filas')} ({preview.formato}) · cursos: {plan.cursosEnFichero.join(', ') || '—'}
             </span>
             {plan.pareceParcial && (
               <span className="rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
@@ -273,7 +278,7 @@ export function SyncWizard() {
             )}
             {preview.cabecerasDescartadas.length > 0 && (
               <span className="rounded-full bg-zinc-100 px-2 py-0.5 dark:bg-zinc-800">
-                {preview.cabecerasDescartadas.length} columnas de pagadores ignoradas
+                {plural(preview.cabecerasDescartadas.length, 'columna de pagadores ignorada', 'columnas de pagadores ignoradas')}
               </span>
             )}
           </div>
@@ -283,7 +288,7 @@ export function SyncWizard() {
               <p className="mb-1 flex items-center gap-1.5 font-medium">
                 <TriangleAlert className="h-4 w-4" /> Avisos del fichero
               </p>
-              <ul className="list-inside list-disc space-y-0.5">
+              <ul className="list-inside list-disc space-y-0.5 wrap-anywhere">
                 {plan.warnings.map((w, i) => (
                   <li key={i}>{w}</li>
                 ))}
@@ -302,7 +307,7 @@ export function SyncWizard() {
             <ul className="space-y-1.5 text-sm">
               {plan.altas.map((a) => (
                 <li key={a.fila} className="flex items-center justify-between gap-2">
-                  <span className="text-zinc-800 dark:text-zinc-200">
+                  <span className="min-w-0 break-words text-zinc-800 dark:text-zinc-200">
                     {[a.row.nombre, a.row.apellido1, a.row.apellido2].filter(Boolean).join(' ')}
                     <span className="ml-2 text-xs text-zinc-500">
                       {a.row.curso}
@@ -310,11 +315,11 @@ export function SyncWizard() {
                     </span>
                   </span>
                   {a.colision ? (
-                    <span className="flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-500/15 dark:text-red-300">
+                    <span className="flex shrink-0 items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-500/15 dark:text-red-300">
                       <CircleAlert className="h-3 w-3" /> código en conflicto: revisar a mano
                     </span>
                   ) : (
-                    <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                    <code className="shrink-0 rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                       {a.codigo ?? 'sin código'}
                     </code>
                   )}
@@ -335,14 +340,14 @@ export function SyncWizard() {
               {plan.cambios.map((c) => (
                 <li key={c.studentId} className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/60">
                   <div className="mb-1.5 flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{c.nombreActual}</span>
+                    <span className="min-w-0 break-words text-sm font-medium text-zinc-900 dark:text-zinc-100">{c.nombreActual}</span>
                     {c.codigo && (
-                      <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-500 dark:bg-zinc-800">{c.codigo}</code>
+                      <code className="shrink-0 rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-500 dark:bg-zinc-800">{c.codigo}</code>
                     )}
                   </div>
                   <ul className="space-y-1 text-sm">
                     {c.diffs.map((d, i) => (
-                      <li key={i} className={d.gordo ? 'text-red-700 dark:text-red-300' : 'text-zinc-600 dark:text-zinc-300'}>
+                      <li key={i} className={`wrap-anywhere ${d.gordo ? 'text-red-700 dark:text-red-300' : 'text-zinc-600 dark:text-zinc-300'}`}>
                         <span className="font-medium">{ETIQUETAS[d.campo] ?? d.campo}:</span>{' '}
                         {d.campo === 'extra' ? (
                           <span>{d.nuevo}</span>
@@ -445,7 +450,8 @@ export function SyncWizard() {
               {cargando !== 'aplicar' && <Check aria-hidden />}
               Aplicar sincronización
               <span className="text-sm font-normal opacity-80">
-                ({plan.altas.length} altas · {plan.cambios.length} cambios · {desactivar.size} bajas)
+                ({plural(plan.altas.length, 'alta', 'altas')} · {plural(plan.cambios.length, 'cambio', 'cambios')} ·{' '}
+                {plural(desactivar.size, 'baja', 'bajas')})
               </span>
             </Button>
           </div>
@@ -459,8 +465,9 @@ export function SyncWizard() {
             <Check className="h-5 w-5" /> Sincronización aplicada
           </p>
           <p className="mt-1 text-sm text-emerald-700 dark:text-emerald-300">
-            {resultado.altas} altas · {resultado.cambios} cambios · {resultado.desactivados} desactivados ·{' '}
-            {resultado.conflictosResueltos} conflictos resueltos
+            {plural(resultado.altas, 'alta', 'altas')} · {plural(resultado.cambios, 'cambio', 'cambios')} ·{' '}
+            {plural(resultado.desactivados, 'desactivado', 'desactivados')} ·{' '}
+            {plural(resultado.conflictosResueltos, 'conflicto resuelto', 'conflictos resueltos')}
           </p>
           {resultado.licencias && (
             <p className="mt-1 text-sm text-emerald-700 dark:text-emerald-300">
@@ -471,7 +478,8 @@ export function SyncWizard() {
           )}
           {resultado.nouvinguts && (
             <p className="mt-1 text-sm text-emerald-700 dark:text-emerald-300">
-              Nouvinguts: {resultado.nouvinguts.nuevos} entran nuevos · {resultado.nouvinguts.vinculados} vinculados con lo apuntado a mano
+              Nouvinguts: {resultado.nouvinguts.nuevos === 1 ? '1 entra nuevo' : `${resultado.nouvinguts.nuevos} entran nuevos`} ·{' '}
+              {plural(resultado.nouvinguts.vinculados, 'vinculado', 'vinculados')} con lo apuntado a mano
               {resultado.nouvinguts.dudosos > 0 && ` · ${resultado.nouvinguts.dudosos} para elegir a mano`}
               {resultado.nouvinguts.inicioCurso > 0 && ` · ${resultado.nouvinguts.inicioCurso} de 3 años de inicio de curso (no entran)`} ·{' '}
               <Link href="/gestion/nouvinguts" className="font-medium underline underline-offset-2">
@@ -480,7 +488,7 @@ export function SyncWizard() {
             </p>
           )}
           {resultado.errores.length > 0 && (
-            <ul className="mt-2 list-inside list-disc text-sm text-amber-700 dark:text-amber-300">
+            <ul className="mt-2 list-inside list-disc text-sm text-amber-700 wrap-anywhere dark:text-amber-300">
               {resultado.errores.map((e, i) => (
                 <li key={i}>{e}</li>
               ))}
