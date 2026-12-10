@@ -9,6 +9,7 @@
 // quien haga falta, sin tocar Educamos.
 
 import { useCallback, useEffect, useState } from 'react';
+import { plural } from '@/lib/texto';
 import { Check, Eye, Loader2, Pencil, RotateCcw, TriangleAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { Aviso } from '@/components/ui/aviso';
@@ -103,12 +104,16 @@ export function VistaPreviaPanel({ plantillas, clases }: { plantillas: Plantilla
             <Selector id="vp-clase" value={clase} onChange={(e) => setClase(e.target.value)}>
               {clases.map((c) => (
                 <option key={claseKey(c.curso, c.letra)} value={claseKey(c.curso, c.letra)}>
-                  {c.clase} · {c.numAlumnos} alumnos
+                  {c.clase} · {plural(c.numAlumnos, 'alumno', 'alumnos')}
                 </option>
               ))}
             </Selector>
           </Campo>
-          {cargando && <Loader2 aria-label="Cargando" className="mb-3.5 h-4 w-4 animate-spin text-zinc-500" />}
+          <Loader2
+            aria-label={cargando ? 'Cargando' : undefined}
+            aria-hidden={!cargando}
+            className={cargando ? 'mb-3.5 h-4 w-4 animate-spin text-zinc-500' : 'invisible mb-3.5 h-4 w-4'}
+          />
         </div>
         {datos && (
           <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">

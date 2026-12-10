@@ -266,8 +266,9 @@ function Fila({
       {editable ? (
         // Tres botones de verdad y no un desplegable: en un iPad, elegir entre tres cosas
         // con un select son tres toques y un menú que tapa la fila.
-        <div className="flex shrink-0 items-center gap-0.5 rounded-xl bg-zinc-100 p-0.5 dark:bg-zinc-800">
-          {guardando && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin text-zinc-400" />}
+        // La ruedecita va fuera, a la izquierda y en absoluto: aparecer no empuja los botones.
+        <div className="relative flex shrink-0 items-center gap-0.5 rounded-xl bg-zinc-100 p-0.5 dark:bg-zinc-800">
+          {guardando && <Loader2 aria-hidden className="absolute top-1/2 -left-5 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-zinc-500" />}
           {ESTADOS.map((e) => {
             const puesto = valor === e.valor;
             return (
