@@ -848,3 +848,5 @@ export function colorAleatorio(evitar: readonly string[] = []): string {
   const pool = libres.length > 0 ? libres : COLORES_ACTIVIDAD;
   return pool[Math.floor(Math.random() * pool.length)];
 }
+
+export { plural } from '@/lib/texto';

@@ -56,6 +56,7 @@ import { Rotulo } from '@/components/ui/rotulo';
 import { Selector } from '@/components/ui/selector';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
+import { Vacio } from '@/components/ui/vacio';
 import { SelectorEmoji } from '@/components/mihorario/selector-emoji';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
@@ -339,7 +340,7 @@ export function VistaTablero({ inicial, tarjetaInicial }: { inicial: DatosTabler
             <Input
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              placeholder="Buscar en el tablero…"
+              placeholder="Buscar en el tablero…" buscar
               aria-label="Buscar en el tablero"
               className="pl-9"
             />
@@ -370,21 +371,23 @@ export function VistaTablero({ inicial, tarjetaInicial }: { inicial: DatosTabler
               ))}
             </Selector>
           )}
-          {hayFiltro && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setBusqueda('');
-                setSoloMias(false);
-                setPrioridad('');
-                setEtiqueta('');
-              }}
-            >
-              <X aria-hidden /> Quitar filtros
-            </Button>
-          )}
+          {/* Siempre en su sitio (invisible sin filtros): al filtrar, el tablero no baja una fila */}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-hidden={!hayFiltro}
+            tabIndex={hayFiltro ? undefined : -1}
+            className={cn(!hayFiltro && 'invisible')}
+            onClick={() => {
+              setBusqueda('');
+              setSoloMias(false);
+              setPrioridad('');
+              setEtiqueta('');
+            }}
+          >
+            <X aria-hidden /> Quitar filtros
+          </Button>
         </div>
       </div>
 
@@ -547,7 +550,7 @@ function ColumnaVista({
         ) : (
           <h3
             onDoubleClick={() => setRenombrando(true)}
-            className="min-w-0 flex-1 truncate text-sm font-semibold text-zinc-800 dark:text-zinc-100"
+            className="min-w-0 flex-1 text-sm font-semibold break-words text-zinc-800 dark:text-zinc-100"
           >
             {columna.nombre}
           </h3>
@@ -945,7 +948,7 @@ function DialogoAjustesTablero({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Ajustes del tablero</DialogTitle>
         </DialogHeader>
@@ -1074,6 +1077,7 @@ function DialogoArchivadas({
   onRecuperada: (t: Tarjeta) => void;
 }) {
   const [lista, setLista] = useState<Tarjeta[] | null>(null);
+  const [devolviendo, setDevolviendo] = useState<string | null>(null);
   useEffect(() => {
     api
       .archivadas(tableroId)
@@ -1082,6 +1086,7 @@ function DialogoArchivadas({
   }, [tableroId]);
 
   async function recuperar(t: Tarjeta) {
+    setDevolviendo(t.id);
     try {
       const r = await api.tarjeta(t.id, { accion: 'archivar', archivada: false });
       if (r.tarjeta) onRecuperada(r.tarjeta);
@@ -1089,6 +1094,8 @@ function DialogoArchivadas({
       haptic.success();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'No se ha podido');
+    } finally {
+      setDevolviendo(null);
     }
   }
 
@@ -1103,7 +1110,7 @@ function DialogoArchivadas({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Archive aria-hidden className="size-5" /> Tarjetas archivadas
@@ -1112,20 +1119,20 @@ function DialogoArchivadas({
         {lista === null ? (
           <Skeleton className="h-24 rounded-xl" />
         ) : lista.length === 0 ? (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">No hay nada archivado en este tablero.</p>
+          <Vacio className="py-8" icono={<Archive aria-hidden />} titulo="No hay nada archivado en este tablero" />
         ) : (
           <ul className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
             {lista.map((t) => (
               <li key={t.id} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
                 <span className="min-w-0 flex-1 basis-48">
-                  <span className="block truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{t.titulo}</span>
+                  <span className="block text-sm font-medium break-words text-zinc-900 dark:text-zinc-100">{t.titulo}</span>
                   <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
                     {t.archivadaAt && `Archivada el ${new Date(t.archivadaAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}`}
                     {t.vence && <ChipVence vence={t.vence} hoy={hoy} hecha />}
                   </span>
                 </span>
                 <span className="flex flex-wrap items-center gap-2">
-                  <Button type="button" variant="outline" size="sm" onClick={() => recuperar(t)}>
+                  <Button type="button" variant="outline" size="sm" onClick={() => recuperar(t)} cargando={devolviendo === t.id}>
                     <ArchiveRestore aria-hidden /> Devolver
                   </Button>
                   <ConfirmarEnLinea

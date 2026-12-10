@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { vePuntualidadCompleta } from '@/lib/permissions';
 import { alcanceClases, dashboard, ensureTiposConsecuencia } from '@/lib/puntualidad-server';
 import { DashboardPanel } from '@/components/puntualidad/dashboard-panel';
+import { hoyEnEspana } from '@/lib/oratorios';
 
 export const metadata = { title: 'Puntualidad · Tools Consolación' };
 
@@ -28,7 +29,8 @@ export default async function PuntualidadDashboardPage({
   const { rango } = await searchParams;
   const clave = rango && rango in RANGOS ? rango : '30';
   const valor = RANGOS[clave];
-  const hoy = new Date();
+  // El día de hoy en Madrid (el servidor va en UTC), a mediodía para que format() no lo mueva.
+  const hoy = new Date(`${hoyEnEspana()}T12:00:00`);
   const desde = valor === 'curso' ? inicioDeCurso(hoy) : subDays(hoy, valor - 1);
 
   await ensureTiposConsecuencia();

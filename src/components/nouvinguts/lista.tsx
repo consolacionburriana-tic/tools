@@ -24,6 +24,7 @@ import { claseTarjeta } from '@/components/ui/tarjeta';
 import { NavPending } from '@/components/ui/nav-pending';
 import { AltaNouvingut } from './alta';
 import { ANCHO_PASO, BORDE_RESPONSABLE, LineaPasos, Leyenda, pedir, textoDias } from './comun';
+import { plural } from '@/lib/texto';
 
 type FiltroLista = 'todos' | 'aviso' | 'atasco' | 'esperando' | 'listos';
 type Dueno = 'todos' | Responsable;
@@ -124,15 +125,15 @@ export function ListaNouvinguts({
               key={n.id}
               tono="ok"
               accion={
-                <Button variant="outline" size="sm" disabled={cerrando === n.id} onClick={() => cerrar(n)}>
-                  {cerrando === n.id ? <Loader2 className="animate-spin" /> : <Check />} Cerrar ciclo
+                <Button variant="outline" size="sm" cargando={cerrando === n.id} onClick={() => cerrar(n)}>
+                  <Check /> Cerrar ciclo
                 </Button>
               }
             >
               <Link href={`/gestion/nouvinguts/${n.id}`} className="font-semibold hover:underline">
                 {n.nombre}
               </Link>{' '}
-              ({n.clase}) ya tiene todos sus pasos hechos{n.dias > 0 ? ` tras ${n.dias} días` : ''}. Ciérralo y sale de
+              ({n.clase}) ya tiene todos sus pasos hechos{n.dias > 0 ? ` tras ${plural(n.dias, 'día', 'días')}` : ''}. Ciérralo y sale de
               nouvinguts.
             </Aviso>
           ))}
@@ -168,7 +169,7 @@ export function ListaNouvinguts({
       )}
 
       <div className={cn(claseTarjeta, 'overflow-hidden')}>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto overscroll-x-contain">
           <div className="min-w-max">
             <div className="flex items-end gap-4 border-b border-zinc-100 bg-zinc-50/70 px-4 pt-3 pb-2 dark:border-zinc-800 dark:bg-zinc-900">
               <span className="w-52 shrink-0 text-xs font-medium text-zinc-500 lg:w-56 dark:text-zinc-400">Alumno</span>
@@ -266,10 +267,11 @@ function QueToca({ n }: { n: NouvingutVista }) {
   if (n.resumen.listo) return <Estado tono="ok">Listo para cerrar</Estado>;
   const aviso = n.resumen.primerAviso;
   if (aviso) {
+    const texto = aviso.clave === 'licencias' ? `Licencias: ${aviso.texto.charAt(0).toLowerCase()}${aviso.texto.slice(1)}` : aviso.texto;
     return (
       <Estado tono="aviso" icono={<TriangleAlert />} className="max-w-full min-w-0 shrink">
-        <span className="truncate">
-          {aviso.clave === 'licencias' ? `Licencias: ${aviso.texto.charAt(0).toLowerCase()}${aviso.texto.slice(1)}` : aviso.texto}
+        <span className="truncate" title={texto}>
+          {texto}
         </span>
         {n.resumen.avisos > 1 && <span className="shrink-0 opacity-70">+{n.resumen.avisos - 1}</span>}
       </Estado>

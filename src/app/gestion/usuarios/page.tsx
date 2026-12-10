@@ -7,6 +7,7 @@ import { puedeEmularUsuarios } from '@/lib/emulacion';
 import { getTeachers } from '@/lib/educamos-server';
 import type { Module, Role } from '@/lib/permissions';
 import { nombreProfe } from '@/lib/profes';
+import { plural } from '@/lib/texto';
 import type { FilaUsuario } from '@/components/usuarios/roles-grid';
 import type { GrupoVista } from '@/components/usuarios/grupos-panel';
 import { UsuariosVistas } from '@/components/usuarios/usuarios-vistas';
@@ -72,7 +73,7 @@ export default async function UsuariosPage() {
     <>
       <h1 className="sr-only">Usuarios y roles</h1>
       <p className="mb-4 text-sm text-zinc-500 dark:text-zinc-400">
-        {filas.length} personas · el rol da el punto de partida, los grupos suman módulos y luego se afina persona a persona
+        {plural(filas.length, 'persona', 'personas')} · el rol da el punto de partida, los grupos suman módulos y luego se afina persona a persona
       </p>
       {/* Emulando, «tú» sigue siendo el SuperTIC de verdad, y desde aquí se puede saltar directo a otra persona. */}
       <UsuariosVistas

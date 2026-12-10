@@ -9,6 +9,7 @@
 // quien haga falta, sin tocar Educamos.
 
 import { useCallback, useEffect, useState } from 'react';
+import { plural } from '@/lib/texto';
 import { Check, Eye, Loader2, Pencil, RotateCcw, TriangleAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { Aviso } from '@/components/ui/aviso';
@@ -103,12 +104,16 @@ export function VistaPreviaPanel({ plantillas, clases }: { plantillas: Plantilla
             <Selector id="vp-clase" value={clase} onChange={(e) => setClase(e.target.value)}>
               {clases.map((c) => (
                 <option key={claseKey(c.curso, c.letra)} value={claseKey(c.curso, c.letra)}>
-                  {c.clase} · {c.numAlumnos} alumnos
+                  {c.clase} · {plural(c.numAlumnos, 'alumno', 'alumnos')}
                 </option>
               ))}
             </Selector>
           </Campo>
-          {cargando && <Loader2 aria-label="Cargando" className="mb-3.5 h-4 w-4 animate-spin text-zinc-500" />}
+          <Loader2
+            aria-label={cargando ? 'Cargando' : undefined}
+            aria-hidden={!cargando}
+            className={cargando ? 'mb-3.5 h-4 w-4 animate-spin text-zinc-500' : 'invisible mb-3.5 h-4 w-4'}
+          />
         </div>
         {datos && (
           <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
@@ -255,8 +260,8 @@ function TutorEditable({
     <div className="rounded-xl bg-zinc-50 px-3 py-2 dark:bg-zinc-800/40">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{tutor.usual}</p>
-          <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="text-sm font-medium break-words text-zinc-900 dark:text-zinc-100">{tutor.usual}</p>
+          <p className="text-xs break-words text-zinc-500 dark:text-zinc-400">
             en carpetas «{tutor.corto}»
             {tutor.completo !== tutor.usual && ` · en Educamos «${tutor.completo}»`}
           </p>

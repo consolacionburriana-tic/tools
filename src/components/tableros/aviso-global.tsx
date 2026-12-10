@@ -131,8 +131,8 @@ export function AvisoTableros() {
                   >
                     <span aria-hidden className="text-base">{t.tableroEmoji}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{t.titulo}</span>
-                      <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">
+                      <span className="block text-sm font-medium break-words text-zinc-900 dark:text-zinc-100">{t.titulo}</span>
+                      <span className="block text-xs break-words text-zinc-500 dark:text-zinc-400">
                         {t.equipoNombre} · {t.tableroNombre}
                       </span>
                     </span>

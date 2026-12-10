@@ -202,10 +202,10 @@ export function DetalleTarjeta({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] gap-5 overflow-y-auto p-5 sm:max-w-3xl">
+      <DialogContent className="gap-5 p-5 sm:max-w-3xl">
         {/* Dónde está */}
         <div className="flex flex-wrap items-center gap-2 pr-10 text-sm text-zinc-600 dark:text-zinc-400">
-          <span className="min-w-0 truncate">
+          <span className="min-w-0 break-words">
             {tablero.emoji} {tablero.nombre}
           </span>
           <Selector value={t.columnaId} onChange={(e) => mover(e.target.value)} aria-label="Lista" className="w-auto">
@@ -548,7 +548,8 @@ function Enlaces({ enlaces, onCambio }: { enlaces: Enlace[]; onCambio: (e: Enlac
                   href={e.url}
                   target={interno ? undefined : '_blank'}
                   rel={interno ? undefined : 'noopener noreferrer'}
-                  className="min-w-0 flex-1 truncate text-sm font-medium text-zinc-800 hover:text-blue-600 hover:underline dark:text-zinc-200 dark:hover:text-blue-400"
+                  title={e.url}
+                  className="line-clamp-2 min-w-0 flex-1 py-1 text-sm font-medium wrap-anywhere text-zinc-800 hover:text-blue-600 hover:underline dark:text-zinc-200 dark:hover:text-blue-400"
                 >
                   {tituloEnlace(e)}
                 </a>
@@ -576,6 +577,12 @@ function Enlaces({ enlaces, onCambio }: { enlaces: Enlace[]; onCambio: (e: Enlac
             onKeyDown={(e) => e.key === 'Enter' && anadir()}
             autoFocus
             placeholder="Pega el enlace (Drive, un Doc, una pantalla de la plataforma…)"
+            type="url"
+            inputMode="url"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="next"
             aria-label="Enlace"
           />
           <Input
@@ -681,7 +688,7 @@ function SeguimientoVista({
                 <Avatar email={s.autorEmail ?? '?'} nombre={s.autorNombre} className="ring-0" />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 text-xs text-zinc-500 dark:text-zinc-400">
-                    <span>
+                    <span className="min-w-0 wrap-anywhere">
                       <b className="font-semibold text-zinc-800 dark:text-zinc-200">{s.autorNombre ?? s.autorEmail}</b> ·{' '}
                       {formatDistanceToNow(new Date(s.createdAt), { locale: es, addSuffix: true })}
                     </span>
@@ -703,7 +710,7 @@ function SeguimientoVista({
             ) : (
               <li key={s.id} className="flex items-center gap-2 pl-1 text-xs text-zinc-500 dark:text-zinc-400">
                 <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-zinc-400 dark:bg-zinc-600" />
-                <span>
+                <span className="min-w-0 wrap-anywhere">
                   <b className="font-medium text-zinc-700 dark:text-zinc-300">{s.autorNombre ?? s.autorEmail}</b> {s.texto} ·{' '}
                   {formatDistanceToNow(new Date(s.createdAt), { locale: es, addSuffix: true })}
                 </span>

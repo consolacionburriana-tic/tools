@@ -27,9 +27,10 @@ export function SkeletonCard({ className, children }: { className?: string; chil
 }
 
 /** Rejilla de KPIs (los paneles de licencias/abc abren con 4 números arriba). */
-export function SkeletonKpis({ n = 4 }: { n?: number }) {
+/** El hueco de una fila de `Cifras`. Si las cifras van en otra rejilla, pásale la misma `className`. */
+export function SkeletonKpis({ n = 4, className }: { n?: number; className?: string }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-hidden>
+    <div className={cn('grid grid-cols-2 gap-3 sm:grid-cols-4', className)} aria-hidden>
       {Array.from({ length: n }).map((_, i) => (
         <SkeletonCard key={i}>
           <Skeleton className="h-3 w-20" />

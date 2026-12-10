@@ -179,6 +179,7 @@ export function RolesGrid({
       <div className="relative">
         <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
         <Input
+          buscar
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           placeholder="Buscar por nombre o correo…"
@@ -198,19 +199,23 @@ export function RolesGrid({
             >
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                  <p className="text-sm font-medium wrap-anywhere text-zinc-900 dark:text-zinc-100">
                     {f.nombre ?? f.email}
                     {f.email === miEmail && <span className="ml-1 text-xs text-zinc-500">(tú)</span>}
                   </p>
-                  <p className="truncate text-xs text-zinc-500">
+                  <p className="text-xs wrap-anywhere text-zinc-500">
                     {f.email}
                     {susGrupos.length > 0 && (
-                      <span className="text-indigo-700 dark:text-indigo-300"> · {susGrupos.join(', ')}</span>
+                      <span className="font-medium text-zinc-600 dark:text-zinc-300"> · {susGrupos.join(', ')}</span>
                     )}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1">
-                  {guardando === f.email && <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-400" />}
+                  {/* La ruedecita tiene su hueco siempre: al guardar no empuja los chips de rol. */}
+                  <Loader2
+                    aria-hidden
+                    className={`h-3.5 w-3.5 animate-spin text-zinc-400 ${guardando === f.email ? '' : 'invisible'}`}
+                  />
                   {f.bloqueado ? (
                     <>
                       <Estado tono="error">Sin acceso</Estado>
@@ -287,16 +292,17 @@ export function RolesGrid({
                         </span>
                       )}
                       {f.email !== miEmail && (
-                        <button
-                          type="button"
+                        <Button
+                          variant="secondary"
+                          size="icon-sm"
+                          className="ml-0.5 rounded-full text-zinc-500 hover:bg-red-100 hover:text-red-700 dark:text-zinc-400 dark:hover:bg-red-500/15 dark:hover:text-red-300"
                           disabled={guardando === f.email}
                           onClick={() => void bloquear(f)}
                           title="Quitar el acceso a esta persona"
                           aria-label="Quitar el acceso a esta persona"
-                          className="ml-0.5 inline-flex size-10 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 outline-none hover:bg-red-100 hover:text-red-600 focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-red-500/15 dark:hover:text-red-300"
                         >
-                          <Ban aria-hidden className="h-4 w-4" />
-                        </button>
+                          <Ban aria-hidden />
+                        </Button>
                       )}
                     </>
                   )}
@@ -355,12 +361,12 @@ export function RolesGrid({
                           className={`inline-flex h-10 items-center gap-1 rounded-lg px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40 ${
                             activo
                               ? origen === 'extra'
-                                ? 'bg-emerald-600 text-white'
+                                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
                                 : origen === 'grupo'
-                                  ? 'bg-indigo-600 text-white'
+                                  ? 'bg-blue-100 text-blue-800 ring-1 ring-inset ring-blue-300 dark:bg-blue-500/15 dark:text-blue-200 dark:ring-blue-700'
                                   : 'bg-blue-600 text-white'
                               : origen === 'bloqueado'
-                                ? 'bg-rose-50 text-rose-600 line-through dark:bg-rose-500/10 dark:text-rose-300'
+                                ? 'bg-red-50 text-red-700 line-through dark:bg-red-500/10 dark:text-red-300'
                                 : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400'
                           }`}
                         >
@@ -372,19 +378,19 @@ export function RolesGrid({
                   </div>
                   <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
                     <span className="inline-flex items-center gap-1">
-                      <span className="inline-block h-2 w-2 rounded-sm bg-blue-600" /> del rol
+                      <span aria-hidden className="inline-block h-2 w-2 rounded-sm bg-blue-600" /> del rol
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <span className="inline-block h-2 w-2 rounded-sm bg-indigo-600" /> de un grupo
+                      <span aria-hidden className="inline-block h-2 w-2 rounded-sm bg-blue-100 ring-1 ring-blue-300 dark:bg-blue-500/15 dark:ring-blue-700" /> de un grupo
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <span className="inline-block h-2 w-2 rounded-sm bg-emerald-600" /> dado a mano
+                      <span aria-hidden className="inline-block h-2 w-2 rounded-sm bg-zinc-900 dark:bg-zinc-100" /> dado a mano
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <span className="inline-block h-2 w-2 rounded-sm bg-rose-400" /> quitado a mano
+                      <span aria-hidden className="inline-block h-2 w-2 rounded-sm bg-red-400" /> quitado a mano
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <ShieldAlert className="h-3 w-3" /> con cuidado
+                      <ShieldAlert aria-hidden className="h-3 w-3" /> con cuidado
                     </span>
                   </p>
                 </div>
@@ -417,6 +423,11 @@ export function RolesGrid({
           placeholder={`añadir-correo@${COLEGIO.dominio}`}
           aria-label="Añadir un correo"
           type="email"
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="done"
         />
         <Button type="submit" variant="outline">
           <Plus aria-hidden /> Añadir

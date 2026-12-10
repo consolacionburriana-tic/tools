@@ -5,7 +5,7 @@
 // sincronización de Educamos, el sistema lo vincula solo.
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, UserPlus } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -75,7 +75,7 @@ export function AltaNouvingut({ abierto, onCerrar }: { abierto: boolean; onCerra
 
   return (
     <Dialog open={abierto} onOpenChange={(o) => !o && onCerrar()}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent variante="hoja" className="sm:max-w-lg">
         <form onSubmit={apuntar} className="space-y-4">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -94,6 +94,9 @@ export function AltaNouvingut({ abierto, onCerrar }: { abierto: boolean; onCerra
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value.toUpperCase())}
                 autoComplete="off"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
                 autoFocus
                 required
               />
@@ -105,6 +108,9 @@ export function AltaNouvingut({ abierto, onCerrar }: { abierto: boolean; onCerra
                 value={apellidos}
                 onChange={(e) => setApellidos(e.target.value.toUpperCase())}
                 autoComplete="off"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
                 required
               />
             </Campo>
@@ -142,8 +148,8 @@ export function AltaNouvingut({ abierto, onCerrar }: { abierto: boolean; onCerra
             </div>
           )}
 
-          <Button type="submit" size="lg" disabled={guardando} className="w-full">
-            {guardando && <Loader2 className="animate-spin" />} Apuntar
+          <Button type="submit" size="lg" cargando={guardando} className="w-full">
+            Apuntar
           </Button>
         </form>
       </DialogContent>

@@ -17,7 +17,8 @@ import { Aviso } from '@/components/ui/aviso';
 import { BarraAcciones } from '@/components/ui/barra-acciones';
 import { Button } from '@/components/ui/button';
 import { Tarjeta, TarjetaCabecera, TarjetaCuerpo } from '@/components/ui/tarjeta';
-import { Casilla } from './casilla';
+import { Casilla } from '@/components/ui/casilla';
+import { plural } from '@/lib/texto';
 
 interface ListaGenerada {
   clase: string;
@@ -164,12 +165,12 @@ export function ListasPanel({
                     className="flex min-h-11 flex-wrap items-center gap-x-2 rounded-xl px-2 py-2 text-sm transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800"
                   >
                     <FileSpreadsheet aria-hidden className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400" />
-                    <span className="min-w-0 flex-1 truncate text-zinc-800 dark:text-zinc-200">{lista.nombre}</span>
+                    <span className="min-w-0 flex-1 break-words text-zinc-800 dark:text-zinc-200">{lista.nombre}</span>
                     <span className="shrink-0 text-xs text-zinc-500 dark:text-zinc-400">
-                      {lista.alumnos} alumnos
+                      {plural(lista.alumnos, 'alumno', 'alumnos')}
                       {lista.reemplazado && ' · actualizada'}
                       {lista.compartidoCon.length > 0 && ` · compartida con ${lista.compartidoCon.length}`}
-                      {lista.avisados.length > 0 && ` · ${lista.avisados.length} avisados`}
+                      {lista.avisados.length > 0 && ` · ${plural(lista.avisados.length, 'avisado', 'avisados')}`}
                     </span>
                     <ExternalLink aria-hidden className="h-4 w-4 shrink-0 text-blue-700 dark:text-blue-400" />
                   </a>
@@ -184,12 +185,12 @@ export function ListasPanel({
         resumen={
           elegidas.length === 0
             ? 'Elige al menos una clase'
-            : `${unSoloArchivo ? '1 archivo' : `${elegidas.length} archivos`} · ${totalAlumnos} alumnos`
+            : `${unSoloArchivo ? '1 archivo' : `${elegidas.length} archivos`} · ${plural(totalAlumnos, 'alumno', 'alumnos')}`
         }
       >
         <Button onClick={generar} disabled={elegidas.length === 0 || !carpetaBaseLista} cargando={trabajando}>
-          {!trabajando && <FileSpreadsheet />}
-          {trabajando ? 'Generando…' : 'Generar las listas'}
+          <FileSpreadsheet />
+          Generar las listas
         </Button>
       </BarraAcciones>
     </div>

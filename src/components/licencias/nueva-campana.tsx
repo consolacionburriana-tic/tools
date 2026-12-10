@@ -8,6 +8,7 @@ import { Aviso } from '@/components/ui/aviso';
 import { Button } from '@/components/ui/button';
 import { Campo } from '@/components/ui/campo';
 import { Input } from '@/components/ui/input';
+import { Casilla } from '@/components/ui/casilla';
 
 // «Crear la campaña siguiente»: sale en el panel cuando la actual está cerrada. La nueva nace en
 // borrador, con el alumnado de la central ya dentro y SIN libros (el catálogo se trae de la hoja
@@ -66,21 +67,19 @@ export function NuevaCampana({
       <Campo etiqueta="Cierre automático" id="nc-deadline" ayuda="Se puede poner después." opcional>
         <Input id="nc-deadline" type="date" value={orderDeadline} onChange={(e) => setOrderDeadline(e.target.value)} className="sm:max-w-56" />
       </Campo>
-      <label className="flex min-h-11 items-start gap-3 text-sm">
-        <input
-          type="checkbox"
-          checked={promociona}
-          onChange={(e) => setPromociona(e.target.checked)}
-          className="mt-1 size-4 shrink-0"
-        />
-        <span>
-          <strong className="font-medium">El alumnado aún está en el curso de este año</strong>
-          <span className="block text-zinc-500 dark:text-zinc-400">
+      <Casilla
+        className="font-medium"
+        marcada={promociona}
+        onCambio={setPromociona}
+        detalle={
+          <span className="font-normal">
             Déjalo marcado si abres la campaña antes de pasar el curso en Educamos: cada alumno se lee un curso por delante
             (2º ESO pide libros de 3º) y 4º ESO queda fuera. Desmárcalo si la central ya está pasada de curso.
           </span>
-        </span>
-      </label>
+        }
+      >
+        El alumnado aún está en el curso de este año
+      </Casilla>
       <Aviso tono="info">
         La campaña nace en <strong>borrador</strong> con el alumnado de la central dentro y <strong>sin libros</strong>: el
         catálogo se trae de la hoja «BBDD Libros» en Sincronizar. Las familias no pueden pedir hasta que la abras. El panel y

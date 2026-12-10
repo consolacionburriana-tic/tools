@@ -17,6 +17,7 @@ import { Tarjeta } from '@/components/ui/tarjeta';
 import { Textarea } from '@/components/ui/textarea';
 import { etapaDeCurso } from '@/lib/cursos';
 import { agruparProfes, claseTutorAKey, type ProfeItem } from '@/lib/profes';
+import { Casilla } from '@/components/ui/casilla';
 
 export interface ClaseOption {
   curso: string;
@@ -177,7 +178,7 @@ export function TripForm({ clases, profes, inicial }: TripFormProps) {
           creadas++;
         }
         haptic.success();
-        toast.success(`${creadas} salidas creadas (una por clase)`);
+        toast.success(creadas === 1 ? '1 salida creada' : `${creadas} salidas creadas (una por clase)`);
         router.push('/gestion/salidas');
         router.refresh();
         return;
@@ -228,7 +229,7 @@ export function TripForm({ clases, profes, inicial }: TripFormProps) {
   return (
     <Tarjeta className="max-w-2xl space-y-5 p-4 sm:p-5">
       <Campo etiqueta="Nombre" id="salida-nombre">
-        <Input id="salida-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Excursión al Oceanogràfic" />
+        <Input id="salida-nombre" autoCapitalize="sentences" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Excursión al Oceanogràfic" />
       </Campo>
       <Campo etiqueta="Descripción" id="salida-descripcion" opcional ayuda="La ven las familias al entregar el justificante.">
         <Textarea
@@ -247,6 +248,7 @@ export function TripForm({ clases, profes, inicial }: TripFormProps) {
           <Input
             id="salida-importe"
             inputMode="decimal"
+            enterKeyHint="done"
             value={importe}
             onChange={(e) => setImporte(e.target.value)}
             placeholder="12,50"
@@ -287,23 +289,19 @@ export function TripForm({ clases, profes, inicial }: TripFormProps) {
       </div>
 
       {!inicial && seleccion.size > 1 && (
-        <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-700">
-          <input
-            type="checkbox"
-            checked={porClase}
-            onChange={(e) => setPorClase(e.target.checked)}
-            className="mt-0.5 size-5 shrink-0 accent-blue-600"
-          />
-          <span>
-            <span className="block text-sm font-medium text-zinc-800 dark:text-zinc-200">
-              Crear una salida por clase ({seleccion.size} salidas)
-            </span>
-            <span className="block text-sm text-zinc-500 dark:text-zinc-400">
+        <Casilla
+          marcada={porClase}
+          onCambio={setPorClase}
+          className="rounded-xl border border-zinc-200 p-3 font-medium dark:border-zinc-700"
+          detalle={
+            <span className="font-normal">
               Para convivencias de inicio de curso y similares: cada clase tiene su fichita con su lugar y sus
               responsables, y a cada tutor le llega solo lo suyo.
             </span>
-          </span>
-        </label>
+          }
+        >
+          Crear una salida por clase ({seleccion.size} salidas)
+        </Casilla>
       )}
 
       {!inicial && porClase && seleccion.size > 1 && (
@@ -368,7 +366,7 @@ export function TripForm({ clases, profes, inicial }: TripFormProps) {
       )}
 
       <Button type="button" size="lg" className="w-full" cargando={guardando} onClick={() => void guardar()}>
-        {!guardando && <Check aria-hidden />}
+        <Check aria-hidden />
         {inicial ? 'Guardar cambios' : porClase && seleccion.size > 1 ? `Crear ${seleccion.size} salidas` : 'Crear salida'}
       </Button>
     </Tarjeta>

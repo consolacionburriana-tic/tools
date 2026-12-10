@@ -183,6 +183,13 @@ export function Escaparate() {
           </Button>
           <Button disabled>Desactivado</Button>
         </Fila>
+        <Fila nombre="Etiqueta larga · partir">
+          <div className="w-56">
+            <Button variant="outline" partir className="w-full">
+              Marta Soler Ribes · 2º ESO B, tutora de la clase
+            </Button>
+          </div>
+        </Fila>
       </Pieza>
 
       <Pieza
@@ -206,6 +213,9 @@ export function Escaparate() {
           </Campo>
           <Campo etiqueta="Comentario" id="d-coment" opcional>
             <Textarea id="d-coment" placeholder="Lo que haga falta saber" />
+          </Campo>
+          <Campo etiqueta="Caja de búsqueda · buscar" id="d-buscar" ayuda="En el móvil la tecla dice «Buscar» y no corrige nombres ni códigos.">
+            <Input id="d-buscar" buscar placeholder="Nombre, correo o clase" />
           </Campo>
         </div>
       </Pieza>

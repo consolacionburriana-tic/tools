@@ -20,7 +20,7 @@ import { copiarTexto } from '@/components/ui/copiable';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
 import { ETAPA_LABEL, ETAPAS, etapaDeCurso } from '@/lib/cursos';
-import { CATALOGO, claseLabel, huecosPendientes, opcionesAcademicYear, type Audiencia } from '@/lib/evaluaciones';
+import { CATALOGO, claseLabel, huecosPendientes, opcionesAcademicYear, plural, type Audiencia } from '@/lib/evaluaciones';
 import type { EvalQuestion } from '@/db/schema';
 import type { FormCompleto, SectorGrupo } from '@/lib/evaluaciones-server';
 import { BandaSector, SectoresTabs } from '@/components/evaluaciones/sectores';
@@ -460,7 +460,7 @@ export function FormEditor({ inicial, clases, actividades, respuestas, baseUrl, 
           pendientesRevision > 0 && (
             <p className="flex items-center gap-2 border-t border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900 sm:px-5 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
               <TriangleAlert aria-hidden className="size-4 shrink-0" />
-              Quedan {pendientesRevision} pregunta(s) del preset por adaptar: son las marcadas en ámbar.
+              {pendientesRevision === 1 ? 'Queda' : 'Quedan'} {plural(pendientesRevision, 'pregunta', 'preguntas')} del preset por adaptar: {pendientesRevision === 1 ? 'es la marcada' : 'son las marcadas'} en ámbar.
             </p>
           )
         )}
@@ -777,7 +777,12 @@ export function FormEditor({ inicial, clases, actividades, respuestas, baseUrl, 
                         ))}
                       </div>
                     </details>
-                    {ocupado && <Loader2 aria-label="Guardando" className="size-4 animate-spin text-zinc-500" />}
+                    {/* Siempre en su sitio (invisible en reposo): si apareciera al guardar, la fila podría partirse y saltar. */}
+                    <Loader2
+                      aria-hidden={!ocupado}
+                      aria-label={ocupado ? 'Guardando' : undefined}
+                      className={cn('size-4 text-zinc-500', ocupado ? 'animate-spin' : 'invisible')}
+                    />
                   </div>
                 </GuiaActividad>
               </div>
@@ -816,6 +821,7 @@ export function FormEditor({ inicial, clases, actividades, respuestas, baseUrl, 
                     size="sm"
                     disabled={ocupado}
                     onClick={() => void estructura({ accion: 'bloque.add', activityId: a.id }).then(() => setAnadiendo(false))}
+                    partir
                   >
                     <Plus aria-hidden /> {a.nombre}
                   </Button>

@@ -15,8 +15,10 @@ import { Aviso } from '@/components/ui/aviso';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Etiqueta } from '@/components/ui/etiqueta';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tarjeta, TarjetaCabecera } from '@/components/ui/tarjeta';
 import { post } from './comun';
+import { Casilla } from '@/components/ui/casilla';
 
 const API = '/api/cuentas/admin/coberturas-baja';
 
@@ -121,7 +123,19 @@ function DialogoGrupos({ coberturaId, onCerrar }: { coberturaId: string; onCerra
         </DialogHeader>
 
         {error && <Aviso tono="error">{error}</Aviso>}
-        {!datos && !error && <p className="text-sm text-zinc-500 dark:text-zinc-400">Leyendo los grupos de Google…</p>}
+        {!datos && !error && (
+          <div role="status" aria-label="Leyendo los grupos de Google" className="space-y-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex items-center gap-3">
+                <Skeleton className="size-5 shrink-0 rounded-md" />
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-3 w-2/3" />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
         {datos?.avisos.map((a) => (
           <Aviso key={a} tono="aviso">
             {a}
@@ -129,22 +143,25 @@ function DialogoGrupos({ coberturaId, onCerrar }: { coberturaId: string; onCerra
         ))}
 
         {datos && datos.grupos.length > 0 && (
-          <div className="max-h-[50vh] overflow-y-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+          <div className="max-h-[50dvh] overflow-y-auto overscroll-contain rounded-xl border border-zinc-200 dark:border-zinc-800">
             <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
               {datos.grupos.map((g) => {
                 const r = resultados?.find((x) => x.grupo === g.email);
                 return (
                   <li key={g.email} className={cn('px-3 py-2', g.bloqueado && 'opacity-80')}>
-                    <label className={cn('flex min-h-10 items-start gap-3 py-1', !g.bloqueado && 'cursor-pointer')}>
-                      <input
-                        type="checkbox"
-                        disabled={Boolean(g.bloqueado) || enviando || Boolean(resultados)}
-                        checked={marcados.has(g.email)}
-                        onChange={(e) => alternar(g.email, e.target.checked)}
-                        className="mt-1 size-4 shrink-0 accent-blue-600"
-                        aria-label={`Meter a ${datos.sustituto.nombre} en ${g.nombre ?? g.email}`}
-                      />
-                      <span className="min-w-0 flex-1">
+                    <Casilla
+                      className="py-1 has-disabled:opacity-100"
+                      disabled={Boolean(g.bloqueado) || enviando || Boolean(resultados)}
+                      marcada={marcados.has(g.email)}
+                      onCambio={(marcada) => alternar(g.email, marcada)}
+                      etiqueta={`Meter a ${datos.sustituto.nombre} en ${g.nombre ?? g.email}`}
+                      detalle={
+                        <>
+                          <span className="block font-mono text-xs wrap-anywhere">{g.email}</span>
+                          {g.bloqueado && <span className="mt-0.5 block text-xs">{g.bloqueado}</span>}
+                        </>
+                      }
+                    >
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <span className="font-medium text-zinc-900 dark:text-zinc-100">{g.nombre ?? g.email}</span>
                           {g.gestionado && <Etiqueta>Con reglas</Etiqueta>}
@@ -154,10 +171,7 @@ function DialogoGrupos({ coberturaId, onCerrar }: { coberturaId: string; onCerra
                             </span>
                           )}
                         </span>
-                        <span className="block truncate font-mono text-xs text-zinc-500 dark:text-zinc-400">{g.email}</span>
-                        {g.bloqueado && <span className="mt-0.5 block text-xs text-zinc-500 dark:text-zinc-400">{g.bloqueado}</span>}
-                      </span>
-                    </label>
+                    </Casilla>
                   </li>
                 );
               })}

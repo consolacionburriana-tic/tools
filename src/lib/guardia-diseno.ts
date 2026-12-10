@@ -24,6 +24,14 @@ export const REGLAS = {
     explicacion: 'acción que solo aparece con el ratón → que se vea siempre',
     patron: /\bopacity-0\b[^"'`\n]*\bgroup-hover:opacity-100\b/g,
   },
+  vh: {
+    explicacion: 'altura en vh o h-screen (en el móvil incluye la barra del navegador) → dvh',
+    patron: /\b(?:min-|max-)?h-screen\b|\b(?:min-|max-)?h-\[[^\]\s]*\d+vh\b[^\]\s]*\]/g,
+  },
+  escala0: {
+    explicacion: 'algo que aparece desde scale(0) → desde 0,5-0,9 con opacidad',
+    patron: /\bscale:\s*(?:\[\s*)?0(?![.\d])|\bscale-0\b/g,
+  },
 } as const;
 
 export type Regla = keyof typeof REGLAS;

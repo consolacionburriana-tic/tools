@@ -18,16 +18,16 @@ chips (`BOTON_PRIMARIO`, `ESTILO_CAMPO`…): usa estas.
 | El marco de un módulo (cabecera, secciones, ancho) | `PaginaModulo` en su `layout.tsx` | `ui/cabecera-modulo` |
 | El nombre de lo que se ve (un alumno, un tablero) | `TituloPagina`, con `EnlaceVolver` encima | `ui/cabecera-modulo` |
 | Una pantalla de familias (Licencias, Salidas) | `PaginaFamilias` | `ui/pagina-familias` |
-| Un botón, o un enlace con forma de botón | `Button` (con `cargando` mientras guarda), `buttonVariants()` | `ui/button` |
-| Un campo, un texto largo, un desplegable | `Input`, `Textarea`, `Selector`, y `Campo` para etiqueta y ayuda | `ui/input`, `ui/textarea`, `ui/selector`, `ui/campo` |
-| Cambiar de vista en una pantalla, o elegir entre 2-4 valores cortos (Sí / No) | `Segmentado` | `ui/segmentado` |
+| Un botón, o un enlace con forma de botón | `Button` (con `cargando` mientras guarda: si empieza por icono, la ruedecita ocupa su sitio y la etiqueta no se mueve; `partir` si la etiqueta es larga y puede bajar de línea), `buttonVariants()` | `ui/button` |
+| Un campo, un texto largo, un desplegable | `Input` (`buscar` en las cajas de búsqueda: teclado «Buscar», sin autocorrección), `Textarea`, `Selector`, y `Campo` para etiqueta y ayuda | `ui/input`, `ui/textarea`, `ui/selector`, `ui/campo` |
+| Cambiar de vista en una pantalla, o elegir entre 2-4 valores cortos (Sí / No) | `Segmentado` (`cuenta` al lado; con `aviso`, pastilla ámbar de pendientes; si no cabe, la pista se desliza y lleva la elegida a la vista: no escondas etiquetas para que quepa) | `ui/segmentado` |
 | Las secciones del módulo (cada una, una ruta) | `secciones` de `PaginaModulo` | `ui/cabecera-modulo` |
-| Filtrar una lista, o marcar varias de una lista corta (a quién avisar) | `Filtros` + `Filtro` | `ui/filtro` |
+| Filtrar una lista, o marcar varias de una lista corta (a quién avisar) | `Filtros` + `Filtro` (con `href` en vez de `onClick` si el filtro vive en la URL: es un enlace y marca el activo con `aria-current`) | `ui/filtro` |
 | El estado de algo (hecho, falta, error) | `Estado` | `ui/estado` |
-| Una clase, un código, una ruta | `Etiqueta` | `ui/etiqueta` |
+| Una clase, un código, una ruta | `Etiqueta` (si es texto plano y no cabe, lleva el texto entero de `title` sola) | `ui/etiqueta` |
 | Agrupar en una caja | `Tarjeta`, `TarjetaCabecera`, `TarjetaCuerpo` | `ui/tarjeta` |
 | Ir a otra pantalla desde una lista de opciones | `TarjetaEnlace` | `ui/tarjeta` |
-| Cifras con su nombre | `Cifras` + `Cifra` | `ui/cifra` |
+| Cifras con su nombre (nombre y valor parten línea, nunca se cortan) | `Cifras` + `Cifra` | `ui/cifra` |
 | No hay nada que enseñar | `Vacio` | `ui/vacio` |
 | Avisar de algo dentro de la página | `Aviso` (`info`, `aviso`, `error`, `ok`) | `ui/aviso` |
 | Avisar de algo hecho | `toast` (con `action: { label: 'Deshacer', … }` si se puede) | `sonner` |
@@ -36,13 +36,14 @@ chips (`BOTON_PRIMARIO`, `ESTILO_CAMPO`…): usa estas.
 | Botones fijos abajo | `BarraAcciones` | `ui/barra-acciones` |
 | Cuánto lleva algo · una tarea larga del servidor | `Progreso` · `EnCurso` | `ui/progreso` |
 | Un sí/no que se aplica al momento | `Interruptor` (`etiquetaOculta` dentro de una fila) | `ui/interruptor` |
+| Marcar una opción de un formulario, o elegir filas de una lista | `Casilla` (con su texto y `detalle` gris; zona táctil de 40 px), `CasillaFila` (sin texto a la vista, para elegir una fila). La de «marcar todas» lleva `mixta` cuando hay parte elegida (el guion), y `etiqueta` si su texto no dice qué se marca. Nunca un `<input type="checkbox">` suelto de 16 px | `ui/casilla` |
 | Una pantalla editable donde un toque suelto sale caro (entra bloqueada, se desbloquea a propósito) | `Candado` + `useCandado` | `ui/candado` |
 | Copiar de un toque | `Copiable`, `Dato`, `CopiarLista`, `copiarTexto` | `ui/copiable` |
 | Dejar una lista o un informe en el Drive de quien pulsa (Sheets o Excel) | `GuardarEnDrive` + `pedirGuardadoEnDrive` | `ui/guardar-en-drive` |
 | Encabezar un grupo («AHORA», «RESUMEN») | `Rotulo` | `ui/rotulo` |
 | Una persona | `Avatar` (`neutro` si el color estorba), `Avatares` | `ui/avatar` |
 | El icono de un módulo | `IconoModulo` (identidad en `src/lib/modulos.ts`) | `ui/icono-modulo` |
-| Mientras carga | `loading.tsx` con `SkeletonPage` y `SkeletonKpis`/`SkeletonRows`/`SkeletonTabla` | `ui/skeleton` |
+| Mientras carga | `loading.tsx` con `SkeletonPage` y `SkeletonKpis` (con la misma `className` que sus `Cifras`)/`SkeletonRows`/`SkeletonTabla` | `ui/skeleton` |
 | Saber qué enlace se ha pulsado | `NavPending` / `NavArrow` dentro del `Link` | `ui/nav-pending` |
 
 **Modelo**: Nouvinguts (`components/nouvinguts/`) es el primer módulo rehecho con todo esto;
@@ -143,7 +144,8 @@ lo que escribe la gente (el nombre de un tablero, un comentario); nunca para dec
 
 **Familias y alumnado** (portada, Licencias, Salidas, encuestas, formularios): su propio estilo,
 centrado, con el logo, una columna y el botón grande abajo. Manchas de color de fondo, solo en la
-**portada** y en las **encuestas**.
+**portada** y en las **encuestas**. El paso a paso cambia con `stepAnim` (`lib/motion.ts`): entra
+en 220 ms con la curva fuerte y sale en 120, para que entre paso y paso no se note la espera.
 
 **iPad y accesibilidad.**
 - **Nada solo al pasar el ratón** ni solo en un `title`: en el iPad no existen. Editar y borrar se
@@ -182,11 +184,14 @@ Solo estas pueden salirse de las reglas, y solo en lo que se dice:
 - `<header>` propio en una página o un layout de `/gestion`: es `PaginaModulo`.
 - `text-[10px]`, `text-[11px]` y demás tamaños a mano para texto.
 - Acciones con `opacity-0 group-hover:opacity-100`.
+- Alturas en `vh` o `h-screen` (en el móvil cuentan la barra del navegador y la página salta):
+  `dvh`.
+- Algo que aparece desde `scale(0)`: desde 0,5-0,9 y con opacidad.
 - Un color de módulo en un botón; verde, ámbar o rojo como adorno.
 - Emojis como iconos o para decir un estado.
 - Una raya de color en el borde izquierdo de una tarjeta para decir qué es.
 
-`pnpm diseno:guardia` cuenta las cinco primeras por fichero: falla si un fichero tiene más que
+`pnpm diseno:guardia` cuenta las siete primeras por fichero: falla si un fichero tiene más que
 las que ya tenía (la lista de lo que queda por limpiar está en
 `scripts/guardia-diseno.excepciones.json`, y solo puede bajar).
 

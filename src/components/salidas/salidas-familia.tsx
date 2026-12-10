@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import {
   Bus,
   Check,
@@ -24,9 +24,11 @@ import { Campo } from '@/components/ui/campo';
 import { Estado } from '@/components/ui/estado';
 import { Filtro, Filtros } from '@/components/ui/filtro';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import { claseTarjeta } from '@/components/ui/tarjeta';
 import { stepAnim } from '@/lib/motion';
 import { COLEGIO } from '@/lib/colegio';
+import { importeEuros } from '@/lib/salidas';
 import { CONFIGURACION } from '@/lib/configuracion';
 
 interface Hijo {
@@ -92,6 +94,7 @@ const claseOpcion =
   'flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-left outline-none transition-colors hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800';
 
 export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | null }) {
+  const quieto = useReducedMotion();
   const [identificador, setIdentificador] = useState('');
   // Acceso por enlace: el token hace de identificador en todas las llamadas. Si el enlace ya
   // no identifica a nadie (revocado/caducado), lo soltamos y caemos al DNI/NIA de siempre.
@@ -336,6 +339,10 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                     onChange={(e) => setIdentificador(e.target.value)}
                     placeholder="12345678A"
                     autoComplete="off"
+                    autoCapitalize="characters"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="done"
                     className="h-12 tracking-wide"
                   />
                 </Campo>
@@ -351,20 +358,21 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                 )}
               </div>
               {token && (
-                <Button type="button" variant="ghost" size="sm" className="-ml-3" onClick={entrarConDocumento}>
+                <Button type="button" variant="ghost" size="sm" partir className="-ml-3" onClick={entrarConDocumento}>
                   ¿Falta algún hijo/a? Entrar con DNI/NIE o NIA
                 </Button>
               )}
               {!modoManual && !token && (
-                <Button type="button" variant="ghost" size="sm" className="-ml-3" onClick={() => void abrirManual()}>
+                <Button type="button" variant="ghost" size="sm" partir className="-ml-3" onClick={() => void abrirManual()}>
                   ¿No te encuentra? Introduce los datos a mano
                 </Button>
               )}
 
               {modoManual && (
                 <motion.div
-                  initial={{ opacity: 0, height: 0 }}
+                  initial={quieto ? false : { opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
+                  transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
                   className="overflow-hidden"
                 >
                   <div className="mt-2 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800/50">
@@ -392,6 +400,9 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                           value={nombreManual}
                           onChange={(e) => setNombreManual(e.target.value)}
                           placeholder="Nombre y apellidos del alumno/a"
+                          autoComplete="off"
+                          autoCapitalize="words"
+                          enterKeyHint="done"
                           className="mt-3"
                         />
                         <Button type="button" className="mt-3 w-full" onClick={() => void continuarManual()}>
@@ -415,7 +426,7 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                       onClick={() => void elegirHijo(h)}
                       className={claseOpcion}
                     >
-                      <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                      <span className="min-w-0 font-semibold break-words text-zinc-900 dark:text-zinc-100">
                         {h.maskedName}
                         <span className="ml-2 text-sm font-normal text-zinc-500 dark:text-zinc-400">{claseDe(h)}</span>
                       </span>
@@ -448,14 +459,16 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                   Datos introducidos a mano: el equipo del cole los revisará al enlazar el justificante.
                 </Aviso>
               )}
-              <h2 className="mt-3 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+              <h2 className="mt-3 text-lg font-semibold break-words text-zinc-900 dark:text-zinc-100">
                 Salidas de {hijo.maskedName}{' '}
                 <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">{claseDe(hijo)}</span>
               </h2>
               {trips === null ? (
-                <p role="status" className="mt-4 flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
-                  <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> Cargando…
-                </p>
+                // Mismo alto que una fila de salida: al llegar la lista no empuja nada.
+                <div role="status" className="mt-4 space-y-2">
+                  <span className="sr-only">Cargando las salidas…</span>
+                  <Skeleton className="h-[4.5rem] w-full rounded-xl" />
+                </div>
               ) : trips.length === 0 ? (
                 <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
                   Ahora mismo no hay ninguna salida activa para su clase. Si crees que debería haberla, contacta con el
@@ -471,10 +484,10 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                       className={cn(claseOpcion, 'flex-wrap')}
                     >
                       <span className="min-w-0">
-                        <span className="block font-semibold text-zinc-900 dark:text-zinc-100">{t.nombre}</span>
+                        <span className="block font-semibold break-words text-zinc-900 dark:text-zinc-100">{t.nombre}</span>
                         <span className="block text-sm text-zinc-500 dark:text-zinc-400">
                           {fechaBonita(t.fecha) ?? 'fecha por concretar'}
-                          {t.importe ? ` · ${t.importe} €` : ''}
+                          {t.importe ? ` · ${importeEuros(t.importe)}` : ''}
                         </span>
                       </span>
                       <EstadoChip estado={t.estado} />
@@ -502,16 +515,16 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                 <ChevronLeft aria-hidden /> {trips && trips.length > 1 ? 'Otras salidas' : 'Atrás'}
               </Button>
               <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">{trip.nombre}</h2>
+                <div className="min-w-0">
+                  <h2 className="text-lg font-semibold break-words text-zinc-900 dark:text-zinc-100">{trip.nombre}</h2>
                   <p className="text-sm text-zinc-500 dark:text-zinc-400">
                     {fechaBonita(trip.fecha) ?? 'fecha por concretar'}
-                    {trip.importe ? ` · ${trip.importe} €` : ''} · {hijo.maskedName}
+                    {trip.importe ? ` · ${importeEuros(trip.importe)}` : ''} · {hijo.maskedName}
                   </p>
                 </div>
                 <EstadoChip estado={trip.estado} />
               </div>
-              {trip.descripcion && <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-300">{trip.descripcion}</p>}
+              {trip.descripcion && <p className="mt-3 text-sm break-words whitespace-pre-line text-zinc-600 dark:text-zinc-300">{trip.descripcion}</p>}
 
               {trip.estado === 'no_va' ? (
                 <Aviso tono="info" className="mt-5">
@@ -536,24 +549,32 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                 </Aviso>
               ) : null}
 
-              <label
-                htmlFor="justificante"
-                className="mt-5 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-zinc-300 px-4 py-7 text-center hover:border-blue-400 hover:bg-blue-50/50 dark:border-zinc-700 dark:hover:border-blue-500 dark:hover:bg-blue-500/5"
-              >
-                <FileUp aria-hidden className={cn('h-7 w-7', file ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400')} />
-                <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                  {file ? file.name : trip.estado === 'subido' ? 'Sustituir justificante' : 'Foto o PDF del justificante de pago'}
-                </span>
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">jpg, png, heic o pdf · máx. {CONFIGURACION.archivos.maxMB} MB</span>
-              </label>
+              {/* El input va antes (y es `peer`) para que la caja enseñe el foco del teclado. */}
               <input
                 ref={fileRef}
                 id="justificante"
                 type="file"
                 accept="image/jpeg,image/png,image/heic,image/heif,application/pdf"
-                className="sr-only"
+                className="peer sr-only"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               />
+              <label
+                htmlFor="justificante"
+                className={cn(
+                  'mt-5 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 px-4 py-7 text-center transition-colors peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 hover:border-blue-400 hover:bg-blue-50/50 active:bg-blue-50 dark:hover:border-blue-500 dark:hover:bg-blue-500/5 dark:active:bg-blue-500/10',
+                  file
+                    ? 'border-solid border-emerald-300 bg-emerald-50/40 dark:border-emerald-500/40 dark:bg-emerald-500/5'
+                    : 'border-dashed border-zinc-300 dark:border-zinc-700',
+                )}
+              >
+                <FileUp aria-hidden className={cn('h-7 w-7', file ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400')} />
+                <span className="max-w-full text-sm font-medium wrap-anywhere text-zinc-900 dark:text-zinc-100">
+                  {file ? file.name : trip.estado === 'subido' ? 'Sustituir justificante' : 'Foto o PDF del justificante de pago'}
+                </span>
+                <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                  {file ? 'Toca para elegir otro' : `jpg, png, heic o pdf · máx. ${CONFIGURACION.archivos.maxMB} MB`}
+                </span>
+              </label>
 
               <Campo
                 className="mt-4"
@@ -565,6 +586,10 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                 <Input
                   id="salidas-email"
                   type="email"
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  enterKeyHint="done"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="tucorreo@ejemplo.com"
@@ -579,7 +604,7 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                 disabled={!file}
                 onClick={() => void subir()}
               >
-                {!enviando && <Check aria-hidden />}
+                <Check aria-hidden />
                 Enviar justificante
               </Button>
             </div>
@@ -588,13 +613,13 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
 
         {paso === 'hecho' && hijo && trip && (
           <motion.div key="hecho" {...stepAnim}>
-            <div className={cn(claseTarjeta, 'flex flex-col items-center p-10 text-center')}>
-              <motion.div initial={{ scale: 0, rotate: -12 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 18 }}>
+            <div className={cn(claseTarjeta, 'flex flex-col items-center px-5 py-10 text-center sm:p-10')}>
+              <motion.div initial={{ scale: 0.5, opacity: 0, rotate: -12 }} animate={{ scale: 1, opacity: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 18 }}>
                 <CheckCircle2 aria-hidden className="h-16 w-16 text-emerald-500" />
               </motion.div>
               <p className="mt-4 text-lg font-semibold text-zinc-900 dark:text-zinc-100">¡Justificante enviado!</p>
               <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                El equipo responsable de &quot;{trip.nombre}&quot; lo revisará.{' '}
+                El equipo responsable de «{trip.nombre}» lo revisará.{' '}
                 {email.trim() ? 'Te hemos enviado una confirmación por email.' : ''}
               </p>
               {trips && trips.length > 1 ? (
@@ -621,7 +646,7 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
         )}
       </AnimatePresence>
 
-      <p className="text-center text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="text-center text-sm wrap-anywhere text-zinc-500 dark:text-zinc-400">
         ¿Dudas? Escríbenos a{' '}
         <a href={`mailto:${COLEGIO.correoTic}`} className="underline underline-offset-2 hover:text-zinc-700 dark:hover:text-zinc-200">
           {COLEGIO.correoTic}

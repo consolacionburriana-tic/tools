@@ -59,7 +59,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Rotulo } from '@/components/ui/rotulo';
 import { Segmentado } from '@/components/ui/segmentado';
+import { Vacio } from '@/components/ui/vacio';
 import { ETAPA_LABEL as ETAPA_LABEL_ETAPAS, ETAPAS, type Etapa } from '@/lib/cursos';
+import { plural } from '@/lib/texto';
 
 const ETAPA_ORDEN = ETAPAS;
 const ETAPA_LABEL: Record<string, string> = { ...ETAPA_LABEL_ETAPAS, otras: 'Otras' };
@@ -321,7 +323,7 @@ export function AlumnadoPanel({
   // La pestaña de protección de datos solo aparece si hay algo que enseñar en ella: a un
   // tutor de otra etapa no se le pinta una pestaña que va a estar siempre vacía.
   const hayProteccion = useMemo(() => alumnos.some((a) => a.proteccion), [alumnos]);
-  const ambito = buscando ? `${visibles.length} resultado(s)` : (claseActual?.clase ?? 'Todo el centro');
+  const ambito = buscando ? plural(visibles.length, 'resultado', 'resultados') : (claseActual?.clase ?? 'Todo el centro');
   // Con varias clases a la vez (buscando, o sin clase elegida), cada fila dice la suya.
   const conClase = buscando || !clase;
 
@@ -470,7 +472,7 @@ export function AlumnadoPanel({
           <Input
             ref={buscador}
             type="search"
-            inputMode="search"
+            buscar
             value={termino}
             onChange={(e) => setTermino(e.target.value)}
             placeholder="Buscar por nombre, NIA o DNI…"
@@ -495,22 +497,24 @@ export function AlumnadoPanel({
           <div className="flex items-center justify-between gap-2 border-b border-zinc-100 px-3 py-2 dark:border-zinc-800">
             <p className="text-xs font-medium text-zinc-500">
               {buscando
-                ? `${visibles.length} resultado(s)`
+                ? plural(visibles.length, 'resultado', 'resultados')
                 : claseActual
-                  ? `${claseActual.clase} · ${visibles.length} alumnos`
-                  : `Todo el centro · ${visibles.length} alumnos`}
+                  ? `${claseActual.clase} · ${plural(visibles.length, 'alumno', 'alumnos')}`
+                  : `Todo el centro · ${plural(visibles.length, 'alumno', 'alumnos')}`}
             </p>
             {claseActual && claseActual.tutores.length > 0 && !buscando && (
-              <p className="truncate text-xs text-zinc-400">{claseActual.tutores.join(' + ')}</p>
+              <p className="min-w-0 text-right text-xs break-words text-zinc-500">{claseActual.tutores.join(' + ')}</p>
             )}
           </div>
 
           {visibles.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-zinc-400">
-              {buscando ? 'Nadie con ese nombre, NIA ni DNI.' : 'No hay alumnado activo aquí.'}
-            </p>
+            <Vacio
+              icono={buscando ? <Search /> : <Users />}
+              titulo={buscando ? 'Nadie con ese nombre, NIA ni DNI' : 'No hay alumnado activo aquí'}
+              className="rounded-none border-0 px-3 py-8"
+            />
           ) : (
-            <ul className="max-h-[calc(100vh-16rem)] divide-y divide-zinc-100 overflow-y-auto dark:divide-zinc-800">
+            <ul className="max-h-[calc(100dvh-16rem)] divide-y divide-zinc-100 overflow-y-auto dark:divide-zinc-800">
               {visibles.map((a) => (
                 <li key={a.id}>
                   <button
@@ -528,12 +532,12 @@ export function AlumnadoPanel({
                       {iniciales(a.nombre, a.apellidos)}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                        {a.numero !== null && <span className="mr-1.5 text-xs text-zinc-400">{a.numero}</span>}
+                      <span className="block text-sm font-medium break-words text-zinc-900 dark:text-zinc-100">
+                        {a.numero !== null && <span className="mr-1.5 text-xs text-zinc-500 dark:text-zinc-400">{a.numero}</span>}
                         {a.completo}
                       </span>
                       {(buscando || !clase) && (
-                        <span className="block truncate text-xs text-zinc-400">{a.clase}</span>
+                        <span className="block text-xs text-zinc-500">{a.clase}</span>
                       )}
                     </span>
                     <span className="flex shrink-0 items-center gap-1">
@@ -626,7 +630,7 @@ export function ResumenAlumnado({
     <p className="inline-flex items-center gap-1.5 text-xs text-zinc-500">
       <Users className="h-3.5 w-3.5" /> {total} {total === 1 ? 'alumno' : 'alumnos'} activos en {clases}{' '}
       {clases === 1 ? 'clase' : 'clases'}
-      {etapas.length > 0 && <span className="text-zinc-400">de {listaEtapas(etapas)}</span>}
+      {etapas.length > 0 && <span className="text-zinc-500 dark:text-zinc-400">de {listaEtapas(etapas)}</span>}
     </p>
   );
 }

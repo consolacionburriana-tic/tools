@@ -38,7 +38,9 @@ import { Tarjeta, TarjetaCabecera } from '@/components/ui/tarjeta';
 import { Textarea } from '@/components/ui/textarea';
 import { Vacio } from '@/components/ui/vacio';
 import { haceTiempo, post } from './comun';
+import { plural } from '@/lib/texto';
 import { SelectorUo } from './dialogos';
+import { Casilla } from '@/components/ui/casilla';
 
 const API = '/api/cuentas/admin/grupos';
 
@@ -128,10 +130,10 @@ export function Grupos({
               <Tarjeta as="article" key={g.email} className="flex flex-col gap-3 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h2 className="truncate font-semibold text-zinc-900 dark:text-zinc-100">{g.nombre ?? g.email}</h2>
+                    <h2 className="font-semibold wrap-anywhere text-zinc-900 dark:text-zinc-100">{g.nombre ?? g.email}</h2>
                     <Copiable valor={g.email} etiqueta="Correo del grupo" mono className="-ml-1.5 max-w-full text-xs text-zinc-500 dark:text-zinc-400" />
                   </div>
-                  <span className="shrink-0 text-sm text-zinc-600 tabular-nums dark:text-zinc-300">{g.miembros ?? '—'} miembros</span>
+                  <span className="shrink-0 text-sm text-zinc-600 tabular-nums dark:text-zinc-300">{g.miembros == null ? '— miembros' : plural(g.miembros, 'miembro', 'miembros')}</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {g.fuentes.map((f) => (
@@ -147,7 +149,7 @@ export function Grupos({
                       ? `Aplicado ${haceTiempo(g.ultimaSyncAt)} por ${g.ultimaSyncPor} (+${g.ultimaSync?.anadidos ?? 0} −${g.ultimaSync?.quitados ?? 0})`
                       : 'Todavía no se ha aplicado desde aquí'}
                 </p>
-                {p && 'error' in p && <p className="text-sm text-red-700 dark:text-red-400">{p.error}</p>}
+                {p && 'error' in p && <p className="text-sm wrap-anywhere text-red-700 dark:text-red-400">{p.error}</p>}
                 {p && !('error' in p) && (
                   <p>
                     {p.plan.anadir.length + p.plan.quitar.length === 0 ? (
@@ -199,7 +201,7 @@ export function Grupos({
           accion={
             <div className="relative w-full sm:w-60">
               <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar grupo" aria-label="Buscar grupo" className="pl-9" />
+              <Input buscar value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar grupo" aria-label="Buscar grupo" className="pl-9" />
             </div>
           }
         />
@@ -207,10 +209,10 @@ export function Grupos({
           {otros.map((g) => (
             <li key={g.email} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
               <div className="min-w-0 flex-[1_1_14rem]">
-                <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{g.nombre ?? g.email}</p>
+                <p className="text-sm font-medium wrap-anywhere text-zinc-900 dark:text-zinc-100">{g.nombre ?? g.email}</p>
                 <Copiable valor={g.email} etiqueta="Correo del grupo" mono className="-ml-1.5 max-w-full text-xs text-zinc-500 dark:text-zinc-400" />
               </div>
-              <span className="text-xs text-zinc-500 tabular-nums dark:text-zinc-400">{g.miembros ?? '—'} miembros</span>
+              <span className="text-xs text-zinc-500 tabular-nums dark:text-zinc-400">{g.miembros == null ? '— miembros' : plural(g.miembros, 'miembro', 'miembros')}</span>
               <div className="flex flex-wrap gap-2">
                 <EnlacesGrupo g={g} />
                 {puedeGestionar && (
@@ -353,7 +355,7 @@ function VerCambios({
             ))}
           </Aviso>
         )}
-        <div className="grid max-h-[50vh] gap-3 overflow-y-auto sm:grid-cols-2">
+        <div className="grid max-h-[50dvh] gap-3 overflow-y-auto overscroll-contain sm:grid-cols-2">
           <ListaCambio
             titulo={`Entran (${plan.anadir.length})`}
             tono="entra"
@@ -429,8 +431,8 @@ function ListaCambio({
             <li key={i.clave} className="flex items-start gap-2 px-3 py-1.5">
               <Icono aria-hidden className={cn('mt-0.5 size-3.5 shrink-0', tono === 'entra' ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400')} />
               <span className="min-w-0">
-                <span className="block truncate text-sm text-zinc-900 dark:text-zinc-100">{i.texto}</span>
-                <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">{i.sub}</span>
+                <span className="block text-sm break-words text-zinc-900 dark:text-zinc-100">{i.texto}</span>
+                <span className="block text-xs wrap-anywhere text-zinc-500 dark:text-zinc-400">{i.sub}</span>
               </span>
             </li>
           ))}
@@ -557,20 +559,13 @@ function EditorReglas({
           )}
 
           {grupo && (
-            <label className="flex min-h-10 cursor-pointer items-start gap-3 py-2.5 text-sm text-zinc-700 dark:text-zinc-300">
-              <input
-                type="checkbox"
-                checked={gestionado}
-                onChange={(e) => setGestionado(e.target.checked)}
-                className="mt-0.5 size-4 shrink-0 accent-blue-600"
-              />
-              <span>
-                Mantener este grupo desde aquí
-                <span className="mt-0.5 block text-xs text-zinc-500 dark:text-zinc-400">
-                  Si lo quitas, se queda como está en Google y deja de revisarse.
-                </span>
-              </span>
-            </label>
+            <Casilla
+              marcada={gestionado}
+              onCambio={setGestionado}
+              detalle="Si lo quitas, se queda como está en Google y deja de revisarse."
+            >
+              Mantener este grupo desde aquí
+            </Casilla>
           )}
 
           <section aria-labelledby="quien-esta" className="space-y-2">
@@ -663,7 +658,10 @@ function EditorReglas({
                 id="grupo-extra"
                 value={extraTexto}
                 onChange={(e) => setExtraTexto(e.target.value)}
-                className="font-mono text-sm sm:text-sm"
+                className="font-mono sm:text-sm"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 placeholder="externo@gmail.com"
               />
             </Campo>
@@ -672,7 +670,10 @@ function EditorReglas({
                 id="grupo-excluidos"
                 value={excluidosTexto}
                 onChange={(e) => setExcluidosTexto(e.target.value)}
-                className="font-mono text-sm sm:text-sm"
+                className="font-mono sm:text-sm"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
               />
             </Campo>
           </div>

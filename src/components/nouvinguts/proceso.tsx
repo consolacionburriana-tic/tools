@@ -17,7 +17,7 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, Loader2, Mail } from 'lucide-react';
+import { GripVertical, Mail } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
@@ -46,6 +46,7 @@ import { Selector } from '@/components/ui/selector';
 import { Tarjeta, claseTarjeta } from '@/components/ui/tarjeta';
 import { EnlaceVolver } from '@/components/ui/cabecera-modulo';
 import { BORDE_RESPONSABLE, pedir } from './comun';
+import { plural } from '@/lib/texto';
 
 const CURSOS = cursosOfrecidos();
 
@@ -139,6 +140,7 @@ export function ProcesoNouvinguts({
               El día sale en ámbar si lleva más de
               <Input
                 type="number"
+                inputMode="numeric"
                 min={1}
                 max={365}
                 value={diasAtasco}
@@ -183,8 +185,8 @@ export function ProcesoNouvinguts({
       </div>
 
       <BarraAcciones visible={sucio} resumen="Hay cambios sin guardar" ancho="ancho">
-        <Button type="button" onClick={guardar} disabled={guardando}>
-          {guardando && <Loader2 className="animate-spin" />} Guardar el proceso
+        <Button type="button" onClick={guardar} cargando={guardando}>
+          Guardar el proceso
         </Button>
       </BarraAcciones>
     </div>
@@ -325,7 +327,9 @@ function TraerAltas() {
         return;
       }
       haptic.success();
-      toast.success(`${r.nuevos} entran en nouvinguts${r.vinculados ? ` · ${r.vinculados} vinculados con lo apuntado` : ''}`);
+      toast.success(
+        `${r.nuevos === 1 ? '1 entra' : `${r.nuevos} entran`} en nouvinguts${r.vinculados ? ` · ${plural(r.vinculados, 'vinculado', 'vinculados')} con lo apuntado` : ''}`,
+      );
       setPrevia(null);
       router.push('/gestion/nouvinguts');
       router.refresh();
@@ -370,8 +374,8 @@ function TraerAltas() {
             </p>
           )}
           {previa.nuevos > 0 && (
-            <Button type="button" size="sm" disabled={ocupado} onClick={() => llamar(false)}>
-              {ocupado && <Loader2 className="animate-spin" />} Traer {previa.nuevos}
+            <Button type="button" size="sm" cargando={ocupado} onClick={() => llamar(false)}>
+              Traer {previa.nuevos}
             </Button>
           )}
         </div>

@@ -18,7 +18,8 @@ import {
   ChevronUp,
   ClipboardPaste,
   EyeOff,
-  Loader2,
+  History,
+  ListFilter,
   Mail,
   RefreshCw,
   RotateCcw,
@@ -44,7 +45,16 @@ import {
   type TipoLicencia,
 } from '@/lib/licencias-envios';
 import { useConfirmar } from '@/components/ui/confirmar';
+import { Button } from '@/components/ui/button';
+import { CasillaFila } from '@/components/ui/casilla';
 import { Cifra, Cifras } from '@/components/ui/cifra';
+import { Filtro, Filtros as FiltrosPastillas } from '@/components/ui/filtro';
+import { Input } from '@/components/ui/input';
+import { Segmentado } from '@/components/ui/segmentado';
+import { Selector } from '@/components/ui/selector';
+import { Vacio } from '@/components/ui/vacio';
+import { plural } from '@/lib/texto';
+import { Skeleton, SkeletonCard, SkeletonTabla } from '@/components/ui/skeleton';
 import { EnviosAsignar } from '@/components/licencias/envios-asignar';
 import { EnviosEnviar } from '@/components/licencias/envios-enviar';
 import { EnviosSobrantes } from '@/components/licencias/envios-sobrantes';
@@ -125,9 +135,9 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
           const s = data.sync;
           const nuevas = (s.creadasPago ?? 0) + (s.creadasBanco ?? 0);
           const partes = [];
-          if (nuevas) partes.push(`${nuevas} licencia(s) nuevas`);
+          if (nuevas) partes.push(`${nuevas} ${nuevas === 1 ? 'licencia nueva' : 'licencias nuevas'}`);
           if (s.descartadas) partes.push(`${s.descartadas} fuera del censo`);
-          if (s.sellados) partes.push(`${s.sellados} pedido(s) marcados 📤`);
+          if (s.sellados) partes.push(`${s.sellados} ${s.sellados === 1 ? 'pedido marcado' : 'pedidos marcados'} 📤`);
           toast.success(partes.length ? partes.join(' · ') : 'Todo al día');
         }
       } finally {
@@ -272,7 +282,7 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
   /** Reenvía de golpe las ya enviadas de entre las marcadas, con el mismo código. */
   async function reenviarSeleccion() {
     const si = await confirmar({
-      titulo: `¿Reenviar ${reenviables.length} licencia(s) ya enviadas?`,
+      titulo: `¿Reenviar ${reenviables.length} ${reenviables.length === 1 ? 'licencia ya enviada' : 'licencias ya enviadas'}?`,
       descripcion: 'Cada una recibe otra vez el mismo correo, con el mismo código.',
       boton: `Reenviar ${reenviables.length}`,
       peligro: false,
@@ -328,65 +338,48 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
     }
   }
 
-  if (cargando) {
-    return (
-      <p className="flex items-center gap-2 text-sm text-zinc-400">
-        <Loader2 className="h-4 w-4 animate-spin" /> Cargando licencias…
-      </p>
-    );
-  }
+  if (cargando) return <EnviosCargando />;
 
   return (
     <div className="space-y-4">
       {/* Pago / Banco: dos mundos, nunca mezclados */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex rounded-xl border border-zinc-200 p-0.5 dark:border-zinc-700">
+        <FiltrosPastillas etiqueta="Licencias">
           {(['pago', 'banco'] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => cambiarTipo(t)}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                tipo === t
-                  ? 'bg-blue-600 text-white'
-                  : 'text-zinc-600 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800'
-              }`}
-            >
+            <Filtro key={t} activo={tipo === t} onClick={() => cambiarTipo(t)} cuenta={resumen?.[t].total ?? 0}>
               {t === 'pago' ? 'De pago' : 'Banco de libros (gratis)'}
-              <span className="ml-1.5 text-xs opacity-70">{resumen?.[t].total ?? 0}</span>
-            </button>
+            </Filtro>
           ))}
-        </div>
+        </FiltrosPastillas>
 
-        <label className="ml-auto flex items-center gap-1.5 text-xs text-zinc-500">
+        <label className="ml-auto flex items-center gap-2 text-sm text-zinc-500">
           Enviar a
-          <select
-            value={destino}
-            onChange={(e) => setDestino(e.target.value as Destino)}
-            className="rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-900"
-          >
+          <Selector value={destino} onChange={(e) => setDestino(e.target.value as Destino)} className="w-56">
             <option value="alumno">correo del alumno</option>
             <option value="familia">correo de la familia</option>
-          </select>
+          </Selector>
         </label>
 
-        <button
-          type="button"
+        <Button
+          variant="outline"
           onClick={() => {
             setSincronizando(true);
             void cargar(true);
           }}
-          disabled={sincronizando}
-          className="flex items-center gap-1.5 rounded-xl border border-zinc-200 px-3 py-1.5 text-sm text-zinc-600 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-300"
+          cargando={sincronizando}
         >
-          <RefreshCw className={`h-4 w-4 ${sincronizando ? 'animate-spin' : ''}`} />
+          <RefreshCw aria-hidden />
           Actualizar
-        </button>
+        </Button>
       </div>
 
       {r && (
         <Cifras className="sm:grid-cols-5">
-          <Cifra etiqueta="Licencias" valor={String(r.total)} nota={r.descartadas ? `${r.descartadas} descartadas` : undefined} />
+          <Cifra
+            etiqueta="Licencias"
+            valor={String(r.total)}
+            nota={r.descartadas ? plural(r.descartadas, 'descartada', 'descartadas') : undefined}
+          />
           <Cifra etiqueta="Falta el código" valor={String(r.sinCodigo)} tono={r.sinCodigo ? 'aviso' : undefined} />
           <Cifra etiqueta="Listas para enviar" valor={String(r.listasParaEnviar)} tono={r.listasParaEnviar ? 'ok' : undefined} />
           <Cifra etiqueta="Enviadas" valor={`${r.enviadas}`} nota={`${pct}% del total`} barra={pct / 100} />
@@ -399,29 +392,17 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
         </Cifras>
       )}
 
-      <div className="flex gap-1 border-b border-zinc-200 dark:border-zinc-800">
-        {(
-          [
-            ['licencias', 'Licencias'],
-            ['sobrantes', `Sobrantes${totalSobrantes ? ` (${totalSobrantes})` : ''}`],
-            ['profes', 'Profesorado'],
-            ['enviadas', 'Registro de envíos'],
-          ] as const
-        ).map(([v, label]) => (
-          <button
-            key={v}
-            type="button"
-            onClick={() => setVista(v as Vista)}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
-              vista === v
-                ? 'border-blue-600 text-blue-700 dark:text-blue-300'
-                : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <Segmentado<Vista>
+        etiqueta="Ver"
+        valor={vista}
+        onChange={setVista}
+        opciones={[
+          { valor: 'licencias', etiqueta: 'Licencias' },
+          { valor: 'sobrantes', etiqueta: 'Sobrantes', cuenta: totalSobrantes || undefined },
+          { valor: 'profes', etiqueta: 'Profesorado' },
+          { valor: 'enviadas', etiqueta: 'Registro de envíos' },
+        ]}
+      />
 
       {/* Los sobrantes NO se filtran por pestaña: se cruzan de pago a banco y al revés. */}
       {vista === 'sobrantes' && <EnviosSobrantes filas={filas} onCambio={() => cargar(false)} />}
@@ -430,11 +411,11 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
       {vista === 'profes' && <EnviosProfes />}
 
       {vista === 'enviadas' && (
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-800">
-          {envios.length === 0 ? (
-            <p className="p-6 text-center text-sm text-zinc-500">Todavía no se ha enviado nada.</p>
-          ) : (
-            <table className="w-full text-sm">
+        envios.length === 0 ? (
+          <Vacio icono={<History />} titulo="Todavía no se ha enviado nada" />
+        ) : (
+          <div className="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
+            <table className="w-full min-w-[48rem] text-sm">
               <thead className="bg-zinc-50 text-left text-xs text-zinc-500 dark:bg-zinc-800/50">
                 <tr>
                   <th className="px-3 py-2">Cuándo</th>
@@ -451,38 +432,41 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
                       {new Date(e.enviadoAt).toLocaleString('es-ES')}
                     </td>
                     <td className="px-3 py-1.5">{e.alumno}</td>
-                    <td className="px-3 py-1.5 text-xs text-zinc-500">{e.para}</td>
-                    <td className="px-3 py-1.5 text-xs">
+                    <td className="px-3 py-1.5 text-xs wrap-anywhere text-zinc-500">{e.para}</td>
+                    <td className="px-3 py-1.5 text-xs wrap-anywhere">
                       {e.ok ? (
                         e.asunto
                       ) : (
-                        <span className="text-red-600 dark:text-red-400">
-                          {e.asunto} — {e.error}
-                        </span>
+                        <>
+                          {e.asunto}
+                          <span className="mt-0.5 block font-medium text-red-700 dark:text-red-400">No salió: {e.error}</span>
+                        </>
                       )}
                     </td>
-                    <td className="px-3 py-1.5 text-right">{e.numLicencias}</td>
+                    <td className="px-3 py-1.5 text-right tabular-nums">{e.numLicencias}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          )}
-        </div>
+          </div>
+        )
       )}
 
       {vista === 'licencias' && (
         <>
-          <div className="flex flex-wrap items-center gap-2">
-            <input
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <Input
+              buscar
+              type="search"
+              aria-label="Buscar alumno o código"
               value={filtros.q}
               onChange={(e) => setFiltros((f) => ({ ...f, q: e.target.value }))}
               placeholder="Buscar alumno o código…"
-              className="min-w-40 flex-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-sm outline-none focus:border-blue-400 dark:border-zinc-700 dark:bg-zinc-900"
             />
-            <select
+            <Selector
+              aria-label="Curso"
               value={filtros.curso}
               onChange={(e) => setFiltros((f) => ({ ...f, curso: e.target.value, libro: 'todos' }))}
-              className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
             >
               <option value="todos">Todos los cursos</option>
               {cursos.map((c) => (
@@ -490,11 +474,11 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
                   {cursoLabel(c)}
                 </option>
               ))}
-            </select>
-            <select
+            </Selector>
+            <Selector
+              aria-label="Clase"
               value={filtros.clase}
               onChange={(e) => setFiltros((f) => ({ ...f, clase: e.target.value }))}
-              className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
             >
               <option value="todas">Todas las clases</option>
               {clases.map((c) => (
@@ -502,11 +486,11 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
                   Clase {c}
                 </option>
               ))}
-            </select>
-            <select
+            </Selector>
+            <Selector
+              aria-label="Libro"
               value={filtros.libro}
               onChange={(e) => setFiltros((f) => ({ ...f, libro: e.target.value }))}
-              className="max-w-64 rounded-xl border border-zinc-200 bg-white px-2 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
             >
               <option value="todos">Todos los libros</option>
               {libros.map((l) => (
@@ -514,11 +498,11 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
                   {l.asignatura} · {cursoLabel(l.curso)} ({l.pendientes} sin código)
                 </option>
               ))}
-            </select>
-            <select
+            </Selector>
+            <Selector
+              aria-label="Editorial"
               value={filtros.editorial}
               onChange={(e) => setFiltros((f) => ({ ...f, editorial: e.target.value }))}
-              className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
             >
               <option value="todas">Todas las editoriales</option>
               {editoriales.map((e) => (
@@ -526,56 +510,45 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
                   {e}
                 </option>
               ))}
-            </select>
-            <select
+            </Selector>
+            <Selector
+              aria-label="Estado"
               value={filtros.estado}
               onChange={(e) => setFiltros((f) => ({ ...f, estado: e.target.value as EstadoFiltro }))}
-              className="rounded-xl border border-zinc-200 bg-white px-2 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
             >
               {ESTADOS.map((e) => (
                 <option key={e.valor} value={e.valor}>
                   {e.label}
                 </option>
               ))}
-            </select>
+            </Selector>
           </div>
 
           {/* Las dos acciones del día: pegar lo que ha llegado y mandar lo que ya está */}
           <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-900/60">
-            <button
-              type="button"
-              onClick={() => setAbrirAsignar(true)}
-              disabled={candidatasAsignar.length === 0}
-              className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-sm font-medium text-white disabled:opacity-40"
-            >
-              <ClipboardPaste className="h-4 w-4" />
+            <Button variant="suave" onClick={() => setAbrirAsignar(true)} disabled={candidatasAsignar.length === 0}>
+              <ClipboardPaste aria-hidden />
               Pegar códigos ({candidatasAsignar.length} sin asignar)
-            </button>
-            <button
-              type="button"
-              onClick={() => setAbrirEnviar(true)}
-              disabled={paraEnviar.length === 0}
-              className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-medium text-white disabled:opacity-40"
-            >
-              <Send className="h-4 w-4" />
-              Enviar {paraEnviar.length}
-              {seleccionadas.length ? ' seleccionadas' : ' listas'}
-            </button>
+            </Button>
+            <Button onClick={() => setAbrirEnviar(true)} disabled={paraEnviar.length === 0}>
+              <Send aria-hidden />
+              Enviar{' '}
+              {seleccionadas.length
+                ? plural(paraEnviar.length, 'seleccionada', 'seleccionadas')
+                : plural(paraEnviar.length, 'lista', 'listas')}
+            </Button>
 
             {seleccionadas.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="text-zinc-500">{seleccionadas.length} marcadas:</span>
+                <span className="text-zinc-500 tabular-nums">{plural(seleccionadas.length, 'marcada', 'marcadas')}:</span>
                 {reenviables.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={reenviarSeleccion}
-                    className="flex items-center gap-1 rounded-lg border border-amber-300 px-2 py-1 text-xs text-amber-700 dark:border-amber-500/40 dark:text-amber-300"
-                  >
-                    <Send className="h-3.5 w-3.5" /> Reenviar ({reenviables.length})
-                  </button>
+                  <Button variant="outline" size="sm" onClick={reenviarSeleccion}>
+                    <Send aria-hidden /> Reenviar ({reenviables.length})
+                  </Button>
                 )}
-                <button
-                  type="button"
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() =>
                     accionSobreSeleccion(
                       '/api/licencias/admin/licencias/descartar',
@@ -583,12 +556,12 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
                       'Descartadas',
                     )
                   }
-                  className="flex items-center gap-1 rounded-lg border border-zinc-200 px-2 py-1 text-xs text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
                 >
-                  <EyeOff className="h-3.5 w-3.5" /> No le toca
-                </button>
-                <button
-                  type="button"
+                  <EyeOff aria-hidden /> No le toca
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() =>
                     accionSobreSeleccion(
                       '/api/licencias/admin/licencias/descartar',
@@ -596,189 +569,193 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
                       'Descarte deshecho',
                     )
                   }
-                  className="flex items-center gap-1 rounded-lg border border-zinc-200 px-2 py-1 text-xs text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" /> Deshacer descarte
-                </button>
+                  <RotateCcw aria-hidden /> Deshacer descarte
+                </Button>
                 {conCodigo.length > 0 && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="destructive"
+                    size="sm"
                     onClick={async () => {
                       const enviadas = conCodigo.filter((f) => f.estado === 'enviado').length;
                       const si = await confirmar({
-                        titulo: `¿Desasignar el código de ${conCodigo.length} licencia(s)?`,
+                        titulo: `¿Desasignar el código de ${plural(conCodigo.length, 'licencia', 'licencias')}?`,
                         descripcion: enviadas
-                          ? `${enviadas} ya se enviaron: volverán a «pendiente» y habrá que reenviarlas con el código nuevo.`
+                          ? enviadas === 1
+                            ? '1 ya se envió: volverá a «pendiente» y habrá que reenviarla con el código nuevo.'
+                            : `${enviadas} ya se enviaron: volverán a «pendiente» y habrá que reenviarlas con el código nuevo.`
                           : undefined,
-                        boton: `Desasignar ${conCodigo.length} código(s)`,
+                        boton: `Desasignar ${plural(conCodigo.length, 'código', 'códigos')}`,
                       });
                       if (!si) return;
                       void accionSobreSeleccion(
                         '/api/licencias/admin/licencias/codigo',
                         { ids: conCodigo.map((f) => f.id) },
-                        `${conCodigo.length} código(s) quitado(s)`,
+                        plural(conCodigo.length, 'código quitado', 'códigos quitados'),
                         'DELETE',
                       );
                     }}
-                    className="flex items-center gap-1 rounded-lg border border-red-200 px-2 py-1 text-xs text-red-600 dark:border-red-500/30 dark:text-red-400"
                   >
-                    <Trash2 className="h-3.5 w-3.5" /> Desasignar códigos ({conCodigo.length})
-                  </button>
+                    <Trash2 aria-hidden /> Desasignar códigos ({conCodigo.length})
+                  </Button>
                 )}
               </div>
             )}
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
-            <table className="w-full text-sm">
-              <thead className="bg-zinc-50 text-left text-xs text-zinc-500 dark:bg-zinc-800/50">
-                <tr>
-                  <th className="w-9 px-2 py-2">
-                    <input
-                      type="checkbox"
-                      checked={visibles.length > 0 && seleccion.size === visibles.length}
-                      onChange={(e) =>
-                        setSeleccion(e.target.checked ? new Set(visibles.map((v) => v.id)) : new Set())
-                      }
-                    />
-                  </th>
-                  {(
-                    [
-                      ['alumno', 'Alumno'],
-                      ['curso', 'Curso'],
-                      ['asignatura', 'Asignatura'],
-                      ['codigo', 'Código'],
-                      ['estado', 'Estado'],
-                      ['enviado', 'Enviada'],
-                    ] as const
-                  ).map(([campo, label]) => (
-                    <th key={campo} className="px-3 py-2">
-                      <button
-                        type="button"
-                        onClick={() => ordenarPor(campo as CampoOrden)}
-                        className="flex items-center gap-1 hover:text-zinc-700 dark:hover:text-zinc-200"
-                      >
-                        {label}
-                        {orden.campo === campo &&
-                          (orden.asc ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />)}
-                      </button>
-                    </th>
-                  ))}
-                  <th className="px-3 py-2">Destino</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibles.length === 0 && (
+          {visibles.length === 0 ? (
+            <Vacio icono={<ListFilter />} titulo="Nada con estos filtros" />
+          ) : (
+            <div className="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
+              <table className="w-full min-w-[56rem] text-sm">
+                <thead className="bg-zinc-50 text-left text-xs text-zinc-500 dark:bg-zinc-800/50">
                   <tr>
-                    <td colSpan={8} className="p-6 text-center text-sm text-zinc-500">
-                      Nada con estos filtros.
-                    </td>
-                  </tr>
-                )}
-                {visibles.map((f) => (
-                  <tr
-                    key={f.id}
-                    className={`border-t dark:border-zinc-800 ${
-                      f.descartadoAt ? 'opacity-45' : ''
-                    } ${seleccion.has(f.id) ? 'bg-blue-50/60 dark:bg-blue-500/5' : ''}`}
-                  >
-                    <td className="px-2 py-1.5">
-                      <input
-                        type="checkbox"
-                        checked={seleccion.has(f.id)}
-                        onChange={() =>
-                          setSeleccion((prev) => {
-                            const s = new Set(prev);
-                            if (s.has(f.id)) s.delete(f.id);
-                            else s.add(f.id);
-                            return s;
-                          })
+                    <th className="w-12 py-1 pr-0 pl-3">
+                      <CasillaFila
+                        marcada={visibles.length > 0 && seleccion.size === visibles.length}
+                        mixta={seleccion.size > 0 && seleccion.size < visibles.length}
+                        etiqueta="Seleccionar todas las que se ven"
+                        onCambio={() =>
+                          setSeleccion(seleccion.size === visibles.length ? new Set() : new Set(visibles.map((v) => v.id)))
                         }
                       />
-                    </td>
-                    <td className="px-3 py-1.5">{f.alumno}</td>
-                    <td className="whitespace-nowrap px-3 py-1.5 text-zinc-500">
-                      {cursoLabel(f.curso)}
-                      {f.letra ? ` ${f.letra}` : ''}
-                    </td>
-                    <td className="px-3 py-1.5">
-                      {f.asignatura}
-                      <span className="ml-1 text-xs text-zinc-400">{f.editorial}</span>
-                    </td>
-                    <td className="px-3 py-1.5 font-mono text-[13px]">
-                      {editando?.id === f.id ? (
-                        <input
-                          autoFocus
-                          value={editando.valor}
-                          disabled={guardandoCodigo}
-                          onChange={(e) => setEditando({ id: f.id, valor: e.target.value })}
-                          onBlur={() => guardarCodigo(f, editando.valor)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') guardarCodigo(f, editando.valor);
-                            if (e.key === 'Escape') setEditando(null);
-                          }}
-                          placeholder="pega o teclea el código"
-                          className="w-44 rounded-lg border border-blue-400 bg-white px-2 py-1 font-mono text-[13px] outline-none dark:bg-zinc-900"
-                        />
-                      ) : (
+                    </th>
+                    {(
+                      [
+                        ['alumno', 'Alumno'],
+                        ['curso', 'Curso'],
+                        ['asignatura', 'Asignatura'],
+                        ['codigo', 'Código'],
+                        ['estado', 'Estado'],
+                        ['enviado', 'Enviada'],
+                      ] as const
+                    ).map(([campo, label]) => (
+                      <th key={campo} className="px-3 py-2">
                         <button
                           type="button"
-                          onClick={() => setEditando({ id: f.id, valor: f.codigo ?? '' })}
-                          title="Clic para poner o corregir el código a mano"
-                          className="rounded px-1 py-0.5 text-left hover:bg-blue-50 dark:hover:bg-blue-500/10"
+                          onClick={() => ordenarPor(campo as CampoOrden)}
+                          className="-mx-1 flex h-10 cursor-pointer items-center gap-1 rounded-md px-1 outline-none hover:text-zinc-700 focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:text-zinc-200"
                         >
-                          {f.codigo ?? <span className="text-zinc-300 dark:text-zinc-600">— poner —</span>}
+                          {label}
+                          {orden.campo === campo &&
+                            (orden.asc ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />)}
                         </button>
-                      )}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-1.5">
-                      {f.descartadoAt ? (
-                        <span className="text-xs text-zinc-400">no le toca</span>
-                      ) : f.estado === 'enviado' ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs">
-                          <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                            <BadgeCheck className="h-3.5 w-3.5" /> enviada
-                          </span>
+                      </th>
+                    ))}
+                    <th className="px-3 py-2">Destino</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibles.map((f) => (
+                    <tr
+                      key={f.id}
+                      className={`border-t dark:border-zinc-800 ${
+                        f.descartadoAt ? 'opacity-45' : ''
+                      } ${seleccion.has(f.id) ? 'bg-blue-50/60 dark:bg-blue-500/5' : ''}`}
+                    >
+                      <td className="py-1 pr-0 pl-3">
+                        <CasillaFila
+                          marcada={seleccion.has(f.id)}
+                          etiqueta={`Seleccionar ${f.alumno} · ${f.asignatura}`}
+                          onCambio={() =>
+                            setSeleccion((prev) => {
+                              const s = new Set(prev);
+                              if (s.has(f.id)) s.delete(f.id);
+                              else s.add(f.id);
+                              return s;
+                            })
+                          }
+                        />
+                      </td>
+                      <td className="px-3 py-1.5">{f.alumno}</td>
+                      <td className="whitespace-nowrap px-3 py-1.5 text-zinc-500">
+                        {cursoLabel(f.curso)}
+                        {f.letra ? ` ${f.letra}` : ''}
+                      </td>
+                      <td className="px-3 py-1.5">
+                        {f.asignatura}
+                        <span className="ml-1 text-xs text-zinc-500">{f.editorial}</span>
+                      </td>
+                      <td className="px-3 py-1.5 font-mono text-[13px]">
+                        {editando?.id === f.id ? (
+                          <Input
+                            autoFocus
+                            aria-label={`Código de ${f.alumno}`}
+                            autoComplete="off"
+                            autoCorrect="off"
+                            autoCapitalize="none"
+                            spellCheck={false}
+                            value={editando.valor}
+                            disabled={guardandoCodigo}
+                            onChange={(e) => setEditando({ id: f.id, valor: e.target.value })}
+                            onBlur={() => guardarCodigo(f, editando.valor)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') guardarCodigo(f, editando.valor);
+                              if (e.key === 'Escape') setEditando(null);
+                            }}
+                            placeholder="pega o teclea el código"
+                            className="h-10 w-48 font-mono"
+                          />
+                        ) : (
                           <button
                             type="button"
-                            onClick={() => void reenviar(f)}
-                            title="Volver a mandarle el mismo código"
-                            className="text-zinc-400 underline decoration-dotted hover:text-blue-600 dark:hover:text-blue-400"
+                            onClick={() => setEditando({ id: f.id, valor: f.codigo ?? '' })}
+                            aria-label={f.codigo ? `Corregir el código de ${f.alumno}: ${f.codigo}` : `Poner el código de ${f.alumno}`}
+                            className="-mx-1 min-h-10 cursor-pointer rounded-md px-1 text-left wrap-anywhere outline-none hover:bg-blue-50 focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:bg-blue-500/10"
                           >
-                            reenviar
+                            {f.codigo ?? <span className="text-blue-700 dark:text-blue-400">— poner —</span>}
                           </button>
-                        </span>
-                      ) : f.estado === 'error' ? (
-                        <span className="text-xs text-red-600 dark:text-red-400" title={f.error ?? ''}>
-                          error
-                        </span>
-                      ) : f.codigo ? (
-                        <span className="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400">
-                          <Mail className="h-3.5 w-3.5" /> lista
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setEditando({ id: f.id, valor: '' })}
-                          title="Clic para poner el código a mano"
-                          className="rounded px-1 text-xs text-zinc-400 underline decoration-dotted hover:text-blue-600 dark:hover:text-blue-400"
-                        >
-                          falta código
-                        </button>
-                      )}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-1.5 text-xs text-zinc-500">{fecha(f.enviadoAt)}</td>
-                    <td className="px-3 py-1.5 text-xs text-zinc-500">
-                      {f.destinatario ?? <span className="text-amber-600 dark:text-amber-400">sin correo</span>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-1.5">
+                        {f.descartadoAt ? (
+                          <span className="text-xs text-zinc-500">no le toca</span>
+                        ) : f.estado === 'enviado' ? (
+                          <span className="inline-flex items-center gap-1.5 text-xs">
+                            <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                              <BadgeCheck className="h-3.5 w-3.5" /> enviada
+                            </span>
+                            <Button
+                              variant="link"
+                              className="min-h-10 text-xs"
+                              onClick={() => void reenviar(f)}
+                              aria-label={`Volver a mandarle el mismo código a ${f.alumno}`}
+                            >
+                              reenviar
+                            </Button>
+                          </span>
+                        ) : f.estado === 'error' ? (
+                          <span className="block max-w-56 text-xs font-medium whitespace-normal wrap-anywhere text-red-700 dark:text-red-400">
+                            error{f.error ? `: ${f.error}` : ''}
+                          </span>
+                        ) : f.codigo ? (
+                          <span className="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400">
+                            <Mail className="h-3.5 w-3.5" /> lista
+                          </span>
+                        ) : (
+                          <Button
+                            variant="link"
+                            className="min-h-10 text-xs"
+                            onClick={() => setEditando({ id: f.id, valor: '' })}
+                            aria-label={`Poner el código de ${f.alumno} a mano`}
+                          >
+                            falta código
+                          </Button>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-1.5 text-xs text-zinc-500">{fecha(f.enviadoAt)}</td>
+                      <td className="px-3 py-1.5 text-xs wrap-anywhere text-zinc-500">
+                        {f.destinatario ?? <span className="text-amber-600 dark:text-amber-400">sin correo</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
-          <p className="text-xs text-zinc-400">
-            {visibles.length} fila(s) a la vista de {delTipo.length}. Los sobrantes están en su pestaña.{' '}
+          <p className="text-xs text-zinc-500">
+            {plural(visibles.length, 'fila', 'filas')} a la vista de {delTipo.length}. Los sobrantes están en su pestaña.{' '}
             <Link href="/gestion/licencias/proceso" className="underline">
               Ver el proceso completo
             </Link>
@@ -812,6 +789,41 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
         onHecho={() => cargar(false)}
       />
       {dialogo}
+    </div>
+  );
+}
+
+/**
+ * Lo que se ve mientras llegan las licencias, con la forma del panel (la barra de arriba, las
+ * cinco cifras, las pestañas, los filtros y la tabla). Lo usa también `envios/loading.tsx`, así
+ * que entre el esqueleto de la ruta y el del panel no hay salto, y del panel a los datos tampoco.
+ */
+export function EnviosCargando() {
+  return (
+    <div className="space-y-4" aria-busy="true">
+      <span className="sr-only">Cargando las licencias…</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <Skeleton className="h-10 w-28 rounded-full" />
+        <Skeleton className="h-10 w-56 rounded-full" />
+        <Skeleton className="ml-auto h-11 w-72 max-w-full rounded-xl" />
+        <Skeleton className="h-11 w-32 rounded-xl" />
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5" aria-hidden>
+        {Array.from({ length: 5 }).map((_, i) => (
+          <SkeletonCard key={i}>
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="mt-2 h-7 w-14" />
+          </SkeletonCard>
+        ))}
+      </div>
+      <Skeleton className="h-12 w-full max-w-lg rounded-2xl" />
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <Skeleton key={i} className="h-11 rounded-xl" />
+        ))}
+      </div>
+      <Skeleton className="h-16 w-full rounded-2xl" />
+      <SkeletonTabla n={8} columnas={6} />
     </div>
   );
 }

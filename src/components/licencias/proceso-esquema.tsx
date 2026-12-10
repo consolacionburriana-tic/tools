@@ -291,7 +291,8 @@ export function ProcesoEsquema() {
                 setFaseId(f.id);
                 setAbierto(null);
               }}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
+              aria-pressed={on}
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
                 on
                   ? f.color.chipOn
                   : `border border-zinc-200 bg-white ${f.color.chip} hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800`
@@ -402,12 +403,12 @@ export function ProcesoEsquema() {
         </div>
       </div>
 
-      <p className="flex items-start gap-1.5 text-xs text-zinc-400">
+      <p className="flex items-start gap-1.5 text-xs text-zinc-500">
         <Gift className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         Los CSV tienen el mismo formato que las hojas del Sheet, así que todo esto se puede seguir haciendo a mano
         en el Excel de siempre.
       </p>
-      <p className="flex items-start gap-1.5 text-xs text-zinc-400">
+      <p className="flex items-start gap-1.5 text-xs text-zinc-500">
         <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         Los correos a familias salen de <strong>{COLEGIO.correoLicencias}</strong>, que es también donde
         contestan.

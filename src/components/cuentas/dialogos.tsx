@@ -25,6 +25,7 @@ import { Etiqueta } from '@/components/ui/etiqueta';
 import { claseCampo, Input } from '@/components/ui/input';
 import { EnCurso } from '@/components/ui/progreso';
 import { BotonCopiar, descargarCsv, enTandas, post } from './comun';
+import { CasillaFila } from '@/components/ui/casilla';
 
 const API = '/api/cuentas/admin';
 
@@ -85,9 +86,9 @@ export function SelectorUo({
     <div className="space-y-2">
       <div className="relative">
         <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar unidad" aria-label="Buscar unidad" className="pl-9" />
+        <Input buscar value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar unidad" aria-label="Buscar unidad" className="pl-9" />
       </div>
-      <ul className={cn('overflow-y-auto rounded-xl border border-zinc-200 dark:border-zinc-700', alto)}>
+      <ul className={cn('overflow-y-auto overscroll-contain rounded-xl border border-zinc-200 dark:border-zinc-700', alto)}>
         {visibles.map((u) => {
           const nivel = u.ruta === '/' ? 0 : u.ruta.split('/').filter(Boolean).length;
           const elegida = valor === u.ruta;
@@ -292,7 +293,7 @@ export function CrearCorreos({
               la cuenta.
             </DialogDescription>
           </DialogHeader>
-          <div className="max-h-[55vh] overflow-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+          <div className="max-h-[55dvh] overflow-auto overscroll-contain rounded-xl border border-zinc-200 dark:border-zinc-800">
             <table className="w-full text-sm">
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                 {resultados.map((r) => {
@@ -313,7 +314,7 @@ export function CrearCorreos({
                       </td>
                       <td className="px-3 py-2 font-mono text-xs text-zinc-700 dark:text-zinc-300">{r.email}</td>
                       <td className="px-3 py-2 font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                        {r.ok ? r.contrasena : <span className="font-sans text-xs font-normal text-red-700 dark:text-red-400">{r.error}</span>}
+                        {r.ok ? r.contrasena : <span className="font-sans text-xs font-normal wrap-anywhere text-red-700 dark:text-red-400">{r.error}</span>}
                       </td>
                     </tr>
                   );
@@ -360,20 +361,17 @@ export function CrearCorreos({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="max-h-[48vh] overflow-y-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+        <div className="max-h-[48dvh] overflow-y-auto overscroll-contain rounded-xl border border-zinc-200 dark:border-zinc-800">
           <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {borradores.map((b, i) => (
               <li key={b.fila.clave} className="space-y-2 px-3 py-3">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <label className="-my-1 -ml-2 flex size-10 shrink-0 cursor-pointer items-center justify-center">
-                    <input
-                      type="checkbox"
-                      checked={b.incluir}
-                      onChange={(e) => cambiar(i, { incluir: e.target.checked })}
-                      className="size-4 accent-blue-600"
-                      aria-label={`Crear el correo de ${b.fila.nombre}`}
-                    />
-                  </label>
+                  <CasillaFila
+                    className="-my-1 mr-0 -ml-2"
+                    marcada={b.incluir}
+                    onCambio={() => cambiar(i, { incluir: !b.incluir })}
+                    etiqueta={`Crear el correo de ${b.fila.nombre}`}
+                  />
                   <span className={cn('font-medium text-zinc-900 dark:text-zinc-100', !b.incluir && 'opacity-60')}>{b.fila.nombre}</span>
                   <Etiqueta>{b.fila.clase ?? 'Profe'}</Etiqueta>
                   {errores[i] && <span className="text-xs font-medium text-red-700 dark:text-red-400">{errores[i]!.texto}</span>}
@@ -436,7 +434,7 @@ export function CrearCorreos({
                       type="button"
                       disabled={!b.incluir}
                       onClick={() => setEligiendoUo(i)}
-                      className={cn(claseCampo, 'cursor-pointer truncate text-left font-mono text-sm sm:text-sm')}
+                      className={cn(claseCampo, 'cursor-pointer truncate text-left font-mono sm:text-sm')}
                       title={b.uo}
                     >
                       {b.uo.split('/').filter(Boolean).at(-1) ?? '/'}

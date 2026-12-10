@@ -15,13 +15,20 @@ arrancada con sesión ni datos para medir con el script.
 - [x] Sustituciones (gestión, `/sustituciones` y Mis sustituciones)
 - [x] Mi horario y Horarios (móvil, animaciones y criterio: sin cambios que hacer)
 - [x] Puntualidad (gestión y pública)
-- [ ] Tareas y Tableros
+- [x] Tareas y Tableros
 - [x] Registro ABC (gestión y `/registro-abc`)
-- [ ] Evaluaciones (gestión y encuesta)
-- [ ] Salidas (gestión y familias)
-- [ ] Licencias (gestión, familias y cobro)
+- [x] Evaluaciones (gestión y encuesta)
+- [x] Salidas (gestión y familias)
+- [x] Licencias (gestión, familias y cobro)
 - [x] Inventario y Dispositivos
-- [ ] Banco de libros
-- [ ] Nouvinguts, Alumnado, Profes, Cuaderno
-- [ ] Calendarios, Oratorios, Números, Educamos, Autoasm, Cuentas (hechos Oratorios y Números; Calendarios a medias)
-- [ ] Ajustes, Usuarios, Diseño
+- [x] Banco de libros
+- [x] Nouvinguts, Alumnado, Profes, Cuaderno
+- [x] Calendarios, Oratorios, Números, Educamos, Autoasm, Cuentas
+- [x] Ajustes, Usuarios, Diseño (+ sync y admin)
+
+## Pasadas globales (después de los módulos)
+- [x] Piezas nuevas o ampliadas en ui/: Button `partir`, Input `buscar`, Etiqueta con title, Casilla (con `mixta`), Segmentado con `aviso` y que lleva la elegida a la vista; `plural()` en lib/texto
+- [x] Todas las casillas sueltas → Casilla; Licencias · Envíos, informe de editoriales y Quién falta con piezas comunes
+- [x] «Hoy» en hora de Madrid en Puntualidad y Horarios; min-h-dvh en portada y loading
+- [x] Guardia del diseño: reglas nuevas de `vh` y `scale(0)`
+- [x] Controles a mano → piezas comunes: Evaluaciones, Dispositivos, Inventario, Horarios, Sustituciones, Usuarios, Oratorios

@@ -17,10 +17,13 @@ import { cn } from "@/lib/utils"
  *   `icon` (44) e `icon-sm` (40). Un botón de solo icono lleva `aria-label`.
  *
  * Para un enlace con aspecto de botón: `buttonVariants()` en el `className` del `Link`.
- * `cargando` lo desactiva y pone la ruedecita delante mientras se guarda.
+ * `cargando` lo desactiva y pone la ruedecita delante mientras se guarda. Si el botón empieza por un
+ * icono, la ruedecita ocupa su sitio (el icono se oculta) y la etiqueta no se mueve.
+ * `partir` deja que una etiqueta larga (un nombre, una opción de encuesta) baje de línea
+ * alineada a la izquierda: el botón crece en alto y nunca baja de su tamaño.
  */
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-red-500 aria-invalid:ring-3 aria-invalid:ring-red-500/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-red-500 aria-invalid:ring-3 aria-invalid:ring-red-500/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&>[data-ruedecita]+svg]:hidden",
   {
     variants: {
       variant: {
@@ -51,10 +54,20 @@ const buttonVariants = cva(
         "icon-xs": "size-7 rounded-lg [&_svg:not([class*='size-'])]:size-3.5",
         "icon-lg": "size-12",
       },
+      partir: {
+        true: "h-auto max-w-full py-2 text-left leading-snug whitespace-normal",
+        false: "",
+      },
     },
+    compoundVariants: [
+      { partir: true, size: "default", className: "min-h-11" },
+      { partir: true, size: "sm", className: "min-h-10" },
+      { partir: true, size: "lg", className: "min-h-12" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",
+      partir: false,
     },
   }
 )
@@ -63,6 +76,7 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  partir = false,
   cargando = false,
   disabled,
   children,
@@ -71,12 +85,12 @@ function Button({
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(buttonVariants({ variant, size, partir, className }))}
       disabled={disabled || cargando}
       aria-busy={cargando || undefined}
       {...props}
     >
-      {cargando && <Loader2 className="animate-spin" />}
+      {cargando && <Loader2 data-ruedecita aria-hidden className="animate-spin" />}
       {children}
     </ButtonPrimitive>
   )

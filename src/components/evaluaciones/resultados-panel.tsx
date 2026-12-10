@@ -19,6 +19,10 @@ import {
 import { LetraBadge } from '@/components/evaluaciones/color-picker';
 import { PanelIA, type EstadoIA, type InsightCliente } from '@/components/evaluaciones/resultados-ia';
 import { Rotulo } from '@/components/evaluaciones/ui';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Filtro, Filtros } from '@/components/ui/filtro';
+import { Vacio } from '@/components/ui/vacio';
 import { Segmentado } from '@/components/ui/segmentado';
 import { claseTarjeta as PANEL } from '@/components/ui/tarjeta';
 import {
@@ -28,6 +32,7 @@ import {
   escalaDe,
   escalaValora,
   normalizarComentario,
+  plural,
   tonoDe,
   type TipoComentario,
 } from '@/lib/evaluaciones';
@@ -45,7 +50,7 @@ const TONO_TEXTO: Record<string, string> = {
   bien: 'text-emerald-600 dark:text-emerald-400',
   regular: 'text-amber-600 dark:text-amber-400',
   flojo: 'text-rose-600 dark:text-rose-400',
-  sin: 'text-zinc-400',
+  sin: 'text-zinc-500',
 };
 
 /** Borde izquierdo de un comentario: de un vistazo, si lo escribió alguien contento o no. */
@@ -63,9 +68,8 @@ const TONO_FICHA: Record<string, string> = {
   sin: 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300',
 };
 
-const CHIP = 'rounded-full px-3 py-1.5 text-sm font-medium transition-colors';
-const CHIP_ON = 'bg-blue-600 text-white';
-const CHIP_OFF = 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700';
+/** El punto de color de un filtro de etapa o de clase, según cómo valoran. */
+const PUNTO_TONO = { bien: 'ok', regular: 'aviso', flojo: 'error', sin: undefined } as const;
 
 function etapaLabel(e: string): string {
   return esEtapa(e) ? ETAPA_LABEL[e] : e;
@@ -79,7 +83,7 @@ function normalizar(t: string): string {
 }
 
 function Nota({ pct, escala }: { pct: number | null; escala: string }) {
-  if (pct === null) return <span className="text-xs text-zinc-400">sin datos</span>;
+  if (pct === null) return <span className="text-xs text-zinc-500">sin datos</span>;
   const puntos = escalaDe(escala).puntos;
   const min = puntos[0].valor;
   const max = puntos[puntos.length - 1].valor;
@@ -87,7 +91,7 @@ function Nota({ pct, escala }: { pct: number | null; escala: string }) {
   return (
     <span className={`text-sm font-bold tabular-nums ${TONO_TEXTO[tonoDe(pct)]}`}>
       {enEscala.toFixed(1)}
-      <span className="text-xs font-normal text-zinc-400"> / {max}</span>
+      <span className="text-xs font-normal text-zinc-500"> / {max}</span>
     </span>
   );
 }
@@ -95,7 +99,7 @@ function Nota({ pct, escala }: { pct: number | null; escala: string }) {
 function Barra({ pct }: { pct: number | null }) {
   return (
     <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-      <div className={`h-2 rounded-full transition-all ${TONO_BARRA[tonoDe(pct)]}`} style={{ width: `${pct ?? 0}%` }} />
+      <div className={`h-2 rounded-full transition-[width] duration-300 ease-fuerte motion-reduce:transition-none ${TONO_BARRA[tonoDe(pct)]}`} style={{ width: `${pct ?? 0}%` }} />
     </div>
   );
 }
@@ -182,7 +186,7 @@ function FilaSiNo({ texto, mostrarTexto, f }: { texto: string; mostrarTexto: boo
           <div className="h-2 bg-blue-500" style={{ width: `${pctSi}%` }} />
         </div>
         <span className="w-14 shrink-0 text-right text-zinc-500">No {100 - pctSi} %</span>
-        <span className="w-8 shrink-0 text-right text-xs text-zinc-400">{f.n}</span>
+        <span className="w-8 shrink-0 text-right text-xs text-zinc-500">{f.n}</span>
       </div>
     </div>
   );
@@ -216,8 +220,9 @@ function BotonEstrella({ c }: { c: Parameters<Destacables['alternar']>[0] }) {
       type="button"
       onClick={() => alternar(c)}
       title={on ? 'Quitar de destacados' : 'Destacar este comentario'}
+      aria-label="Destacar este comentario"
       aria-pressed={on}
-      className={`shrink-0 rounded-md p-1 transition-colors ${
+      className={`-m-2 grid size-10 shrink-0 place-items-center rounded-lg transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
         on
           ? 'text-amber-500 hover:bg-amber-100 dark:hover:bg-amber-500/20'
           : 'text-zinc-300 hover:bg-zinc-200/70 hover:text-amber-500 dark:text-zinc-600 dark:hover:bg-zinc-700'
@@ -247,8 +252,8 @@ function PanelDestacados({ lista }: { lista: ComentarioDestacado[] }) {
         {visibles.map((d) => (
           <div key={d.answerId} className="flex gap-2 rounded-xl bg-white px-3.5 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:bg-zinc-900">
             <div className="min-w-0 flex-1">
-              <p className="whitespace-pre-line text-[15px] leading-relaxed text-zinc-800 dark:text-zinc-100">“{d.valor.trim()}”</p>
-              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+              <p className="text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line text-zinc-800 dark:text-zinc-100">“{d.valor.trim()}”</p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
                 <Procedencia clase={d.clase} etapa={d.etapa} />
                 <span className="truncate" title={d.pregunta}>
                   {d.bloque}
@@ -262,14 +267,10 @@ function PanelDestacados({ lista }: { lista: ComentarioDestacado[] }) {
         ))}
       </div>
       {lista.length > MAX_DESTACADOS_A_LA_VISTA && (
-        <button
-          type="button"
-          onClick={() => setTodos((t) => !t)}
-          className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-amber-800 hover:underline dark:text-amber-300"
-        >
-          {todos ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+        <Button variant="ghost" size="sm" className="mt-2" onClick={() => setTodos((t) => !t)}>
+          {todos ? <ChevronUp /> : <ChevronDown />}
           {todos ? 'Ver menos' : `Ver los ${lista.length}`}
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -448,30 +449,22 @@ export function ResultadosPanel({
             {mostrarFiltroEtapa && (
               <div>
                 <Rotulo className="mb-2">Etapa</Rotulo>
-                <div className="flex flex-wrap gap-1.5">
-                  <Link href={hrefEtapa(null)} className={`${CHIP} ${!etapaActiva && !claseActiva ? CHIP_ON : CHIP_OFF}`}>
+                <Filtros etiqueta="Etapa" className="gap-1.5">
+                  <Filtro href={hrefEtapa(null)} activo={!etapaActiva && !claseActiva}>
                     Todas
-                  </Link>
-                  {resultados.etapas.map((e) => {
-                    const activa = etapaActiva === e.etapa;
-                    return (
-                      <Link
-                        key={e.etapa}
-                        href={hrefEtapa(e.etapa)}
-                        className={`inline-flex items-center gap-1.5 ${CHIP} ${activa ? CHIP_ON : CHIP_OFF}`}
-                      >
-                        {etapaLabel(e.etapa)}
-                        <span className={`text-xs ${activa ? 'text-blue-100' : 'text-zinc-400'}`}>{e.respuestas}</span>
-                        {e.mediaPct !== null && (
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${TONO_BARRA[tonoDe(e.mediaPct)]}`}
-                            title={`${Math.round(e.mediaPct)}/100`}
-                          />
-                        )}
-                      </Link>
-                    );
-                  })}
-                </div>
+                  </Filtro>
+                  {resultados.etapas.map((e) => (
+                    <Filtro
+                      key={e.etapa}
+                      href={hrefEtapa(e.etapa)}
+                      activo={etapaActiva === e.etapa}
+                      tono={e.mediaPct === null ? undefined : PUNTO_TONO[tonoDe(e.mediaPct)]}
+                      cuenta={e.respuestas}
+                    >
+                      {etapaLabel(e.etapa)}
+                    </Filtro>
+                  ))}
+                </Filtros>
               </div>
             )}
 
@@ -480,36 +473,31 @@ export function ResultadosPanel({
                 <Rotulo className="mb-2 flex items-center gap-1.5">
                   <Users className="h-3.5 w-3.5" /> Clase
                 </Rotulo>
-                <div className="flex flex-wrap gap-1.5">
+                <Filtros etiqueta="Clase" className="gap-1.5">
                   {!mostrarFiltroEtapa && (
-                    <Link href={base} className={`${CHIP} ${!claseActiva ? CHIP_ON : CHIP_OFF}`}>
+                    <Filtro href={base} activo={!claseActiva}>
                       Todas
-                    </Link>
+                    </Filtro>
                   )}
                   {clasesVisibles.map((c) => {
                     const clave = `${c.curso}|${c.letra ?? ''}`;
                     const activa = claseActiva === clave;
                     return (
-                      <Link
+                      <Filtro
                         key={clave}
                         href={activa ? hrefEtapa(etapaActiva) : hrefClase(clave)}
-                        className={`inline-flex items-center gap-1.5 ${CHIP} ${activa ? CHIP_ON : CHIP_OFF}`}
+                        activo={activa}
+                        tono={c.mediaPct === null ? undefined : PUNTO_TONO[tonoDe(c.mediaPct)]}
                       >
                         {claseLabel(c)}
-                        <span className={`text-xs ${activa ? 'text-blue-100' : 'text-zinc-400'}`}>
+                        <span className="font-mono text-xs tabular-nums opacity-70">
                           {c.respuestas}
                           {c.objetivo > 0 && `/${c.objetivo}`}
                         </span>
-                        {c.mediaPct !== null && (
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${TONO_BARRA[tonoDe(c.mediaPct)]}`}
-                            title={`${Math.round(c.mediaPct)}/100`}
-                          />
-                        )}
-                      </Link>
+                      </Filtro>
                     );
                   })}
-                </div>
+                </Filtros>
               </div>
             )}
           </div>
@@ -521,7 +509,7 @@ export function ResultadosPanel({
             <p className="text-xs text-zinc-500">Respuestas</p>
             <p className="mt-1 text-2xl font-bold text-zinc-900 dark:text-zinc-100">{resultados.totalRespuestas}</p>
             {cobertura !== null && (
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-zinc-500">
                 de {resultados.objetivo} ({cobertura} %)
               </p>
             )}
@@ -530,9 +518,9 @@ export function ResultadosPanel({
             <p className="text-xs text-zinc-500">Valoración media</p>
             <p className="mt-1 text-2xl">
               <Cien pct={resultados.mediaPct} />
-              <span className="text-sm font-normal text-zinc-400"> / 100</span>
+              <span className="text-sm font-normal text-zinc-500"> / 100</span>
             </p>
-            <p className="text-xs text-zinc-400">comparable entre escalas</p>
+            <p className="text-xs text-zinc-500">comparable entre escalas</p>
           </div>
           <Animo animo={resultados.animo} onCriticos={() => setPestana('criticos')} />
         </div>
@@ -540,49 +528,34 @@ export function ResultadosPanel({
         <PanelDestacados lista={destacados} />
 
         {resultados.totalRespuestas === 0 ? (
-          <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900">
-            Todavía no hay respuestas{claseActiva ? ' de esta clase' : etapaActiva ? ' de esta etapa' : ''}.
-          </div>
+          <Vacio icono={<MessageSquareQuote />} titulo={`Todavía no hay respuestas${claseActiva ? ' de esta clase' : etapaActiva ? ' de esta etapa' : ''}.`} />
         ) : (
           <>
             {/* ─── Pestañas ─── */}
-            <div ref={pestanasRef} className="scroll-mt-20 flex gap-1 overflow-x-auto rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800/60">
-              {(
-                [
-                  { valor: 'resumen', label: 'Resumen', corto: 'Resumen', n: null },
-                  { valor: 'comentarios', label: 'Comentarios', corto: 'Comentarios', n: totalUtiles },
-                  { valor: 'criticos', label: 'Los más críticos', corto: 'Críticos', n: criticosBajo70 },
-                ] as const
-              ).map((p) => {
-                const activa = pestana === p.valor;
-                return (
-                  <button
-                    key={p.valor}
-                    type="button"
-                    onClick={() => {
-                      setPestana(p.valor);
-                      if (p.valor === 'comentarios') setPreguntaFoco(null);
-                    }}
-                    className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-semibold transition-colors sm:px-3 ${
-                      activa
-                        ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-zinc-50'
-                        : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
-                    }`}
-                  >
-                    <span className="sm:hidden">{p.corto}</span>
-                    <span className="hidden sm:inline">{p.label}</span>
-                    {p.n !== null && (
-                      <span
-                        className={`rounded-full px-1.5 text-xs tabular-nums ${
-                          activa ? 'bg-zinc-100 text-zinc-600 dark:bg-zinc-600 dark:text-zinc-200' : 'bg-zinc-200/70 dark:bg-zinc-700'
-                        }`}
-                      >
-                        {p.n}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+            <div ref={pestanasRef} className="scroll-mt-20">
+              <Segmentado
+                etiqueta="Qué ver"
+                lleno
+                valor={pestana}
+                onChange={(v) => {
+                  setPestana(v);
+                  if (v === 'comentarios') setPreguntaFoco(null);
+                }}
+                opciones={[
+                  { valor: 'resumen', etiqueta: 'Resumen' },
+                  { valor: 'comentarios', etiqueta: 'Comentarios', cuenta: totalUtiles },
+                  {
+                    valor: 'criticos',
+                    etiqueta: (
+                      <>
+                        <span className="sm:hidden">Críticos</span>
+                        <span className="hidden sm:inline">Los más críticos</span>
+                      </>
+                    ),
+                    cuenta: criticosBajo70,
+                  },
+                ]}
+              />
             </div>
 
             {pestana === 'resumen' && (
@@ -630,7 +603,7 @@ function Animo({ animo, onCriticos }: { animo: Resultados['animo']; onCriticos: 
     <div className={`${PANEL} col-span-2 p-4`}>
       <p className="text-xs text-zinc-500">Cómo sale la gente</p>
       {total === 0 ? (
-        <p className="mt-2 text-sm text-zinc-400">Sin valoraciones todavía.</p>
+        <p className="mt-2 text-sm text-zinc-500">Sin valoraciones todavía.</p>
       ) : (
         <>
           <div className="mt-2.5 flex h-3 gap-[2px] overflow-hidden rounded-full">
@@ -664,7 +637,7 @@ function Animo({ animo, onCriticos }: { animo: Resultados['animo']; onCriticos: 
                   type="button"
                   onClick={onCriticos}
                   title="Ver sus respuestas"
-                  className="inline-flex items-center gap-1.5 rounded underline decoration-rose-300 decoration-dotted underline-offset-2 hover:decoration-rose-500"
+                  className="-my-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg underline decoration-red-300 decoration-dotted underline-offset-2 outline-none hover:decoration-red-500 focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   {contenido}
                 </button>
@@ -789,12 +762,12 @@ function VistaResumen({
               <Link
                 key={e.etapa}
                 href={hrefEtapa(e.etapa)}
-                className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
+                className="-mx-2 flex min-h-10 items-center gap-3 rounded-lg px-2 py-1.5 outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:bg-zinc-800/60"
               >
                 <span className="w-24 shrink-0 text-sm text-zinc-600 dark:text-zinc-300">{etapaLabel(e.etapa)}</span>
                 <Barra pct={e.mediaPct} />
                 <Cien pct={e.mediaPct} className="w-8 shrink-0 text-right text-sm" />
-                <span className="w-20 shrink-0 text-right text-xs tabular-nums text-zinc-400">{e.respuestas} resp.</span>
+                <span className="w-20 shrink-0 text-right text-xs tabular-nums text-zinc-500">{e.respuestas} resp.</span>
               </Link>
             ))}
           </div>
@@ -812,13 +785,13 @@ function VistaResumen({
                 <Link
                   key={clave}
                   href={hrefClase(clave)}
-                  className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
+                  className="-mx-2 flex min-h-10 items-center gap-3 rounded-lg px-2 py-1.5 outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:bg-zinc-800/60"
                 >
                   <span className="w-20 shrink-0 text-sm text-zinc-600 dark:text-zinc-300">{claseLabel(c)}</span>
                   <Barra pct={c.mediaPct} />
                   <Cien pct={c.mediaPct} className="w-8 shrink-0 text-right text-sm" />
                   <span
-                    className={`w-20 shrink-0 text-right text-xs tabular-nums ${part !== null && part < 40 ? 'font-semibold text-amber-600' : 'text-zinc-400'}`}
+                    className={`w-20 shrink-0 text-right text-xs tabular-nums ${part !== null && part < 40 ? 'font-semibold text-amber-600' : 'text-zinc-500'}`}
                     title="Han respondido / alumnado de la clase"
                   >
                     {c.respuestas}
@@ -836,11 +809,11 @@ function VistaResumen({
           <div className="mb-3 flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
               <LetraBadge letra={String.fromCharCode(65 + bi)} color={b.color} />
-              <h2 className="truncate font-bold text-zinc-900 dark:text-zinc-100">{b.titulo}</h2>
+              <h2 className="min-w-0 font-bold break-words text-zinc-900 dark:text-zinc-100">{b.titulo}</h2>
             </div>
             <span className="shrink-0 text-sm">
               <Cien pct={b.mediaPct} />
-              <span className="text-xs font-normal text-zinc-400"> / 100</span>
+              <span className="text-xs font-normal text-zinc-500"> / 100</span>
             </span>
           </div>
 
@@ -874,7 +847,7 @@ function VistaResumen({
                         )}
                         <div className="mt-1 flex items-center gap-2">
                           <Barra pct={f.mediaPct} />
-                          <span className="w-8 shrink-0 text-right text-xs tabular-nums text-zinc-400">{f.n}</span>
+                          <span className="w-8 shrink-0 text-right text-xs tabular-nums text-zinc-500">{f.n}</span>
                         </div>
                         <div className="mt-1">
                           <Distribucion distribucion={f.distribucion} n={f.n} />
@@ -892,7 +865,7 @@ function VistaResumen({
                         <div key={o.clave} className="flex items-center gap-3">
                           <span className="min-w-0 flex-1 text-sm leading-snug text-zinc-600 dark:text-zinc-300">
                             {o.correcta && <span className="mr-1 text-emerald-600">✓</span>}
-                            {o.texto.trim() || <span className="italic text-zinc-400">(opción sin texto)</span>}
+                            {o.texto.trim() || <span className="italic text-zinc-500">(opción sin texto)</span>}
                           </span>
                           <div className="h-2 w-28 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800 sm:w-40">
                             <div
@@ -902,7 +875,7 @@ function VistaResumen({
                           </div>
                           <span className="w-16 shrink-0 text-right text-xs tabular-nums text-zinc-500">
                             {o.n}
-                            <span className="text-zinc-400"> · {q.n > 0 ? Math.round((o.n / q.n) * 100) : 0}%</span>
+                            <span className="text-zinc-500"> · {q.n > 0 ? Math.round((o.n / q.n) * 100) : 0}%</span>
                           </span>
                         </div>
                       ))}
@@ -931,9 +904,9 @@ function AdelantoComentarios({ grupo, onVerTodos }: { grupo: GrupoComentarios | 
   const total = utiles.reduce((s, c) => s + c.repetido, 0);
   if (utiles.length === 0) {
     return (
-      <p className="mt-1.5 text-xs text-zinc-400">
-        {grupo.sinCambios.length > 0 && `${grupo.sinCambios.length} dicen que no cambiarían nada. `}
-        {grupo.vacios.length > 0 ? `${grupo.vacios.length} respuesta(s) sin contenido («no», «nada»…).` : ''}
+      <p className="mt-1.5 text-xs text-zinc-500">
+        {grupo.sinCambios.length > 0 && `${grupo.sinCambios.length} ${grupo.sinCambios.length === 1 ? 'dice' : 'dicen'} que no cambiaría${grupo.sinCambios.length === 1 ? '' : 'n'} nada. `}
+        {grupo.vacios.length > 0 ? `${plural(grupo.vacios.length, 'respuesta', 'respuestas')} sin contenido («no», «nada»…).` : ''}
         {grupo.sinCambios.length + grupo.vacios.length === 0 && 'Sin respuestas.'}
       </p>
     );
@@ -944,14 +917,10 @@ function AdelantoComentarios({ grupo, onVerTodos }: { grupo: GrupoComentarios | 
         <TarjetaComentario key={c.id} c={c} />
       ))}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <button
-          type="button"
-          onClick={onVerTodos}
-          className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10"
-        >
-          <MessageSquareQuote className="h-3.5 w-3.5" />
+        <Button variant="suave" size="sm" onClick={onVerTodos}>
+          <MessageSquareQuote />
           {total > 3 ? `Leer los ${total} comentarios` : 'Ir a comentarios'}
-        </button>
+        </Button>
         {grupo.sinCambios.length > 0 && <SinCambiosTexto n={grupo.sinCambios.length} />}
       </div>
     </div>
@@ -975,7 +944,7 @@ function TarjetaComentario({ c, busqueda }: { c: Comentario; busqueda?: string }
       }`}
     >
       <div className="min-w-0 flex-1">
-        <p className="whitespace-pre-line text-[15px] leading-relaxed text-zinc-800 dark:text-zinc-100">
+        <p className="text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line text-zinc-800 dark:text-zinc-100">
           <Resaltado texto={c.valor} busqueda={busqueda} />
           {c.repetido > 1 && (
             <span
@@ -986,7 +955,7 @@ function TarjetaComentario({ c, busqueda }: { c: Comentario; busqueda?: string }
             </span>
           )}
         </p>
-        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
           <Procedencia clase={c.clase} etapa={c.etapa} />
           {c.pct !== null && (
             <span title="Valoración media de quien lo escribió">
@@ -1061,13 +1030,14 @@ function VistaComentarios({
       <div className={`${PANEL} space-y-3 p-3`}>
         <div className="flex flex-wrap items-center gap-2">
           <label className="relative min-w-[12rem] flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-            <input
+            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <Input
               type="search"
+              aria-label="Buscar en los comentarios" buscar
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Buscar en los comentarios… (salidas, juegos, tiempo…)"
-              className="w-full rounded-lg bg-zinc-50 py-2 pl-8 pr-3 text-sm text-zinc-900 ring-1 ring-transparent placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-800/40 dark:text-zinc-100 dark:focus:bg-zinc-800"
+              className="pl-9"
             />
           </label>
           <Segmentado etiqueta="Orden de los comentarios"
@@ -1081,23 +1051,17 @@ function VistaComentarios({
           />
         </div>
         {grupos.length > 1 && (
-          <div className="flex flex-wrap gap-1.5">
-            <button type="button" onClick={() => onFoco(null)} className={`${CHIP} !py-1 !text-xs ${!foco ? CHIP_ON : CHIP_OFF}`}>
+          <Filtros etiqueta="Pregunta" className="gap-1.5">
+            <Filtro activo={!foco} onClick={() => onFoco(null)}>
               Todas las preguntas
-            </button>
+            </Filtro>
             {grupos.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                onClick={() => onFoco(g.id)}
-                title={`${g.bloque} · ${g.texto}`}
-                className={`${CHIP} inline-flex max-w-[18rem] items-center gap-1.5 !py-1 !text-xs ${foco === g.id ? CHIP_ON : CHIP_OFF}`}
-              >
+              <Filtro key={g.id} activo={foco === g.id} onClick={() => onFoco(g.id)} className="max-w-[18rem]">
                 <span className="font-bold opacity-70">{g.letra}</span>
                 <span className="truncate">{g.bloque}</span>
-              </button>
+              </Filtro>
             ))}
-          </div>
+          </Filtros>
         )}
       </div>
 
@@ -1112,13 +1076,13 @@ function VistaComentarios({
               <LetraBadge letra={g.letra} color={g.color} className="!h-6 !w-6 !text-xs" />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold leading-snug text-zinc-900 dark:text-zinc-100">{g.texto}</p>
-                <p className="text-xs text-zinc-400">
+                <p className="text-xs text-zinc-500">
                   {g.bloque} · {total} comentario{total === 1 ? '' : 's'}
                 </p>
               </div>
             </div>
             {lista.length === 0 ? (
-              <p className="text-sm text-zinc-400">{nq ? 'Ningún comentario con ese texto.' : 'Nadie ha escrito nada que leer aquí.'}</p>
+              <p className="text-sm text-zinc-500">{nq ? 'Ningún comentario con ese texto.' : 'Nadie ha escrito nada que leer aquí.'}</p>
             ) : (
               <div className="space-y-2">
                 {/* Con 80 comentarios por pregunta, enseñarlos todos de golpe esconde las otras
@@ -1127,14 +1091,10 @@ function VistaComentarios({
                   <TarjetaComentario key={c.id} c={c} busqueda={busqueda} />
                 ))}
                 {!nq && foco !== g.id && lista.length > POR_PREGUNTA && (
-                  <button
-                    type="button"
-                    onClick={() => setEnteros((e) => ({ ...e, [g.id]: !e[g.id] }))}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10"
-                  >
-                    {enteros[g.id] ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                  <Button variant="ghost" size="sm" onClick={() => setEnteros((e) => ({ ...e, [g.id]: !e[g.id] }))}>
+                    {enteros[g.id] ? <ChevronUp /> : <ChevronDown />}
                     {enteros[g.id] ? 'Ver menos' : `Ver los ${lista.length - POR_PREGUNTA} restantes`}
-                  </button>
+                  </Button>
                 )}
               </div>
             )}
@@ -1143,25 +1103,17 @@ function VistaComentarios({
               <div className="mt-3 border-t border-zinc-100 pt-2.5 dark:border-zinc-800">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                   {g.sinCambios.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => alternar('sinCambios')}
-                      className="inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
-                    >
-                      <Smile className="h-3.5 w-3.5" />
+                    <Button variant="ghost" size="sm" partir aria-expanded={abierto === 'sinCambios'} onClick={() => alternar('sinCambios')}>
+                      <Smile />
                       {g.sinCambios.length} dice{g.sinCambios.length === 1 ? '' : 'n'} que no cambiaría{g.sinCambios.length === 1 ? '' : 'n'} nada o que todo bien
-                      {abierto === 'sinCambios' ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                    </button>
+                      {abierto === 'sinCambios' ? <ChevronUp /> : <ChevronDown />}
+                    </Button>
                   )}
                   {g.vacios.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => alternar('vacios')}
-                      className="inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-xs text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                    >
-                      {g.vacios.length} sin contenido («nada», «no sé»…) ocultas
-                      {abierto === 'vacios' ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                    </button>
+                    <Button variant="ghost" size="sm" partir aria-expanded={abierto === 'vacios'} onClick={() => alternar('vacios')}>
+                      {plural(g.vacios.length, 'respuesta', 'respuestas')} sin contenido («nada», «no sé»…) {g.vacios.length === 1 ? 'oculta' : 'ocultas'}
+                      {abierto === 'vacios' ? <ChevronUp /> : <ChevronDown />}
+                    </Button>
                   )}
                 </div>
                 {abierto && (
@@ -1199,9 +1151,9 @@ function VistaCriticos({ criticas, audiencia }: { criticas: RespuestaCritica[]; 
 
   if (criticas.length === 0) {
     return (
-      <div className={`${PANEL} p-8 text-center text-sm text-zinc-500`}>
-        Esta evaluación no tiene preguntas de valoración: no hay nada que ordenar.
-      </div>
+      <Vacio icono={<Frown />} titulo="No hay nada que ordenar">
+        Esta evaluación no tiene preguntas de valoración.
+      </Vacio>
     );
   }
 
@@ -1232,31 +1184,26 @@ function VistaCriticos({ criticas, audiencia }: { criticas: RespuestaCritica[]; 
       </div>
 
       {lista.length === 0 ? (
-        <div className={`${PANEL} p-8 text-center`}>
-          <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
-            🎉 Nadie ha valorado por debajo de {umbral === '45' ? 45 : 70}.
-          </p>
-          <p className="mt-1 text-xs text-zinc-500">
-            La valoración más baja es {Math.round(criticas[0].mediaPct)}/100.{' '}
-            <button type="button" onClick={() => setUmbral('todas')} className="font-semibold text-blue-600 hover:underline">
+        <Vacio
+          icono={<Smile />}
+          titulo={`Nadie ha valorado por debajo de ${umbral === '45' ? 45 : 70}.`}
+          accion={
+            <Button variant="outline" onClick={() => setUmbral('todas')}>
               Ver igualmente las más bajas
-            </button>
-          </p>
-        </div>
+            </Button>
+          }
+        >
+          La valoración más baja es {Math.round(criticas[0].mediaPct)}/100.
+        </Vacio>
       ) : (
         <>
           {lista.slice(0, cuantas).map((c) => (
             <TarjetaCritica key={c.id} c={c} />
           ))}
           {lista.length > cuantas && (
-            <button
-              type="button"
-              onClick={() => setCuantas((n) => n + POR_PAGINA)}
-              className="mx-auto flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10"
-            >
-              <ChevronDown className="h-4 w-4" /> Ver {Math.min(POR_PAGINA, lista.length - cuantas)} más (quedan{' '}
-              {lista.length - cuantas})
-            </button>
+            <Button variant="outline" className="mx-auto flex" onClick={() => setCuantas((n) => n + POR_PAGINA)}>
+              <ChevronDown /> Ver {Math.min(POR_PAGINA, lista.length - cuantas)} más (quedan {lista.length - cuantas})
+            </Button>
           )}
         </>
       )}
@@ -1294,8 +1241,8 @@ function TarjetaCritica({ c }: { c: RespuestaCritica }) {
           {comentarios.map((x) => (
             <div key={x.id} className="flex gap-2 rounded-xl bg-zinc-50 py-2.5 pl-3.5 pr-2 dark:bg-zinc-800/40">
               <div className="min-w-0 flex-1">
-                <p className="text-xs text-zinc-400">{x.pregunta}</p>
-                <p className="whitespace-pre-line text-[15px] leading-relaxed text-zinc-800 dark:text-zinc-100">“{x.valor}”</p>
+                <p className="text-xs text-zinc-500">{x.pregunta}</p>
+                <p className="text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line text-zinc-800 dark:text-zinc-100">“{x.valor}”</p>
               </div>
               <BotonEstrella c={{ id: x.id, valor: x.valor, pregunta: x.pregunta, bloque: x.bloque, clase: c.clase, etapa: c.etapa }} />
             </div>
@@ -1317,14 +1264,10 @@ function TarjetaCritica({ c }: { c: RespuestaCritica }) {
         </ul>
       )}
       {resto > 0 && (
-        <button
-          type="button"
-          onClick={() => setTodas((t) => !t)}
-          className="mt-2 inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
-        >
-          {todas ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+        <Button variant="ghost" size="sm" className="mt-2" onClick={() => setTodas((t) => !t)}>
+          {todas ? <ChevronUp /> : <ChevronDown />}
           {todas ? 'Solo lo que valoró bajo' : `Ver también lo que valoró bien (${resto})`}
-        </button>
+        </Button>
       )}
     </div>
   );

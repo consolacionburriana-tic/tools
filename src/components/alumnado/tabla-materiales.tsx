@@ -157,11 +157,11 @@ export function TablaMateriales({
             : 'Ninguno de los materiales va a esta clase.'}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+        <div className="overflow-x-auto overscroll-x-contain rounded-2xl bg-white ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
           <table className="w-full min-w-[20rem] text-sm">
             <thead>
               <tr className="border-b border-zinc-100 dark:border-zinc-800">
-                <th className="p-2 text-left text-xs font-semibold uppercase tracking-wide text-zinc-400">Alumno</th>
+                <th className="p-2 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Alumno</th>
                 {columnas.map((m) => {
                   const suyos = alumnos.filter((a) => aplicaMaterial(m.destinos, a));
                   const pagados = suyos.filter((a) => a.materiales[m.id] === 'pagado' || a.materiales[m.id] === 'becado').length;
@@ -196,7 +196,7 @@ export function TablaMateriales({
                                 onClick={() =>
                                   pedir({
                                     clave,
-                                    pregunta: `¿«${m.nombre}»: ${nombre} a los ${ids.length} alumnos de ${ambito}?`,
+                                    pregunta: `¿«${m.nombre}»: ${nombre} ${ids.length === 1 ? 'al único alumno' : `a los ${ids.length} alumnos`} de ${ambito}?`,
                                     boton: `Sí, todos a ${nombre}`,
                                     tono: b.tono === 'gris' ? 'neutro' : b.tono,
                                     hacer: () => marcar(clave, m.id, ids, b.estado),
@@ -278,7 +278,7 @@ export function TablaMateriales({
         </div>
       )}
 
-      <p className="px-1 text-xs text-zinc-400">
+      <p className="px-1 text-xs text-zinc-500 dark:text-zinc-400">
         {puedeGestionar ? 'Cada casilla cicla ' : 'Leyenda: '}
         — sin información →{' '}
         <strong className="font-medium text-emerald-600 dark:text-emerald-400">pagado</strong> →{' '}
@@ -393,7 +393,7 @@ function FormMaterial({
       />
 
       <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">¿A quién va?</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">¿A quién va?</p>
         <Filtros etiqueta="Etapas" className="gap-1.5">
           <span className="mr-1 w-16 text-xs text-zinc-500 dark:text-zinc-400">Etapa</span>
           {etapas.map((e) => (

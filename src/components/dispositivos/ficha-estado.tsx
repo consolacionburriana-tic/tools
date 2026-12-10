@@ -7,7 +7,6 @@ import { useEffect, useState } from 'react';
 import { History } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { haptic } from '@/lib/haptics';
 import {
   cuotaDe,
   cursosDeCompra,
@@ -21,8 +20,10 @@ import {
 } from '@/lib/dispositivos';
 import type { AlumnoDis, LineaHistorial, PanelDispositivos } from '@/lib/dispositivos-server';
 import type { Acciones } from './panel';
-import { COLOR_MODALIDAD, cuandoYQuien, pedir } from './comun';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { cuandoYQuien, pedir } from './comun';
+import { Button } from '@/components/ui/button';
+import { Aviso } from '@/components/ui/aviso';
+import { Segmentado } from '@/components/ui/segmentado';
 import { Input } from '@/components/ui/input';
 import { Selector } from '@/components/ui/selector';
 
@@ -104,29 +105,17 @@ export function FichaEstado({
 
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Cómo lo tiene</legend>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {MODALIDADES.map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  aria-pressed={modalidad === m}
-                  onClick={() => {
-                    haptic.tap();
-                    setModalidad(m);
-                  }}
-                  className={cn(
-                    'h-12 cursor-pointer rounded-xl border text-sm transition-colors',
-                    modalidad === m ? cn(COLOR_MODALIDAD[m], 'font-semibold') : 'border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800',
-                  )}
-                >
-                  {MODALIDAD_LABEL[m]}
-                </button>
-              ))}
-            </div>
+            <Segmentado
+              etiqueta="Cómo lo tiene"
+              lleno
+              valor={modalidad}
+              onChange={setModalidad}
+              opciones={MODALIDADES.map((m) => ({ valor: m, etiqueta: MODALIDAD_LABEL[m] }))}
+            />
             {modalidad && (
-              <button type="button" onClick={() => setModalidad(null)} className="inline-flex min-h-10 cursor-pointer items-center text-xs text-zinc-500 underline">
+              <Button variant="ghost" size="sm" onClick={() => setModalidad(null)}>
                 Volver a «sin informar»
-              </button>
+              </Button>
             )}
           </fieldset>
 
@@ -191,7 +180,7 @@ export function FichaEstado({
                       aria-pressed={aCasa === o.v}
                       onClick={() => setACasa(o.v)}
                       className={cn(
-                        'cursor-pointer rounded-xl border px-3 py-2.5 text-left transition-colors',
+                        'min-h-11 cursor-pointer rounded-xl border px-3 py-2.5 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
                         aCasa === o.v ? 'border-zinc-900 bg-white font-semibold dark:border-zinc-100 dark:bg-zinc-950' : 'border-zinc-300 dark:border-zinc-700',
                       )}
                     >
@@ -222,9 +211,9 @@ export function FichaEstado({
                 </label>
               </div>
               {libres.length === 0 && (
-                <button type="button" onClick={() => acciones.irA('cole')} className="inline-flex min-h-10 cursor-pointer items-center text-xs text-blue-700 underline dark:text-blue-300">
+                <Button variant="suave" size="sm" partir onClick={() => acciones.irA('cole')}>
                   Dar de alta iPads de sustitución en «iPads del cole»
-                </button>
+                </Button>
               )}
             </div>
           )}
@@ -270,27 +259,21 @@ export function FichaEstado({
             </label>
           )}
 
-          {cuota && (
-            <p
-              className={cn(
-                'rounded-xl px-3 py-2 text-sm',
-                cuota.aviso
-                  ? 'bg-amber-50 text-amber-900 dark:bg-amber-500/10 dark:text-amber-200'
-                  : 'bg-zinc-50 text-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300',
-              )}
-            >
-              {cuota.aviso
-                ? `${cuota.aviso}: hasta saberlo no sale en las cuotas.`
-                : cuota.concepto
+          {cuota &&
+            (cuota.aviso ? (
+              <Aviso tono="aviso">{cuota.aviso}: hasta saberlo no sale en las cuotas.</Aviso>
+            ) : (
+              <p className="rounded-xl bg-zinc-50 px-3 py-2 text-sm text-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300">
+                {cuota.concepto
                   ? `Paga ${cuota.importe} € al ${cuota.concepto === 'mensual' ? 'mes' : 'año'} · ${cuota.motivo}`
                   : `No paga nada · ${cuota.motivo}`}
-            </p>
-          )}
+              </p>
+            ))}
 
           <div className="flex gap-2">
-            <button type="button" className={cn(buttonVariants({ variant: 'outline' }), 'flex-1')} onClick={onCerrar}>
+            <Button variant="outline" className="flex-1" onClick={onCerrar}>
               Cancelar
-            </button>
+            </Button>
             <Button className="flex-1" onClick={() => void guardar()} cargando={ocupado}>
               Guardar
             </Button>

@@ -8,6 +8,7 @@ import { Clock, Eye, RefreshCw, TriangleAlert, UserMinus, UserPlus } from 'lucid
 import { Aviso } from '@/components/ui/aviso';
 import { Button } from '@/components/ui/button';
 import { Estado } from '@/components/ui/estado';
+import { plural } from '@/lib/texto';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { Cubo } from '@/components/sync/cubo';
 
@@ -42,7 +43,10 @@ function Changes({ changes }: { changes: FieldChange[] }) {
     <ul className="mt-1 space-y-0.5 text-sm text-zinc-600 dark:text-zinc-400">
       {changes.map((c) => (
         <li key={c.field}>
-          <span className="font-medium text-zinc-800 dark:text-zinc-200">{c.field}</span>: {c.before} → {c.after}
+          <span className="font-medium text-zinc-800 dark:text-zinc-200">{c.field}</span>:{' '}
+          <span className="wrap-anywhere">
+            {c.before} → {c.after}
+          </span>
         </li>
       ))}
     </ul>
@@ -68,15 +72,22 @@ export function PlanView({ plan }: { plan: Plan }) {
   return (
     <div className="mt-3 space-y-2">
       {plan.outOfScope != null && plan.outOfScope > 0 && (
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">{plan.outOfScope} fila(s) ignoradas (curso fuera de esta campaña).</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">{plural(plan.outOfScope, 'fila ignorada', 'filas ignoradas')} (curso fuera de esta campaña).</p>
       )}
       {warnings.length > 0 && (
-        <Aviso tono="aviso">{warnings.length} elemento(s) con aviso: revísalos antes de confirmar.</Aviso>
+        <Aviso tono="aviso">
+          {warnings.length === 1 ? '1 elemento con aviso: revísalo' : `${warnings.length} elementos con aviso: revísalos`} antes de
+          confirmar.
+        </Aviso>
       )}
       {plan.duplicados != null && plan.duplicados.length > 0 && (
         <Aviso
           tono="error"
-          titulo={`${plan.duplicados.length} código(s) repetidos en el mismo curso: solo se guardará el último de cada uno.`}
+          titulo={
+            plan.duplicados.length === 1
+              ? '1 código repetido en el mismo curso: solo se guardará el último.'
+              : `${plan.duplicados.length} códigos repetidos en el mismo curso: solo se guardará el último de cada uno.`
+          }
         >
           <ul className="mt-1 space-y-0.5">
             {plan.duplicados.map((d) => (
@@ -99,7 +110,7 @@ export function PlanView({ plan }: { plan: Plan }) {
         abierto={open === 'insert'}
         onToggle={() => alternar('insert')}
       >
-        <ul className="max-h-48 space-y-1 overflow-y-auto text-sm text-zinc-700 dark:text-zinc-300">
+        <ul className="max-h-48 space-y-1 overflow-y-auto overscroll-contain text-sm text-zinc-700 dark:text-zinc-300">
           {plan.toInsert.map((i) => (
             <li key={i.key}>{i.label}</li>
           ))}
@@ -113,7 +124,7 @@ export function PlanView({ plan }: { plan: Plan }) {
         abierto={open === 'update'}
         onToggle={() => alternar('update')}
       >
-        <ul className="max-h-64 space-y-2.5 overflow-y-auto text-sm">
+        <ul className="max-h-64 space-y-2.5 overflow-y-auto overscroll-contain text-sm">
           {plan.toUpdate.map((i) => (
             <li key={i.key}>
               <p className="font-medium text-zinc-900 dark:text-zinc-100">{i.label}</p>
@@ -135,10 +146,10 @@ export function PlanView({ plan }: { plan: Plan }) {
         abierto={open === 'deactivate'}
         onToggle={() => alternar('deactivate')}
       >
-        <ul className="max-h-48 space-y-1.5 overflow-y-auto text-sm text-zinc-700 dark:text-zinc-300">
+        <ul className="max-h-48 space-y-1.5 overflow-y-auto overscroll-contain text-sm text-zinc-700 dark:text-zinc-300">
           {plan.toDeactivate.map((i) => (
             <li key={i.key} className="flex flex-wrap items-center gap-2">
-              {i.label}
+              <span className="min-w-0 break-words">{i.label}</span>
               {i.hasOrder && <Estado tono="aviso">Tiene pedido</Estado>}
             </li>
           ))}

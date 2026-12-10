@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton, SkeletonCard } from '@/components/ui/skeleton';
 import { Tarjeta, TarjetaCabecera, TarjetaCuerpo } from '@/components/ui/tarjeta';
 import { Vacio } from '@/components/ui/vacio';
+import { Casilla } from '@/components/ui/casilla';
 
 interface Order {
   id: string;
@@ -219,12 +220,16 @@ export function PedidoDetail({ orderId }: { orderId: string }) {
               {student.studentCode} · {cursoLabel(order.curso ?? student.curso)} ·{' '}
               {order.bancoLibros ? 'Banco de Libros' : 'Sin Banco de Libros'}
               {order.confirmedAt && <span className="block">Pedido el {fmt(order.confirmedAt)}</span>}
+              {/* El motivo va aquí y no en la pastilla: la pastilla no se parte y uno largo la sacaba de la tarjeta. */}
+              {order.archived && order.archivedReason && (
+                <span className="block break-words">Archivado: {order.archivedReason}</span>
+              )}
             </>
           }
           accion={
             order.archived && (
               <Estado tono="neutro" icono={<Archive />}>
-                Archivado{order.archivedReason ? `: ${order.archivedReason}` : ''}
+                Archivado
               </Estado>
             )
           }
@@ -281,26 +286,31 @@ export function PedidoDetail({ orderId }: { orderId: string }) {
                 const on = selected.has(b.cod);
                 const orig = items.find((i) => i.bookCod === b.cod);
                 return (
-                  <label
+                  <Casilla
                     key={b.cod}
+                    marcada={on}
+                    onCambio={() => toggle(b.cod)}
                     className={cn(
-                      'flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
+                      'min-h-11 rounded-xl border px-3 transition-colors',
                       on
                         ? 'border-blue-300 bg-blue-50 dark:border-blue-500/40 dark:bg-blue-500/10'
                         : 'border-zinc-200 dark:border-zinc-700',
                     )}
                   >
-                    <input type="checkbox" checked={on} onChange={() => toggle(b.cod)} className="size-4 accent-blue-600" />
-                    <span className="min-w-0 flex-1 text-zinc-800 dark:text-zinc-200">
-                      {b.asignatura} <span className="text-zinc-500 dark:text-zinc-400">· {b.editorial}</span>
-                      {orig?.activationCode && (
-                        <span className="ml-1.5 font-mono text-xs text-zinc-600 dark:text-zinc-400">
-                          · código {orig.activationCode}
-                        </span>
-                      )}
+                    <span className="flex gap-3">
+                      <span className="min-w-0 flex-1">
+                        {b.asignatura} <span className="text-zinc-500 dark:text-zinc-400">· {b.editorial}</span>
+                        {orig?.activationCode && (
+                          <span className="ml-1.5 font-mono text-xs wrap-anywhere text-zinc-600 dark:text-zinc-400">
+                            · código {orig.activationCode}
+                          </span>
+                        )}
+                      </span>
+                      <span className="shrink-0 whitespace-nowrap text-zinc-600 tabular-nums dark:text-zinc-400">
+                        {euros(parseFloat(b.precio || '0'))}
+                      </span>
                     </span>
-                    <span className="text-zinc-600 tabular-nums dark:text-zinc-400">{euros(parseFloat(b.precio || '0'))}</span>
-                  </label>
+                  </Casilla>
                 );
               })}
               {catalog.length === 0 && (
@@ -310,7 +320,7 @@ export function PedidoDetail({ orderId }: { orderId: string }) {
           </fieldset>
 
           <div className="flex items-center justify-between border-t border-zinc-100 pt-3 dark:border-zinc-800">
-            <span className="text-sm text-zinc-500 tabular-nums dark:text-zinc-400">{selected.size} licencia(s)</span>
+            <span className="text-sm text-zinc-500 tabular-nums dark:text-zinc-400">{selected.size} {selected.size === 1 ? 'licencia' : 'licencias'}</span>
             <span className="font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">{euros(total)}</span>
           </div>
 

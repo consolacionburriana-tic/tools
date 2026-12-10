@@ -23,6 +23,7 @@ import { ESPEC, ORDEN_ARCHIVOS, serializarArchivo, type ArchivoAsm } from '@/lib
 import type { ProyectoAsm } from '@/lib/autoasm-construir';
 import { descargarZip, nombreZip } from '@/components/autoasm/descargas';
 import { num } from '@/components/autoasm/paleta';
+import { plural } from '@/lib/texto';
 
 interface EntregaApi {
   id: string;
@@ -191,7 +192,7 @@ export function PanelEntrega({
       setPendiente(null);
       void cargar();
       haptic.success();
-      toast.success(`Subidos ${datos.subidos.length} ficheros a ${datos.destino}.`);
+      toast.success(`Subido${datos.subidos.length === 1 ? '' : 's'} ${plural(datos.subidos.length, 'fichero', 'ficheros')} a ${datos.destino}.`);
     } catch (error) {
       console.error('AUTOASM: error subiendo por FTP', error);
       toast.error(error instanceof Error ? error.message : 'No se ha podido subir.');
@@ -335,7 +336,7 @@ export function Plegable({
         {icono}
       </span>
       <span className="min-w-0 flex-1 text-sm font-semibold text-zinc-900 dark:text-zinc-100">{titulo}</span>
-      <span className="min-w-0 truncate text-right text-sm text-zinc-500 dark:text-zinc-400">{resumen}</span>
+      <span className="min-w-0 text-right text-sm break-words text-zinc-500 dark:text-zinc-400">{resumen}</span>
       <ChevronDown aria-hidden className={cn('h-4 w-4 shrink-0 text-zinc-500 transition-transform', abierto && 'rotate-180')} />
     </button>
   );
@@ -406,19 +407,19 @@ function FormularioFtp({
               </Selector>
             </Campo>
             <Campo etiqueta="Servidor" id="ftp-host">
-              <Input id="ftp-host" name="host" required defaultValue={config?.host ?? ''} placeholder="ftp.escuela.com" />
+              <Input id="ftp-host" name="host" required defaultValue={config?.host ?? ''} placeholder="ftp.escuela.com" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
             </Campo>
             <Campo etiqueta="Puerto" id="ftp-puerto" ayuda="Vacío = el de siempre.">
-              <Input id="ftp-puerto" name="puerto" type="number" min={1} max={65535} defaultValue={config?.puerto ?? ''} />
+              <Input id="ftp-puerto" name="puerto" type="number" inputMode="numeric" min={1} max={65535} defaultValue={config?.puerto ?? ''} />
             </Campo>
             <Campo etiqueta="Usuario" id="ftp-usuario">
-              <Input id="ftp-usuario" name="usuario" required defaultValue={config?.usuario ?? ''} autoCapitalize="none" />
+              <Input id="ftp-usuario" name="usuario" required defaultValue={config?.usuario ?? ''} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" />
             </Campo>
             <Campo etiqueta="Contraseña" id="ftp-password" ayuda={config ? 'Vacía = no la cambies.' : undefined}>
               <Input id="ftp-password" name="password" type="password" autoComplete="new-password" required={!config} />
             </Campo>
             <Campo etiqueta="Carpeta remota" id="ftp-ruta">
-              <Input id="ftp-ruta" name="ruta" defaultValue={config?.ruta ?? '/'} />
+              <Input id="ftp-ruta" name="ruta" defaultValue={config?.ruta ?? '/'} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
             </Campo>
           </div>
           <p className="flex items-start gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">

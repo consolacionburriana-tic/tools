@@ -9,6 +9,7 @@ import { Aviso } from '@/components/ui/aviso';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Cifra, Cifras } from '@/components/ui/cifra';
 import { useConfirmar } from '@/components/ui/confirmar';
+import { Etiqueta } from '@/components/ui/etiqueta';
 import { SkeletonKpis } from '@/components/ui/skeleton';
 
 type Estado = EstadoAccesos;
@@ -46,7 +47,9 @@ export function AccesosPanel({ inicial, diasValidez }: { inicial: Estado; diasVa
       const d = await r.json();
       if (!r.ok) throw new Error(d.error);
       haptic.success();
-      toast.success(`${d.nuevos} enlaces nuevos · ${d.reutilizados} reutilizados`);
+      toast.success(
+        `${d.nuevos} ${d.nuevos === 1 ? 'enlace nuevo' : 'enlaces nuevos'} · ${d.reutilizados} ${d.reutilizados === 1 ? 'reutilizado' : 'reutilizados'}`,
+      );
       await cargar();
     } catch (e) {
       haptic.warning();
@@ -73,7 +76,7 @@ export function AccesosPanel({ inicial, diasValidez }: { inicial: Estado; diasVa
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error);
-      toast.success(`${d.revocados} enlaces anulados`);
+      toast.success(`${d.revocados} ${d.revocados === 1 ? 'enlace anulado' : 'enlaces anulados'}`);
       await cargar();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'No se pudieron anular');
@@ -130,7 +133,7 @@ export function AccesosPanel({ inicial, diasValidez }: { inicial: Estado; diasVa
           </p>
 
           {estado.alumnosSinCorreo.length > 0 && (
-            <Aviso tono="aviso" titulo={`${estado.alumnosSinCorreo.length} alumnos sin correo de tutor en Educamos`}>
+            <Aviso tono="aviso" titulo={`${estado.alumnosSinCorreo.length} ${estado.alumnosSinCorreo.length === 1 ? 'alumno' : 'alumnos'} sin correo de tutor en Educamos`}>
               <p>
                 Estas familias no reciben enlace: hay que avisarlas por otra vía (o completar su correo en Educamos y
                 volver a sincronizar).
@@ -147,8 +150,11 @@ export function AccesosPanel({ inicial, diasValidez }: { inicial: Estado; diasVa
 
           {estado.alumnosSinEnlaceCentral > 0 && (
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              {estado.alumnosSinEnlaceCentral} alumnos de la campaña no están enlazados a la BBDD central: sin enlace a
-              `edu_students` no se les puede localizar el tutor (se arregla sincronizando alumnos).
+              {estado.alumnosSinEnlaceCentral === 1
+                ? '1 alumno de la campaña no está enlazado'
+                : `${estado.alumnosSinEnlaceCentral} alumnos de la campaña no están enlazados`}{' '}
+              a la BBDD central: sin enlace a <Etiqueta mono>edu_students</Etiqueta> no se les puede localizar el tutor (se
+              arregla sincronizando alumnos).
             </p>
           )}
 

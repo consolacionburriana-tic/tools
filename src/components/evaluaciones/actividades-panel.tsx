@@ -3,14 +3,17 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Archive, CalendarDays, Check, ChevronDown, ChevronUp, Copy, Loader2, MapPin, Plus } from 'lucide-react';
+import { Archive, CalendarDays, Check, ChevronDown, ChevronUp, Copy, MapPin, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
-import { AUDIENCIAS, CATEGORIAS, type Categoria } from '@/lib/evaluaciones';
+import { AUDIENCIAS, CATEGORIAS, plural, type Categoria } from '@/lib/evaluaciones';
 import { ColorDotButton } from '@/components/evaluaciones/color-picker';
 import { Filtro, Filtros } from '@/components/ui/filtro';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { Vacio } from '@/components/ui/vacio';
+import { IconoAudiencia, IconoCategoria } from '@/components/evaluaciones/ui';
 
 const GRACIA_BORRADO_MS = 4500;
 
@@ -184,21 +187,25 @@ export function ActividadesPanel({ academicYear, academicYearAnterior, actividad
           onChange={(e) => setNueva(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && void crear()}
           placeholder={`Nueva actividad de ${academicYear}…`}
+          aria-label="Nombre de la nueva actividad"
+          autoCapitalize="sentences"
+          enterKeyHint="done"
         />
-        <button
+        <Button
           type="button"
-          disabled={busy || nueva.trim().length < 2}
+          size="icon"
+          aria-label="Crear la actividad"
+          disabled={nueva.trim().length < 2}
+          cargando={busy}
           onClick={() => void crear()}
-          className="shrink-0 rounded-xl bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          className="shrink-0"
         >
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-        </button>
+          <Plus aria-hidden />
+        </Button>
       </div>
 
       {visibles.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900">
-          No hay actividades{filtro ? ' de este tipo' : ''} en {academicYear}.
-        </p>
+        <Vacio titulo={`No hay actividades${filtro ? ' de este tipo' : ''} en ${academicYear}`} />
       ) : (
         visibles.map((a) => (
           <div key={a.id} className="rounded-2xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] ring-1 ring-zinc-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
@@ -222,7 +229,7 @@ export function ActividadesPanel({ academicYear, academicYearAnterior, actividad
                   <span onClick={(e) => e.stopPropagation()} className="inline-flex">
                     <ColorDotButton color={a.color} onChange={(c) => void patch(a.id, { color: c })} />
                   </span>
-                  {a.nombre}
+                  <span className="min-w-0 break-words">{a.nombre}</span>
                   <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${COLOR_CATEGORIA[a.categoria] ?? ''}`}>
                     {CATEGORIAS.find((c) => c.value === a.categoria)?.label ?? a.categoria}
                   </span>
@@ -244,8 +251,10 @@ export function ActividadesPanel({ academicYear, academicYearAnterior, actividad
                     <span>sin evaluación todavía</span>
                   ) : (
                     a.formularios.map((f) => (
-                      <span key={f.id}>
-                        {AUDIENCIAS.find((x) => x.value === f.audiencia)?.emoji} {f.respuestas} resp.
+                      <span key={f.id} className="inline-flex items-center gap-1">
+                        <IconoAudiencia audiencia={f.audiencia} className="h-3.5 w-3.5" />
+                        <span className="sr-only">{AUDIENCIAS.find((x) => x.value === f.audiencia)?.label}:</span>
+                        {plural(f.respuestas, 'respuesta', 'respuestas')}
                       </span>
                     ))
                   )}
@@ -258,16 +267,19 @@ export function ActividadesPanel({ academicYear, academicYearAnterior, actividad
               <div className="space-y-3 border-t border-zinc-100 p-4 dark:border-zinc-800">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-zinc-400">Fecha</label>
+                    <label htmlFor={`act-${a.id}-fecha`} className="mb-1 block text-xs font-semibold tracking-wide text-zinc-500 uppercase">Fecha</label>
                     <Input
+                      id={`act-${a.id}-fecha`}
                       type="date"
                       defaultValue={a.fecha ?? ''}
                       onBlur={(e) => e.target.value !== (a.fecha ?? '') && void patch(a.id, { fecha: e.target.value || null })}
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-zinc-400">Lugar</label>
+                    <label htmlFor={`act-${a.id}-lugar`} className="mb-1 block text-xs font-semibold tracking-wide text-zinc-500 uppercase">Lugar</label>
                     <Input
+                      id={`act-${a.id}-lugar`}
+                      autoCapitalize="sentences"
                       defaultValue={a.lugar ?? ''}
                       onBlur={(e) => e.target.value !== (a.lugar ?? '') && void patch(a.id, { lugar: e.target.value || null })}
                     />
@@ -275,10 +287,11 @@ export function ActividadesPanel({ academicYear, academicYearAnterior, actividad
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                  <label htmlFor={`act-${a.id}-objetivo`} className="mb-1 block text-xs font-semibold tracking-wide text-zinc-500 uppercase">
                     Objetivo · lo que ve el profesorado
                   </label>
                   <Textarea
+                    id={`act-${a.id}-objetivo`}
                     defaultValue={a.objetivo ?? ''}
                     rows={2}
                     placeholder="Dinámicas en las que trabajamos la carta del Papa sobre la educación."
@@ -286,10 +299,11 @@ export function ActividadesPanel({ academicYear, academicYearAnterior, actividad
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                  <label htmlFor={`act-${a.id}-resumen`} className="mb-1 block text-xs font-semibold tracking-wide text-zinc-500 uppercase">
                     Resumen · la versión para el alumnado
                   </label>
                   <Textarea
+                    id={`act-${a.id}-resumen`}
                     defaultValue={a.resumen ?? ''}
                     rows={2}
                     placeholder="Celebración de la ceniza en la capilla."
@@ -297,22 +311,18 @@ export function ActividadesPanel({ academicYear, academicYearAnterior, actividad
                   />
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
+                <Filtros etiqueta={`Tipo de ${a.nombre}`}>
                   {CATEGORIAS.map((c) => (
-                    <button
+                    <Filtro
                       key={c.value}
-                      type="button"
+                      activo={a.categoria === c.value}
                       onClick={() => void patch(a.id, { categoria: c.value })}
-                      className={`rounded-full px-3 py-1.5 text-xs font-medium ${
-                        a.categoria === c.value
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300'
-                      }`}
+                      icono={<IconoCategoria categoria={c.value} />}
                     >
-                      {c.emoji} {c.label}
-                    </button>
+                      {c.label}
+                    </Filtro>
                   ))}
-                </div>
+                </Filtros>
 
                 {a.formularios.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 border-t border-zinc-100 pt-3 dark:border-zinc-800">
@@ -320,21 +330,17 @@ export function ActividadesPanel({ academicYear, academicYearAnterior, actividad
                       <Link
                         key={f.id}
                         href={`/gestion/evaluaciones/${f.id}/resultados`}
-                        className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-300"
+                        className="inline-flex min-h-10 max-w-full items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-medium break-words text-blue-700 hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-300"
                       >
-                        {AUDIENCIAS.find((x) => x.value === f.audiencia)?.emoji} {f.titulo} · {f.respuestas} resp.
+                        <IconoAudiencia audiencia={f.audiencia} className="h-3.5 w-3.5 shrink-0" /> {f.titulo} · {plural(f.respuestas, 'respuesta', 'respuestas')}
                       </Link>
                     ))}
                   </div>
                 )}
 
-                <button
-                  type="button"
-                  onClick={() => archivarConDeshacer(a)}
-                  className="inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-rose-600"
-                >
-                  <Archive className="h-3.5 w-3.5" /> Archivar
-                </button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => archivarConDeshacer(a)} className="-ml-2 text-zinc-600 hover:text-rose-600">
+                  <Archive aria-hidden /> Archivar
+                </Button>
               </div>
             )}
           </div>
@@ -356,7 +362,7 @@ export function ActividadesPanel({ academicYear, academicYearAnterior, actividad
                   type="button"
                   disabled={busy}
                   onClick={() => void copiar(a.id, a.nombre)}
-                  className="inline-flex items-center gap-1 rounded-full border border-zinc-300 px-3 py-1.5 text-sm text-zinc-500 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50 dark:border-zinc-600"
+                  className="inline-flex min-h-10 max-w-full items-center gap-1 rounded-full border border-zinc-300 px-3 py-1.5 text-left text-sm break-words text-zinc-500 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50 dark:border-zinc-600"
                 >
                   <Copy className="h-3.5 w-3.5" /> {a.nombre}
                 </button>
@@ -365,7 +371,7 @@ export function ActividadesPanel({ academicYear, academicYearAnterior, actividad
         </div>
       )}
 
-      <p className="flex items-center gap-1.5 text-xs text-zinc-400">
+      <p className="flex items-center gap-1.5 text-xs text-zinc-500">
         <Check className="h-3.5 w-3.5" /> Los cambios se guardan al salir de cada campo.
       </p>
     </div>

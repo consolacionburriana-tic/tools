@@ -14,6 +14,7 @@ import { ETAPA_LABEL, ETAPAS, ETAPAS_VISIBLES, etapaDeCurso, type Etapa } from '
 import type { ProfeItem } from '@/lib/profes';
 import { type CambioPromocion, type ClaseConTutoresUI, planPromocion, resumenPlan } from '@/lib/tutorias';
 import { RepartoAlumnos } from '@/components/profes/reparto-alumnos';
+import { plural } from '@/lib/texto';
 
 export type ClaseConTutoresProp = ClaseConTutoresUI;
 
@@ -204,10 +205,10 @@ export function TutoriasPanel({ clases: inicial, profes }: { clases: ClaseConTut
                 size="sm"
                 cargando={enMarcha}
                 onClick={() =>
-                  void accion({ accion: 'promocionar' }, (r) => `${r.movidas} tutorías movidas, ${r.liberadas} liberadas`)
+                  void accion({ accion: 'promocionar' }, (r) => `${plural(r.movidas, 'tutoría movida', 'tutorías movidas')}, ${plural(r.liberadas, 'liberada', 'liberadas')}`)
                 }
               >
-                {!enMarcha && <ArrowRight aria-hidden />}
+                <ArrowRight aria-hidden />
                 Aplicar promoción
               </Button>
               <Button variant="ghost" size="sm" onClick={() => setPrevia(null)}>
@@ -224,15 +225,15 @@ export function TutoriasPanel({ clases: inicial, profes }: { clases: ClaseConTut
         onCerrar={() => setLimpiando(null)}
         titulo={
           limpiando === 'todas' || limpiando === null
-            ? `¿Borrar las ${aLimpiar} tutorías del centro?`
-            : `¿Borrar las ${aLimpiar} tutorías de ${ETAPA_LABEL[limpiando].toLowerCase()}?`
+            ? `¿Borrar ${aLimpiar === 1 ? 'la única tutoría' : `las ${aLimpiar} tutorías`} del centro?`
+            : `¿Borrar ${aLimpiar === 1 ? 'la única tutoría' : `las ${aLimpiar} tutorías`} de ${ETAPA_LABEL[limpiando].toLowerCase()}?`
         }
         descripcion="Se borran en el curso académico en vigor. El formulario del ABC usa las tutorías para sugerir a quién avisar, así que se quedará sin sugerencias hasta que se reasignen."
-        boton={`Borrar ${aLimpiar} tutorías`}
+        boton={`Borrar ${plural(aLimpiar, 'tutoría', 'tutorías')}`}
         onConfirmar={() =>
           accion(
             { accion: 'limpiar', etapa: limpiando === 'todas' ? null : limpiando },
-            (r) => `${r.borradas} tutorías borradas`,
+            (r) => plural(r.borradas, 'tutoría borrada', 'tutorías borradas'),
           )
         }
       />
@@ -271,7 +272,7 @@ export function TutoriasPanel({ clases: inicial, profes }: { clases: ClaseConTut
                     {c.tutores.length === 0 && <li className="text-sm text-zinc-500 dark:text-zinc-400">Sin tutor asignado</li>}
                     {c.tutores.map((t) => (
                       <li key={t.id} className="flex min-h-10 flex-wrap items-center justify-between gap-2">
-                        <span className="min-w-0 truncate text-sm font-medium text-zinc-800 dark:text-zinc-100">{t.nombre}</span>
+                        <span className="min-w-0 text-sm font-medium break-words text-zinc-800 dark:text-zinc-100">{t.nombre}</span>
                         <ConfirmarEnLinea
                           etiqueta="Quitar"
                           confirmar="Sí, quitar"
@@ -295,6 +296,7 @@ export function TutoriasPanel({ clases: inicial, profes }: { clases: ClaseConTut
                         <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
                         <Input
                           autoFocus
+                          buscar
                           value={busqueda}
                           onChange={(e) => setBusqueda(e.target.value)}
                           placeholder="Buscar profe…"

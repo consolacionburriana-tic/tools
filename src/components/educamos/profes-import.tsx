@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
+import { plural } from '@/lib/texto';
 import { FileDropzone } from '@/components/educamos/file-dropzone';
 import { Button } from '@/components/ui/button';
 
@@ -20,9 +21,9 @@ interface Resumen {
 function textoCoberturasBaja(s: Resumen['sustituciones']): string | null {
   if (!s) return null;
   const partes = [
-    s.nuevas > 0 ? `${s.nuevas} cobertura(s) por baja nueva(s)` : null,
+    s.nuevas > 0 ? plural(s.nuevas, 'cobertura por baja nueva', 'coberturas por baja nuevas') : null,
     s.actualizadas > 0 ? `${s.actualizadas} con fechas cambiadas` : null,
-    s.apagadas > 0 ? `${s.apagadas} apagada(s) (Educamos ya no las marca)` : null,
+    s.apagadas > 0 ? `${plural(s.apagadas, 'apagada', 'apagadas')} (Educamos ya no las marca)` : null,
   ].filter(Boolean);
   return partes.length > 0 ? partes.join(' · ') : null;
 }
@@ -85,13 +86,14 @@ export function ProfesImport() {
       {previa && file && (
         <div className="space-y-2 rounded-xl bg-zinc-50 p-3 text-sm dark:bg-zinc-800/60">
           <p className="text-zinc-700 dark:text-zinc-200">
-            {previa.altas} altas · {previa.cambios} cambios · {previa.sinCambios} sin cambios · {previa.bajas} con baja
+            {plural(previa.altas, 'alta', 'altas')} · {plural(previa.cambios, 'cambio', 'cambios')} · {previa.sinCambios} sin cambios ·{' '}
+            {previa.bajas} con baja
           </p>
           {textoCoberturasBaja(previa.sustituciones) && (
             <p className="text-zinc-700 dark:text-zinc-200">Coberturas por baja: {textoCoberturasBaja(previa.sustituciones)}</p>
           )}
           {previa.errores.length > 0 && (
-            <ul className="list-inside list-disc text-xs text-amber-700 dark:text-amber-300">
+            <ul className="list-inside list-disc text-xs text-amber-700 wrap-anywhere dark:text-amber-300">
               {previa.errores.slice(0, 5).map((e, i) => (
                 <li key={i}>{e}</li>
               ))}
@@ -105,7 +107,8 @@ export function ProfesImport() {
 
       {aplicado && (
         <p className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
-          <Check className="h-4 w-4" /> {aplicado.altas} altas · {aplicado.cambios} cambios · {aplicado.bajas} con baja
+          <Check className="h-4 w-4 shrink-0" aria-hidden /> {plural(aplicado.altas, 'alta', 'altas')} · {plural(aplicado.cambios, 'cambio', 'cambios')} ·{' '}
+          {aplicado.bajas} con baja
           {textoCoberturasBaja(aplicado.sustituciones) ? ` · ${textoCoberturasBaja(aplicado.sustituciones)}` : ''}
         </p>
       )}

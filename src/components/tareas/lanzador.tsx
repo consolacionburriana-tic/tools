@@ -104,15 +104,16 @@ export function LanzadorTareas({
           <motion.button
             key="boton"
             type="button"
-            initial={{ opacity: 0, scale: 0.8 }}
+            initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
             onClick={() => {
               haptic.tap();
               setAbierto(true);
             }}
             aria-label={gestiona ? 'Apuntar un fallito o una idea' : 'Apuntar un fallito o una sugerencia'}
-            className="fixed right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white/80 text-zinc-500 opacity-60 shadow-sm backdrop-blur transition-opacity hover:text-blue-600 hover:opacity-100 focus-visible:opacity-100 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-400 dark:hover:text-blue-400 print:hidden"
+            className="fixed right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex size-11 items-center justify-center rounded-full border border-zinc-200 bg-white/80 text-zinc-500 opacity-60 shadow-sm backdrop-blur transition-opacity hover:text-blue-600 hover:opacity-100 focus-visible:opacity-100 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-400 dark:hover:text-blue-400 print:hidden"
           >
             <ListTodo className="h-[18px] w-[18px]" />
             {gestiona && fallosAbiertos.length > 0 && (
@@ -203,7 +204,7 @@ export function LanzadorTareas({
                           </button>
                         ) : null}
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm leading-snug text-zinc-800 dark:text-zinc-200">{t.titulo}</p>
+                          <p className="text-sm leading-snug wrap-anywhere text-zinc-800 dark:text-zinc-200">{t.titulo}</p>
                           <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                             {t.tipo === 'modulo' ? 'Sugerencia' : etiquetaModulo(t.modulo)}
                           </p>

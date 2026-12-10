@@ -90,7 +90,7 @@ export function HomeLanding({
 }) {
   const vacia = accesos.length === 0;
   return (
-    <div className="relative min-h-screen overflow-hidden bg-zinc-50 dark:bg-zinc-950">
+    <div className="relative min-h-dvh overflow-hidden bg-zinc-50 dark:bg-zinc-950">
       {sesion?.claustro && (
         <div className="relative z-20 border-b border-blue-200 bg-blue-50/90 backdrop-blur dark:border-blue-900/60 dark:bg-blue-500/10">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-2.5 text-sm text-blue-900 dark:text-blue-100">
@@ -117,7 +117,7 @@ export function HomeLanding({
         transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
       />
 
-      <main className="relative z-10 mx-auto flex min-h-screen w-full max-w-md flex-col items-center justify-center px-5 py-12">
+      <main className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center px-5 py-12">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}

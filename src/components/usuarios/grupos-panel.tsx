@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
 import { MODULE_LABELS, MODULOS_DE_GRUPO, MODULOS_SENSIBLES, moduloDesactivado, type Module } from '@/lib/permissions';
 import { Button } from '@/components/ui/button';
+import { Filtro, Filtros } from '@/components/ui/filtro';
 import { Input } from '@/components/ui/input';
 import { ConfirmarEnLinea } from '@/components/ui/confirmar';
 import { Tarjeta, TarjetaCabecera } from '@/components/ui/tarjeta';
@@ -87,7 +88,7 @@ export function GruposPanel({
           void crear();
         }}
       >
-        <Input value={nuevo} onChange={(e) => setNuevo(e.target.value)} placeholder="Nombre del grupo nuevo" aria-label="Nombre del grupo nuevo" maxLength={60} />
+        <Input value={nuevo} onChange={(e) => setNuevo(e.target.value)} placeholder="Nombre del grupo nuevo" aria-label="Nombre del grupo nuevo" maxLength={60} enterKeyHint="done" />
         <Button type="submit" variant="outline" disabled={creando || !nuevo.trim()}>
           {creando ? <Loader2 aria-hidden className="animate-spin" /> : <Plus aria-hidden />} Crear grupo
         </Button>
@@ -188,8 +189,12 @@ function GrupoTarjeta({ grupo, setGrupos, personas }: { grupo: GrupoVista; setGr
               icono={<Trash2 aria-hidden />}
               pregunta={
                 <>
-                  ¿Borrar el grupo {grupo.nombre}? Sus {grupo.miembros.length} personas pierden los módulos que les daba (lo
-                  de su rol y lo dado a mano se queda).
+                  ¿Borrar el grupo {grupo.nombre}?{' '}
+                  {grupo.miembros.length === 0
+                    ? 'No tiene a nadie dentro.'
+                    : grupo.miembros.length === 1
+                      ? 'La persona que está dentro pierde los módulos que le daba (lo de su rol y lo dado a mano se queda).'
+                      : `Sus ${grupo.miembros.length} personas pierden los módulos que les daba (lo de su rol y lo dado a mano se queda).`}
                 </>
               }
               confirmar="Sí, borrar el grupo"
@@ -201,28 +206,19 @@ function GrupoTarjeta({ grupo, setGrupos, personas }: { grupo: GrupoVista; setGr
       <div className="space-y-4 px-4 py-3">
         <div>
           <h3 className="mb-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">Módulos que da</h3>
-          <div className="flex flex-wrap gap-1.5">
-            {visibles.map((m) => {
-              const activo = grupo.modulos.includes(m);
-              return (
-                <button
-                  key={m}
-                  type="button"
-                  disabled={guardando}
-                  onClick={() => void alternarModulo(m)}
-                  aria-pressed={activo}
-                  className={`inline-flex h-10 items-center gap-1 rounded-lg px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60 ${
-                    activo
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700'
-                  }`}
-                >
-                  {MODULOS_SENSIBLES.includes(m) && <ShieldAlert aria-label="Con cuidado" className="h-3.5 w-3.5" />}
-                  {MODULE_LABELS[m]}
-                </button>
-              );
-            })}
-          </div>
+          <Filtros etiqueta="Módulos que da" className="gap-1.5">
+            {visibles.map((m) => (
+              <Filtro
+                key={m}
+                activo={grupo.modulos.includes(m)}
+                disabled={guardando}
+                onClick={() => void alternarModulo(m)}
+                icono={MODULOS_SENSIBLES.includes(m) ? <ShieldAlert aria-label="Con cuidado" /> : undefined}
+              >
+                {MODULE_LABELS[m]}
+              </Filtro>
+            ))}
+          </Filtros>
         </div>
 
         <div>
@@ -237,15 +233,17 @@ function GrupoTarjeta({ grupo, setGrupos, personas }: { grupo: GrupoVista; setGr
                 .map(({ email, nombre }) => (
                   <li
                     key={email}
-                    className="inline-flex h-10 items-center gap-1 rounded-full bg-zinc-100 pl-3.5 text-sm text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
+                    className="inline-flex min-h-10 max-w-full items-center gap-1 rounded-full bg-zinc-100 pl-3.5 text-sm text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
                   >
-                    <span title={email}>{nombre ?? email}</span>
+                    <span title={email} className="min-w-0 wrap-anywhere">
+                      {nombre ?? email}
+                    </span>
                     <button
                       type="button"
                       disabled={guardando}
                       onClick={() => void miembro(email, false)}
                       aria-label={`Sacar a ${nombre ?? email} del grupo`}
-                      className="inline-flex size-10 items-center justify-center rounded-full text-zinc-500 outline-none hover:text-red-600 focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-zinc-400 dark:hover:text-red-300"
+                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-zinc-500 outline-none hover:text-red-600 focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-zinc-400 dark:hover:text-red-300"
                     >
                       <X aria-hidden className="h-4 w-4" />
                     </button>
@@ -256,6 +254,7 @@ function GrupoTarjeta({ grupo, setGrupos, personas }: { grupo: GrupoVista; setGr
           <div className="relative">
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <Input
+              buscar
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Añadir a alguien: busca por nombre o correo…"
@@ -274,6 +273,7 @@ function GrupoTarjeta({ grupo, setGrupos, personas }: { grupo: GrupoVista; setGr
                       type="button"
                       variant="suave"
                       size="sm"
+                      partir
                       disabled={guardando}
                       onClick={() => {
                         void miembro(p.email, true);

@@ -53,9 +53,24 @@ export interface OpcionSegmentado<T extends string> {
   icono?: React.ReactNode;
   /** Un número al lado (cuántos hay en esa vista). */
   cuenta?: number;
+  /**
+   * La cuenta es algo pendiente (alumnos sin informar…): va en una pastilla ámbar y dice qué
+   * es (`aviso: 'sin informar'`) al lector de pantalla y al pasar el ratón.
+   */
+  aviso?: string;
 }
 
-function Cuenta({ n }: { n: number }) {
+function Cuenta({ n, aviso }: { n: number; aviso?: string }) {
+  if (aviso)
+    return (
+      <span
+        title={`${n} ${aviso}`}
+        className="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-amber-900 dark:bg-amber-500/20 dark:text-amber-200"
+      >
+        {n}
+        <span className="sr-only"> {aviso}</span>
+      </span>
+    );
   return <span className="font-mono text-xs tabular-nums opacity-70">{n}</span>;
 }
 
@@ -85,6 +100,19 @@ export function Segmentado<T extends string>({
   className?: string;
 }) {
   const difuminado = useDifuminado<HTMLDivElement>();
+  // Si la pista se desplaza, la opción elegida siempre a la vista (también al llegar con ella ya
+  // elegida desde la URL).
+  const pista = difuminado.ref;
+  useEffect(() => {
+    const el = pista.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    const caja = pista.current;
+    if (!el || !caja || caja.scrollWidth <= caja.clientWidth) return;
+    const izq = el.getBoundingClientRect().left - caja.getBoundingClientRect().left + caja.scrollLeft;
+    if (izq < caja.scrollLeft || izq + el.offsetWidth > caja.scrollLeft + caja.clientWidth) {
+      const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      caja.scrollTo({ left: izq - (caja.clientWidth - el.offsetWidth) / 2, behavior: suave ? 'smooth' : 'auto' });
+    }
+  }, [valor, pista]);
   return (
     <div role="group" aria-label={etiqueta} {...difuminado} className={cn(PISTA, lleno ? 'flex w-full' : 'inline-flex', className)}>
       {opciones.map((o) => {
@@ -103,7 +131,7 @@ export function Segmentado<T extends string>({
           >
             {o.icono}
             {o.etiqueta}
-            {o.cuenta !== undefined && <Cuenta n={o.cuenta} />}
+            {o.cuenta !== undefined && <Cuenta n={o.cuenta} aviso={o.aviso} />}
           </button>
         );
       })}

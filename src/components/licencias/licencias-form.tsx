@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { BookOpen, CalendarClock, Check, ChevronLeft, Info, Languages, Link2, Loader2, TriangleAlert } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { BookOpen, CalendarClock, Check, ChevronLeft, ChevronRight, CircleX, Info, Languages, Link2, Loader2, TriangleAlert, type LucideIcon } from 'lucide-react';
 import {
   type Candidate,
   type CatalogBook,
@@ -13,6 +13,8 @@ import {
 import { stepAnim } from '@/lib/motion';
 import { haptic } from '@/lib/haptics';
 import { COLEGIO } from '@/lib/colegio';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 interface Pack {
   name: string;
@@ -58,7 +60,7 @@ function Back({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+      className="-ml-2 inline-flex min-h-10 items-center gap-1 rounded-lg px-2 text-sm text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
     >
       <ChevronLeft className="h-4 w-4" /> Atrás
     </button>
@@ -92,9 +94,9 @@ function BookCard({ book, on, onToggle }: { book: CatalogBook; on: boolean; onTo
       >
         {on && <Check className="h-3.5 w-3.5" />}
       </span>
-      <span className="flex-1">
-        <span className="flex items-center gap-2">
-          <span className="font-medium text-zinc-900 dark:text-zinc-100">{book.asignatura}</span>
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-medium break-words text-zinc-900 dark:text-zinc-100">{book.asignatura}</span>
           {opt && (
             <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
               Optativa
@@ -106,18 +108,32 @@ function BookCard({ book, on, onToggle }: { book: CatalogBook; on: boolean; onTo
             </span>
           )}
         </span>
-        <span className="block text-xs text-zinc-400">
+        <span className="block text-xs break-words text-zinc-500">
           {book.editorial}
           {book.nombreLibro ? ` · ${book.nombreLibro}` : ''}
         </span>
       </span>
-      <span className="font-semibold text-zinc-700 dark:text-zinc-200">{euros(parseFloat(book.precio || '0'))}</span>
+      <span className="shrink-0 font-semibold whitespace-nowrap text-zinc-700 tabular-nums dark:text-zinc-200">
+        {euros(parseFloat(book.precio || '0'))}
+      </span>
     </button>
+  );
+}
+
+/** Una línea de las notas del catálogo, con su icono de lucide delante (antes eran emojis). */
+function Punto({ icono: Icono, children }: { icono: LucideIcon; children: React.ReactNode }) {
+  return (
+    <p className="flex gap-2">
+      <Icono aria-hidden className="mt-0.5 size-4 shrink-0 opacity-70" />
+      <span className="min-w-0">{children}</span>
+    </p>
   );
 }
 
 export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenAcceso = null }: Props) {
   const [step, setStep] = useState<Step>('identify');
+  // «Reducir movimiento» del sistema: la celebración final sale ya quieta.
+  const quieto = useReducedMotion();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -305,7 +321,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
       setStep('done');
     } catch {
       haptic.warning();
-      setError(`No se pudo registrar el pedido. Inténtalo de nuevo y si continua contacta con ${COLEGIO.correoLicencias}`);
+      setError(`No se pudo registrar el pedido. Inténtalo de nuevo y, si continúa, escribe a con ${COLEGIO.correoLicencias}`);
     } finally {
       setLoading(false);
     }
@@ -378,18 +394,21 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                 </div>
               ) : (
                 <>
-                  <label className="mt-5 mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                  <label htmlFor="lic-identificador" className="mt-5 mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                     DNI/NIE de la madre, padre o tutor legal — o NIA del alumno/a
                   </label>
-                  <input
+                  {/* DNI/NIE con su letra: el teclado ya sale en mayúsculas y sin autocorrector, que
+                      en el iPhone «corregía» el NIA a una palabra. */}
+                  <Input
+                    id="lic-identificador"
                     value={identificador}
                     onChange={(e) => setIdentificador(e.target.value)}
                     placeholder="12345678A"
-                    autoComplete="off"
-                    inputMode="text"
-                    className="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 px-4 py-3 text-zinc-900 dark:text-zinc-100 tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    buscar
+                    autoCapitalize="characters"
+                    className="h-12 px-4 tracking-wide"
                   />
-                  <p className="mt-2 text-xs text-zinc-400">
+                  <p className="mt-2 text-xs text-zinc-500">
                     El NIA es el número de identificación del alumno, sale en el boletín de notas y en Educamos.
                     Con el DNI del familiar deberías poder identificar al alumno, si no es posible, contacta con
                     nosotros.
@@ -399,7 +418,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
 
               <div className="mt-3 min-h-[1.25rem]">
                 {searching && (
-                  <p className="flex items-center gap-2 text-sm text-zinc-400">
+                  <p className="flex items-center gap-2 text-sm text-zinc-500">
                     <Loader2 className="h-4 w-4 animate-spin" /> {token ? 'Entrando…' : 'Buscando…'}
                   </p>
                 )}
@@ -413,7 +432,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
 
               {candidates.length > 0 && (
                 <div className="mt-1 space-y-2">
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-zinc-500">
                     {candidates.length > 1 ? 'Selecciona a tu hijo/a' : 'Confirma al alumno/a'} (nombre abreviado por privacidad):
                   </p>
                   {candidates.map((c) => (
@@ -422,37 +441,37 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                       type="button"
                       onClick={() => elegirAlumno(c)}
                       disabled={loading}
-                      className="flex w-full items-center justify-between rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 px-4 py-3 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer disabled:opacity-50"
+                      className="flex w-full items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 px-4 py-3 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer disabled:opacity-50"
                     >
-                      <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                      <span className="min-w-0 font-semibold break-words text-zinc-900 dark:text-zinc-100">
                         {c.maskedName}
-                        <span className="ml-2 text-xs font-normal text-zinc-400">{cursoLabel(c.cursoLabel)}</span>
+                        <span className="ml-2 inline-block text-xs font-normal text-zinc-500">{cursoLabel(c.cursoLabel)}</span>
                       </span>
                       {loading ? (
-                        <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+                        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-zinc-400" />
                       ) : (
-                        <ChevronLeft className="h-4 w-4 rotate-180 text-zinc-400" />
+                        <ChevronLeft className="h-4 w-4 shrink-0 rotate-180 text-zinc-400" />
                       )}
                     </button>
                   ))}
                 </div>
               )}
 
-              {error && <p className="mt-4 text-sm text-red-600 dark:text-red-400">{error}</p>}
+              {error && <p className="mt-4 text-sm wrap-anywhere text-red-600 dark:text-red-400">{error}</p>}
 
               {token && (
                 <button
                   type="button"
                   onClick={entrarConDocumento}
-                  className="mt-4 text-xs text-zinc-400 underline hover:text-zinc-600 dark:hover:text-zinc-300 cursor-pointer"
+                  className="mt-2 inline-flex min-h-10 items-center text-left text-xs text-zinc-500 underline hover:text-zinc-600 dark:hover:text-zinc-300 cursor-pointer"
                 >
                   ¿Falta algún hijo/a? Entrar con DNI/NIE o NIA
                 </button>
               )}
 
-              <p className="mt-6 text-xs text-zinc-400">
+              <p className="mt-6 text-xs text-zinc-500">
                 ¿Dudas o algún error? Escríbenos a{' '}
-                <a href={`mailto:${COLEGIO.correoTic}`} className="underline hover:text-zinc-600 dark:hover:text-zinc-300">
+                <a href={`mailto:${COLEGIO.correoLicencias}`} className="wrap-anywhere underline hover:text-zinc-600 dark:hover:text-zinc-300">
                   {COLEGIO.correoLicencias}
                 </a>
               </p>
@@ -513,7 +532,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
               </div>
 
               {effCurso.endsWith('PDC') && (
-                <p className="mt-1.5 text-xs text-zinc-400">La licencia de inglés no es necesaria en el programa PDC.</p>
+                <p className="mt-1.5 text-xs text-zinc-500">La licencia de inglés no es necesaria en el programa PDC.</p>
               )}
 
               {bancoLibros && catalog.length === 0 ? (
@@ -526,14 +545,14 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                 </div>
               ) : bancoLibros ? (
                 <div className="mt-3 space-y-1.5 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-100">
-                  <p>▶️ Al estar en el banco de libros, tenéis incluidos los libros <strong>en papel</strong> y <strong>algunas licencias digitales</strong> de esos libros.</p>
-                  <p>📙 Otros libros (inglés, optativas…) <strong>no</strong> están incluidos en el banco de libros, y por eso podéis solicitar aquí sus licencias digitales, junto a algunos que no incluyen licencia digital.</p>
-                  <p>❌ Adquirir la licencia digital no incluye el libro en papel.</p>
+                  <Punto icono={ChevronRight}>Al estar en el banco de libros, tenéis incluidos los libros <strong>en papel</strong> y <strong>algunas licencias digitales</strong> de esos libros.</Punto>
+                  <Punto icono={BookOpen}>Otros libros (inglés, optativas…) <strong>no</strong> están incluidos en el banco de libros, y por eso podéis solicitar aquí sus licencias digitales, junto a algunos que no incluyen licencia digital.</Punto>
+                  <Punto icono={CircleX}>Adquirir la licencia digital no incluye el libro en papel.</Punto>
                 </div>
               ) : (
                 <div className="mt-3 space-y-1.5 rounded-xl bg-blue-50 p-3 text-sm text-blue-900 dark:bg-blue-500/10 dark:text-blue-100">
-                  <p>▶️ Los alumnos que no forman parte del banco de libros pueden solicitar aquí sus licencias digitales — podéis elegir todas o ninguna.</p>
-                  <p>❌ La licencia digital no incluye el libro en papel.</p>
+                  <Punto icono={ChevronRight}>Los alumnos que no forman parte del banco de libros pueden solicitar aquí sus licencias digitales — podéis elegir todas o ninguna.</Punto>
+                  <Punto icono={CircleX}>La licencia digital no incluye el libro en papel.</Punto>
                 </div>
               )}
 
@@ -545,9 +564,9 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                   {grupos.map((g, gi) => (
                     <div key={gi} className="space-y-2">
                       {g.name && (
-                        <div className="flex items-center justify-between px-1 pt-1">
-                          <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">{g.name}</p>
-                          {g.hint && <span className="text-xs text-zinc-400">{g.hint}</span>}
+                        <div className="flex items-center justify-between gap-3 px-1 pt-1">
+                          <p className="min-w-0 text-sm font-semibold break-words text-zinc-700 dark:text-zinc-300">{g.name}</p>
+                          {g.hint && <span className="shrink-0 text-xs text-zinc-500">{g.hint}</span>}
                         </div>
                       )}
                       {g.books.map((b) => (
@@ -564,6 +583,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
                     className="overflow-hidden"
                   >
                     <div className="mt-3 flex gap-2 rounded-xl border border-amber-300/70 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-700/50 dark:bg-amber-500/10 dark:text-amber-200">
@@ -578,17 +598,20 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
               </AnimatePresence>
 
               <div className="mt-5 flex items-center justify-between border-t border-zinc-200 dark:border-zinc-800 pt-4">
-                <span className="text-sm text-zinc-500">{selected.size} licencia(s)</span>
-                <span className="text-lg font-bold text-zinc-900 dark:text-zinc-100">{euros(total)}</span>
+                <span className="text-sm text-zinc-500 tabular-nums">
+                  {selected.size} {selected.size === 1 ? 'licencia' : 'licencias'}
+                </span>
+                <span className="text-lg font-bold text-zinc-900 tabular-nums dark:text-zinc-100">{euros(total)}</span>
               </div>
 
-              <button
+              <Button
                 type="button"
+                size="lg"
                 onClick={() => { setError(null); setStep('review'); }}
-                className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700 cursor-pointer"
+                className="mt-4 w-full"
               >
                 Continuar
-              </button>
+              </Button>
             </Card>
           </motion.div>
         )}
@@ -605,54 +628,59 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                 </p>
                 <ul className="mt-2 space-y-1 text-sm text-zinc-600 dark:text-zinc-300">
                   {selectedBooks.map((b) => (
-                    <li key={b.cod} className="flex justify-between">
-                      <span>{b.asignatura}</span>
-                      <span>{euros(parseFloat(b.precio || '0'))}</span>
+                    <li key={b.cod} className="flex justify-between gap-3">
+                      <span className="min-w-0 break-words">{b.asignatura}</span>
+                      <span className="shrink-0 whitespace-nowrap tabular-nums">{euros(parseFloat(b.precio || '0'))}</span>
                     </li>
                   ))}
-                  {selected.size === 0 && <li className="text-zinc-400">Sin licencias seleccionadas</li>}
+                  {selected.size === 0 && <li className="text-zinc-500">Sin licencias seleccionadas</li>}
                 </ul>
                 <div className="mt-3 flex justify-between border-t border-zinc-200 dark:border-zinc-700 pt-2 font-bold text-zinc-900 dark:text-zinc-100">
                   <span>Total</span>
-                  <span>{euros(total)}</span>
+                  <span className="tabular-nums">{euros(total)}</span>
                 </div>
               </div>
 
-              <label className="mt-5 mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                Correo electrónico para la confirmación <span className="font-normal text-zinc-400">(opcional)</span>
+              <label htmlFor="lic-email" className="mt-5 mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                Correo electrónico para la confirmación <span className="font-normal text-zinc-500">(opcional)</span>
               </label>
 
               {correoMascara && !editandoCorreo ? (
                 <>
                   {/* Ya tenemos su correo: se lo enseñamos enmascarado para que no lo
                       teclee. La dirección completa no viaja al navegador. */}
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 dark:border-zinc-700 dark:bg-zinc-800/50">
-                    <span className="text-zinc-900 dark:text-zinc-100">{correoMascara}</span>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-1 dark:border-zinc-700 dark:bg-zinc-800/50">
+                    <span className="min-w-0 wrap-anywhere text-zinc-900 dark:text-zinc-100">{correoMascara}</span>
                     <button
                       type="button"
                       onClick={() => {
                         setEditandoCorreo(true);
                         setEmail('');
                       }}
-                      className="ml-auto text-sm font-medium text-blue-600 underline hover:text-blue-700 dark:text-blue-400"
+                      className="ml-auto min-h-10 text-sm font-medium text-blue-600 underline hover:text-blue-700 dark:text-blue-400"
                     >
                       Usar otro correo
                     </button>
                   </div>
-                  <p className="mt-1.5 text-xs text-zinc-400">
+                  <p className="mt-1.5 text-xs text-zinc-500">
                     Es el correo que tenemos de la familia: te enviaremos ahí la confirmación, sin que tengas que
                     escribirlo. Lo mostramos a medias por protección de datos.
                   </p>
                 </>
               ) : (
                 <>
-                  <input
+                  <Input
+                    id="lic-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="tu@correo.com"
                     autoComplete="email"
-                    className="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 px-4 py-3 text-zinc-900 dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="done"
+                    className="h-12 px-4"
                   />
                   {correoMascara && (
                     <button
@@ -661,31 +689,26 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                         setEditandoCorreo(false);
                         setEmail('');
                       }}
-                      className="mt-1.5 text-sm font-medium text-blue-600 underline hover:text-blue-700 dark:text-blue-400"
+                      className="mt-1 min-h-10 text-left text-sm font-medium wrap-anywhere text-blue-600 underline hover:text-blue-700 dark:text-blue-400"
                     >
                       Usar el que ya tenéis ({correoMascara})
                     </button>
                   )}
-                  <p className="mt-1.5 text-xs text-zinc-400">
+                  <p className="mt-1.5 text-xs text-zinc-500">
                     Si no lo indicas, no recibirás un correo de confirmación, pero el pedido quedará registrado
                     igualmente.
                   </p>
                 </>
               )}
-              <p className="mt-1 text-xs text-zinc-400">
+              <p className="mt-1 text-xs text-zinc-500">
                 Las licencias llegarán a los alumnos a <strong className="font-medium">finales de septiembre / inicio de octubre</strong>.
               </p>
 
-              {error && <p className="mt-4 text-sm text-red-600 dark:text-red-400">{error}</p>}
+              {error && <p className="mt-4 text-sm wrap-anywhere text-red-600 dark:text-red-400">{error}</p>}
 
-              <button
-                type="button"
-                disabled={loading}
-                onClick={confirmar}
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
-              >
-                {loading && <Loader2 className="h-4 w-4 animate-spin" />} Confirmar pedido
-              </button>
+              <Button type="button" size="lg" cargando={loading} onClick={confirmar} className="mt-5 w-full">
+                Confirmar pedido
+              </Button>
             </Card>
           </motion.div>
         )}
@@ -695,49 +718,50 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
             <Card>
               <div className="flex flex-col items-center text-center">
                 <div className="relative flex h-24 w-24 items-center justify-center">
-                  {[0, 0.3].map((delay) => (
+                  {!quieto && [0, 0.3].map((delay) => (
                     <motion.span
                       key={delay}
                       className="absolute inset-0 rounded-full bg-emerald-500/25"
+                      initial={{ scale: 1, opacity: 0 }}
                       animate={{ scale: [1, 1.9, 1.9], opacity: [0.6, 0, 0] }}
-                      transition={{ duration: 2.2, repeat: Infinity, ease: 'easeOut', delay }}
+                      transition={{ duration: 2.2, ease: 'easeOut', delay }}
                     />
                   ))}
-                  {[-1, 1].flatMap((dx) =>
+                  {!quieto && [-1, 1].flatMap((dx) =>
                     [-1, 1].map((dy) => (
                       <motion.span
                         key={`${dx}-${dy}`}
                         className="absolute h-2 w-2 rounded-full bg-emerald-400"
-                        initial={{ x: 0, y: 0, opacity: 0, scale: 0 }}
-                        animate={{ x: dx * 34, y: dy * 34, opacity: [0, 1, 0], scale: [0, 1, 0.5] }}
+                        initial={{ x: 0, y: 0, opacity: 0, scale: 0.5 }}
+                        animate={{ x: dx * 34, y: dy * 34, opacity: [0, 1, 0], scale: [0.5, 1, 0.5] }}
                         transition={{ duration: 0.9, delay: 0.3, ease: 'easeOut' }}
                       />
                     )),
                   )}
                   <motion.span
                     className="relative flex h-20 w-20 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-600/30"
-                    initial={{ scale: 0, rotate: -20 }}
-                    animate={{ scale: [0, 1.2, 1], rotate: 0 }}
+                    initial={quieto ? false : { scale: 0.6, opacity: 0, rotate: -20 }}
+                    animate={{ scale: quieto ? 1 : [0.6, 1.15, 1], opacity: 1, rotate: 0 }}
                     transition={{ duration: 0.55, ease: 'backOut' }}
                   >
                     <motion.span
-                      animate={{ scale: [1, 1.1, 1] }}
-                      transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                      animate={quieto ? undefined : { scale: [1, 1.1, 1] }}
+                      transition={{ duration: 2, ease: 'easeInOut', delay: 0.55 }}
                     >
                       <Check className="h-11 w-11" strokeWidth={3} />
                     </motion.span>
                   </motion.span>
                 </div>
                 <motion.h2
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={quieto ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.15, duration: 0.4 }}
+                  transition={{ delay: 0.15, duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
                   className="mt-5 text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400"
                 >
                   ¡Pedido realizado con éxito!
                 </motion.h2>
                 <p className="mt-2 text-base font-medium text-zinc-700 dark:text-zinc-200">
-                  Todo correcto: hemos registrado tu pedido perfectamente ✅
+                  Todo correcto: hemos registrado tu pedido perfectamente
                 </p>
                 <p className="mt-1 text-sm text-zinc-500">
                   {result.emailStatus === 'sent'
@@ -751,22 +775,24 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                   <p className="font-medium text-zinc-900 dark:text-zinc-100">
                     {student.maskedName} {student.apellidos}
                   </p>
-                  <p className="text-xs text-zinc-400">{cursoLabel(effCurso || curso)} · {result.itemCount} licencia(s)</p>
+                  <p className="text-xs text-zinc-500">
+                    {cursoLabel(effCurso || curso)} · {result.itemCount} {result.itemCount === 1 ? 'licencia' : 'licencias'}
+                  </p>
                 </div>
                 <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
                   {selectedBooks.map((b) => (
-                    <li key={b.cod} className="flex justify-between px-4 py-2.5 text-sm">
-                      <span className="text-zinc-600 dark:text-zinc-300">{b.asignatura}</span>
-                      <span className="text-zinc-500">{euros(parseFloat(b.precio || '0'))}</span>
+                    <li key={b.cod} className="flex justify-between gap-3 px-4 py-2.5 text-sm">
+                      <span className="min-w-0 break-words text-zinc-600 dark:text-zinc-300">{b.asignatura}</span>
+                      <span className="shrink-0 whitespace-nowrap text-zinc-500 tabular-nums">{euros(parseFloat(b.precio || '0'))}</span>
                     </li>
                   ))}
                   {selectedBooks.length === 0 && (
-                    <li className="px-4 py-2.5 text-sm text-zinc-400">Sin licencias de pago</li>
+                    <li className="px-4 py-2.5 text-sm text-zinc-500">Sin licencias de pago</li>
                   )}
                 </ul>
                 <div className="flex justify-between border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-3 font-bold text-zinc-900 dark:text-zinc-100">
                   <span>Total</span>
-                  <span>{euros(result.total)}</span>
+                  <span className="tabular-nums">{euros(result.total)}</span>
                 </div>
               </div>
 

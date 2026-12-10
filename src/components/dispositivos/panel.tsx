@@ -9,7 +9,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Boxes, Receipt, Tablet, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
-import { cn } from '@/lib/utils';
 import { VISTAS, type CategoriaDis, type EstadoAlumnoInput, type Vista } from '@/lib/dispositivos';
 import type { AlumnoDis, AparatoDis, EstadoDis, ModeloDis, PanelDispositivos as Panel } from '@/lib/dispositivos-server';
 import { pedir } from './comun';
@@ -18,6 +17,7 @@ import { FichaEstado } from './ficha-estado';
 import { Cuotas } from './cuotas';
 import { IpadsDelCole } from './ipads-cole';
 import { Modelos } from './modelos';
+import { Segmentado, type OpcionSegmentado } from '@/components/ui/segmentado';
 
 export interface Acciones {
   /** Guarda el estado de un alumno y mezcla lo que vuelve. Devuelve si fue bien. */
@@ -121,11 +121,11 @@ export function PanelDispositivos({
   const sinInformar = useMemo(() => panel.alumnos.filter((a) => !a.estado).length, [panel.alumnos]);
   const ficha: AlumnoDis | undefined = fichaId ? panel.alumnos.find((a) => a.id === fichaId) : undefined;
 
-  const pestanas: { v: Vista; label: string; icono: React.ReactNode; badge?: string; aviso?: boolean }[] = [
-    { v: 'alumnado', label: 'Alumnado', icono: <Users className="h-4 w-4" />, badge: sinInformar ? `${sinInformar} sin informar` : undefined, aviso: true },
-    { v: 'cuotas', label: 'Cuotas', icono: <Receipt className="h-4 w-4" /> },
-    { v: 'cole', label: 'iPads del cole', icono: <Tablet className="h-4 w-4" />, badge: panel.aparatos.length ? String(panel.aparatos.filter((a) => a.estado !== 'baja').length) : undefined },
-    { v: 'modelos', label: 'Modelos', icono: <Boxes className="h-4 w-4" /> },
+  const pestanas: OpcionSegmentado<Vista>[] = [
+    { valor: 'alumnado', etiqueta: 'Alumnado', icono: <Users />, cuenta: sinInformar || undefined, aviso: 'sin informar' },
+    { valor: 'cuotas', etiqueta: 'Cuotas', icono: <Receipt /> },
+    { valor: 'cole', etiqueta: 'iPads del cole', icono: <Tablet />, cuenta: panel.aparatos.length ? panel.aparatos.filter((a) => a.estado !== 'baja').length : undefined },
+    { valor: 'modelos', etiqueta: 'Modelos', icono: <Boxes /> },
   ];
 
   return (
@@ -137,35 +137,7 @@ export function PanelDispositivos({
         </p>
       </div>
 
-      <nav className="flex gap-1 overflow-x-auto overscroll-x-contain rounded-2xl bg-zinc-200/60 p-1 dark:bg-zinc-800/60" aria-label="Pestañas">
-        {pestanas.map((p) => (
-          <button
-            key={p.v}
-            type="button"
-            onClick={() => irA(p.v)}
-            aria-current={vista === p.v ? 'page' : undefined}
-            className={cn(
-              'flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm font-medium transition-colors',
-              vista === p.v
-                ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-950 dark:text-zinc-100'
-                : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',
-            )}
-          >
-            {p.icono}
-            {p.label}
-            {p.badge && (
-              <span
-                className={cn(
-                  'rounded-full px-2 py-0.5 text-xs font-semibold',
-                  p.aviso ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200' : 'bg-zinc-200 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200',
-                )}
-              >
-                {p.badge}
-              </span>
-            )}
-          </button>
-        ))}
-      </nav>
+      <Segmentado opciones={pestanas} valor={vista} onChange={irA} etiqueta="Vista" />
 
       {vista === 'alumnado' && <TablaAlumnado panel={panel} acciones={acciones} filtro={filtro} setFiltro={setFiltro} claseInicial={claseInicial} />}
       {vista === 'cuotas' && <Cuotas panel={panel} acciones={acciones} />}

@@ -7,7 +7,6 @@ import { BookOpenText, CalendarRange, ChartColumnBig, Clock, List, Settings2, ty
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
-import { cn } from '@/lib/utils';
 import { Segmentado } from '@/components/ui/segmentado';
 import { crearContexto, nivelesDeTipo, PESTANAS_ORA, type Disponibilidad, type SesionCatalogo, type SesionOra, type TipoMomento } from '@/lib/oratorios';
 import type { PrefsCalendario } from '@/lib/oratorios';
@@ -204,8 +203,9 @@ export function PanelOratorios({ datos, tabInicial }: { datos: DatosPanel; tabIn
         opciones={PESTANAS.map((p) => ({
           valor: p.clave,
           icono: <p.Icono aria-hidden />,
-          // En el móvil, solo la activa dice su nombre; las demás lo llevan para el lector.
-          etiqueta: <span className={cn(pestana !== p.clave && 'sr-only sm:not-sr-only')}>{p.texto}</span>,
+          // Todas con su nombre: en el móvil la pista se desliza (y lleva la elegida a la vista)
+          // en vez de que cada pestaña cambie de ancho al tocarla.
+          etiqueta: p.texto,
         }))}
       />
 

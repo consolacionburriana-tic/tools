@@ -3,7 +3,7 @@
 // El «gracias» que sale al apuntar un fallito o una sugerencia desde el botón de abajo a la
 // derecha: sustituye al formulario unos segundos, con una explosión de confeti y un corazón que
 // late, y se quita solo. Quien lo ve no entra en ningún tablero: solo recogemos lo que cuenta.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -19,10 +19,16 @@ export function Gracias({ tipo, onFin }: { tipo: 'fallo' | 'modulo'; onFin: () =
   // Uno al azar cada vez que sale, y el mismo mientras se ve.
   const [mensaje] = useState(() => MENSAJES[tipo][Math.floor(Math.random() * MENSAJES[tipo].length)]);
 
+  // onFin llega como flecha nueva en cada render del lanzador: si fuera dependencia, cada
+  // render reiniciaba la cuenta y el «gracias» podía no irse nunca.
+  const fin = useRef(onFin);
   useEffect(() => {
-    const t = window.setTimeout(onFin, 3600);
-    return () => window.clearTimeout(t);
+    fin.current = onFin;
   }, [onFin]);
+  useEffect(() => {
+    const t = window.setTimeout(() => fin.current(), 3600);
+    return () => window.clearTimeout(t);
+  }, []);
 
   return (
     <div role="status" className="relative flex min-h-64 flex-col items-center justify-center gap-3 overflow-hidden px-2 py-6 text-center">
@@ -39,8 +45,9 @@ export function Gracias({ tipo, onFin }: { tipo: 'fallo' | 'modulo'; onFin: () =
             />
           ))}
         <motion.span
-          initial={quieto ? false : { scale: 0, rotate: -25 }}
-          animate={quieto ? undefined : { scale: [0, 1.25, 1, 1.12, 1], rotate: 0 }}
+          // Desde 0.5 y transparente, no desde la nada: un corazón que aparece de un punto se ve falso
+          initial={quieto ? false : { scale: 0.5, opacity: 0, rotate: -25 }}
+          animate={quieto ? undefined : { scale: [0.5, 1.25, 1, 1.12, 1], opacity: 1, rotate: 0 }}
           transition={{ duration: 1.1, ease: 'easeOut', times: [0, 0.35, 0.55, 0.8, 1] }}
           className="flex size-16 items-center justify-center rounded-full bg-pink-50 text-pink-600 dark:bg-pink-500/15 dark:text-pink-300"
         >

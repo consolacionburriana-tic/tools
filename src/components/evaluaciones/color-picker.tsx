@@ -75,8 +75,8 @@ function Desplegable({
       <motion.div
         initial={quieto ? false : { opacity: 0, y: -4, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.14 }}
-        className="absolute top-full left-0 z-40 mt-1.5 w-60 rounded-2xl border border-zinc-200 bg-white p-2.5 shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
+        transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
+        className="absolute top-full left-0 z-40 origin-top-left mt-1.5 w-60 rounded-2xl border border-zinc-200 bg-white p-2.5 shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
       >
         <TiraDeColores
           color={color}

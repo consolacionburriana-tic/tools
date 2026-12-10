@@ -47,6 +47,7 @@ export function EmularPanel({ profes, miEmail }: { profes: ProfeEmularUI[]; miEm
           <div className="relative">
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <Input
+              buscar
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Buscar por nombre o correo…"
@@ -64,8 +65,8 @@ export function EmularPanel({ profes, miEmail }: { profes: ProfeEmularUI[]; miEm
                   {grupo.items.map((p) => (
                     <li key={p.id} className="flex items-center gap-3 py-1.5">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm text-zinc-900 dark:text-zinc-100">{p.nombre}</p>
-                        <p className="truncate text-xs text-zinc-500">{p.email}</p>
+                        <p className="text-sm break-words text-zinc-900 dark:text-zinc-100">{p.nombre}</p>
+                        <p className="text-xs wrap-anywhere text-zinc-500">{p.email}</p>
                       </div>
                       {p.email !== miEmail && <BotonEmular email={p.email} nombre={p.nombre} />}
                     </li>

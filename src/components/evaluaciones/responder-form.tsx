@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { ArrowDown, CheckCircle2, Loader2, Lock, PartyPopper, Send, Sparkles, XCircle } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ArrowDown, CheckCircle2, Lock, PartyPopper, Send, Sparkles, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
 import { stepAnim } from '@/lib/motion';
@@ -25,6 +25,11 @@ import { Celebracion, sortearCelebracion, type IdCelebracion } from '@/component
 import { ProgresoAnillo } from '@/components/evaluaciones/progreso-anillo';
 import { EstrellasInput } from '@/components/evaluaciones/estrellas-input';
 import { tintaSobre } from '@/components/evaluaciones/ui';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { Filtro, Filtros } from '@/components/ui/filtro';
+import { Segmentado } from '@/components/ui/segmentado';
 import { ETAPA_LABEL, ETAPAS_VISIBLES as ETAPAS_CENTRO } from '@/lib/cursos';
 
 export interface PreguntaPublica {
@@ -106,6 +111,10 @@ export function ResponderForm({
   const [otras, setOtras] = useState<Record<string, string>>({});
   const [enviando, setEnviando] = useState(false);
   const [fallan, setFallan] = useState<string[]>([]);
+  const quieto = useReducedMotion();
+  // El quiz se descubre de una en una, pero con 10 preguntas la última tardaba 5 s: el
+  // escalonado se queda en las 5 primeras y el resto entra con la quinta.
+  const retrasoQuiz = (i: number) => (quieto ? 0 : 1.3 + Math.min(i, 4) * 0.4);
   const [hecho, setHecho] = useState<{ mensaje: string | null; quiz: ResultadoQuiz[]; celebracion: IdCelebracion } | null>(null);
   const refs = useRef<Record<string, HTMLDivElement | null>>({});
   // No se guarda nada hasta haber intentado restaurar: si no, el primer render (vacío)
@@ -363,9 +372,9 @@ export function ResponderForm({
           <Celebracion id={hecho.celebracion} />
           {hecho.mensaje && (
             <motion.p
-              initial={{ opacity: 0, y: 8 }}
+              initial={quieto ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.1 }}
+              transition={{ delay: 1.1, duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
               className="border-t border-zinc-100 px-6 py-4 text-center text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-300"
             >
               {hecho.mensaje}
@@ -381,9 +390,9 @@ export function ResponderForm({
             {hecho.quiz.map((q, i) => (
               <motion.div
                 key={q.questionId}
-                initial={{ opacity: 0, y: 14, rotate: -1 }}
+                initial={quieto ? false : { opacity: 0, y: 14, rotate: -1 }}
                 animate={{ opacity: 1, y: 0, rotate: 0 }}
-                transition={{ delay: 1.3 + i * 0.45, type: 'spring', stiffness: 200, damping: 16 }}
+                transition={{ delay: retrasoQuiz(i), type: 'spring', stiffness: 200, damping: 16 }}
                 className={`rounded-2xl border p-4 ${
                   q.acertada
                     ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-500/30 dark:bg-emerald-500/10'
@@ -392,9 +401,9 @@ export function ResponderForm({
               >
                 <div className="flex items-start gap-2.5">
                   <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: 1.5 + i * 0.45, type: 'spring', stiffness: 400, damping: 12 }}
+                    initial={quieto ? false : { scale: 0.5, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ delay: retrasoQuiz(i) + 0.2, type: 'spring', stiffness: 400, damping: 12 }}
                   >
                     {q.acertada ? (
                       <CheckCircle2 className="h-6 w-6 text-emerald-600" />
@@ -403,7 +412,7 @@ export function ResponderForm({
                     )}
                   </motion.span>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-zinc-800 dark:text-zinc-100">{q.texto}</p>
+                    <p className="text-sm font-medium break-words text-zinc-800 dark:text-zinc-100">{q.texto}</p>
                     {q.feedback && <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{q.feedback}</p>}
                     {!q.acertada && q.correctas.length > 0 && (
                       <p className="mt-1 text-xs text-zinc-500">Era: {q.correctas.join(' · ')}</p>
@@ -415,7 +424,7 @@ export function ResponderForm({
           </div>
         )}
 
-        <p className="pb-8 text-center text-xs text-zinc-400">Ya puedes cerrar esta página.</p>
+        <p className="pb-8 text-center text-xs text-zinc-500">Ya puedes cerrar esta página.</p>
       </motion.div>
     );
   }
@@ -451,32 +460,26 @@ export function ResponderForm({
             }`}
           >
             <p className="mb-2.5 font-semibold text-zinc-900 dark:text-zinc-100">
-              👩🏻‍🏫 ¿De qué clase eres?<span className="ml-1 text-rose-500">*</span>
+              ¿De qué clase eres?<span className="ml-1 text-rose-500">*</span>
             </p>
-            <div className="flex flex-wrap gap-1.5">
+            <Filtros etiqueta="Tu clase" className="gap-1.5">
               {clases.map((c) => {
                 const k = claseKey(c);
                 return (
-                  <button
+                  <Filtro
                     key={k}
-                    type="button"
+                    activo={clase === k}
                     onClick={() => {
                       setClase(k);
-                      haptic.tap();
                       revalidar();
                     }}
-                    className={`rounded-full px-4 py-2.5 text-sm font-medium transition-colors ${
-                      clase === k
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300'
-                    }`}
                   >
                     {claseLabel(c)}
-                  </button>
+                  </Filtro>
                 );
               })}
-            </div>
-            {faltaClase && <p className="mt-2 text-xs font-medium text-rose-600">Dinos de qué clase eres 🙂</p>}
+            </Filtros>
+            {faltaClase && <p className="mt-2 text-xs font-medium text-rose-600">Dinos de qué clase eres</p>}
           </div>
         )}
 
@@ -492,26 +495,16 @@ export function ResponderForm({
             <p className="mb-2.5 font-semibold text-zinc-900 dark:text-zinc-100">
               Etapa<span className="ml-1 text-rose-500">*</span>
             </p>
-            <div className="grid grid-cols-3 gap-2">
-              {ETAPAS.map((e) => (
-                <button
-                  key={e.value}
-                  type="button"
-                  onClick={() => {
-                    setEtapa(e.value);
-                    haptic.tap();
-                    revalidar();
-                  }}
-                  className={`rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
-                    etapa === e.value
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300'
-                  }`}
-                >
-                  {e.label}
-                </button>
-              ))}
-            </div>
+            <Segmentado
+              etiqueta="Tu etapa"
+              lleno
+              valor={etapa || null}
+              onChange={(v) => {
+                setEtapa(v);
+                revalidar();
+              }}
+              opciones={ETAPAS.map((e) => ({ valor: e.value, etiqueta: e.label }))}
+            />
             {faltaEtapa && <p className="mt-2 text-xs font-medium text-rose-600">Marca tu etapa</p>}
           </div>
         )}
@@ -523,7 +516,7 @@ export function ResponderForm({
             <div className="px-1">
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: acento }} />
-                <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">{b.titulo}</h2>
+                <h2 className="min-w-0 text-base font-bold break-words text-zinc-900 dark:text-zinc-100">{b.titulo}</h2>
               </div>
               {b.intro && <p className="mt-0.5 text-sm text-zinc-500">{b.intro}</p>}
             </div>
@@ -540,7 +533,7 @@ export function ResponderForm({
                     falla ? 'ring-2 ring-rose-400' : 'ring-zinc-200/70 dark:ring-zinc-800'
                   }`}
                 >
-                  <p className="font-semibold text-zinc-900 dark:text-zinc-100">
+                  <p className="font-semibold break-words text-zinc-900 dark:text-zinc-100">
                     {q.texto}
                     {q.obligatoria && <span className="ml-1 text-rose-500">*</span>}
                   </p>
@@ -580,9 +573,10 @@ export function ResponderForm({
                                     <button
                                       key={p.valor}
                                       type="button"
+                                      aria-pressed={activo}
                                       onClick={() => marcarEscala(clave, p.valor)}
                                       style={activo ? { backgroundColor: acento, color: tintaSobre(acento) } : undefined}
-                                      className={`rounded-xl px-1 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${
+                                      className={`min-h-11 rounded-xl px-1 py-2.5 text-xs font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm ${
                                         activo
                                           ? 'shadow-sm'
                                           : sinContestar
@@ -603,7 +597,8 @@ export function ResponderForm({
                   )}
 
                   {q.tipo === 'texto' && (
-                    <textarea
+                    <Textarea
+                      aria-label={q.texto}
                       value={textos[q.id] ?? ''}
                       onChange={(e) => {
                         setTextos((prev) => ({ ...prev, [q.id]: e.target.value }));
@@ -611,7 +606,9 @@ export function ResponderForm({
                       }}
                       rows={3}
                       placeholder="Escribe aquí…"
-                      className="mt-3 w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800/50 dark:text-zinc-100"
+                      autoCapitalize="sentences"
+                      enterKeyHint="enter"
+                      className="mt-3"
                     />
                   )}
 
@@ -623,9 +620,10 @@ export function ResponderForm({
                           <button
                             key={o.clave}
                             type="button"
+                            aria-pressed={activo}
                             onClick={() => marcarOpcion(q, o.clave)}
                             style={activo ? { backgroundColor: acento, color: tintaSobre(acento) } : undefined}
-                            className={`flex w-full items-center gap-2.5 rounded-xl px-3.5 py-3 text-left text-sm transition-colors ${
+                            className={`flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3.5 py-3 text-left text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
                               activo
                                 ? ''
                                 : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300'
@@ -638,19 +636,21 @@ export function ResponderForm({
                             >
                               {activo && <span className="h-2 w-2 rounded-full bg-white" />}
                             </span>
-                            {o.texto}
+                            <span className="min-w-0 break-words">{o.texto}</span>
                           </button>
                         );
                       })}
                       {q.permiteOtra && (
-                        <input
+                        <Input
+                          aria-label={`${q.texto}: otra respuesta`}
                           value={otras[q.id] ?? ''}
                           onChange={(e) => {
                             setOtras((prev) => ({ ...prev, [q.id]: e.target.value }));
                             revalidar();
                           }}
                           placeholder="Otra…"
-                          className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800/50 dark:text-zinc-100"
+                          autoCapitalize="sentences"
+                          enterKeyHint="done"
                         />
                       )}
                     </div>
@@ -680,9 +680,10 @@ export function ResponderForm({
               <motion.button
                 type="button"
                 onClick={() => irA(fallan[0])}
-                initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+                initial={quieto ? false : { opacity: 0, height: 0, marginBottom: 0 }}
                 animate={{ opacity: 1, height: 'auto', marginBottom: 8 }}
-                exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                exit={quieto ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, height: 0, marginBottom: 0 }}
+                transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
                 className="flex w-full items-center justify-center gap-1.5 overflow-hidden rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:bg-rose-500/10 dark:text-rose-300"
               >
                 <ArrowDown className="h-3.5 w-3.5" />
@@ -698,24 +699,25 @@ export function ResponderForm({
                 style={hechos >= total ? undefined : { backgroundColor: colorForm }}
                 initial={false}
                 animate={{ width: `${progreso}%` }}
-                transition={{ type: 'spring', stiffness: 120, damping: 22 }}
+                transition={quieto ? { duration: 0 } : { type: 'spring', stiffness: 120, damping: 22 }}
               />
             </div>
-            <span className="w-14 shrink-0 text-right text-xs font-medium tabular-nums text-zinc-400 md:hidden">
+            <span className="w-14 shrink-0 text-right text-xs font-medium tabular-nums text-zinc-500 md:hidden">
               {hechos}/{total}
             </span>
           </div>
 
-          <button
-            type="button"
+          {/* Teñido del color de la encuesta (excepción de docs/diseno.md). */}
+          <Button
+            size="lg"
             onClick={() => void enviar()}
-            disabled={enviando}
+            cargando={enviando}
             style={{ backgroundColor: colorForm, color: tintaSobre(colorForm) }}
-            className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 font-semibold brightness-100 transition-[filter] hover:brightness-90 disabled:opacity-50"
+            className="w-full brightness-100 transition-[filter] hover:brightness-90 [&_svg:not([class*='size-'])]:size-5"
           >
-            {enviando ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
+            <Send />
             Enviar mis respuestas
-          </button>
+          </Button>
         </div>
       </div>
     </>

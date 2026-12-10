@@ -6,6 +6,7 @@ import { emailConfigurado, enviar } from '@/lib/email';
 import { appBaseUrl } from '@/lib/constants';
 import { sendChunks, type BlastItem } from '@/lib/correos';
 import type { SalTrip } from '@/db/schema';
+import { importeEuros } from '@/lib/salidas';
 import type { TripStats } from '@/lib/salidas-server';
 
 // Frases y datos curiosos para el footer (rotan con cada email).
@@ -71,7 +72,7 @@ export async function sendJustificanteAlert(input: {
     <div style="padding:24px 32px;">
       <div style="border:1px solid #e4e4e7;border-radius:12px;padding:16px 18px;">
         <p style="margin:0 0 2px;font-size:15px;color:#18181b;"><strong>${input.alumnoLabel}</strong> acaba de entregar su justificante.</p>
-        <p style="margin:0;color:#71717a;font-size:14px;">${trip.nombre} · ${fechaBonita(trip.fecha)}${trip.importe ? ` · ${trip.importe} €` : ''}</p>
+        <p style="margin:0;color:#71717a;font-size:14px;">${trip.nombre} · ${fechaBonita(trip.fecha)}${trip.importe ? ` · ${importeEuros(trip.importe)}` : ''}</p>
       </div>
       <div style="border:1px solid #e4e4e7;border-radius:12px;padding:16px 18px;margin-top:12px;">
         <p style="margin:0 0 6px;font-size:13px;color:#71717a;">Cómo va la cosa</p>
@@ -139,7 +140,7 @@ export async function sendJustificanteConfirmacion(input: {
           input.trip.importe
             ? `<tr>
           <td style="padding:5px 12px 5px 0;font-size:13.5px;color:#374151;">Importe</td>
-          <td align="right" style="padding:5px 0;font-size:13.5px;font-weight:600;color:#111827;white-space:nowrap;">${input.trip.importe} €</td>
+          <td align="right" style="padding:5px 0;font-size:13.5px;font-weight:600;color:#111827;white-space:nowrap;">${importeEuros(input.trip.importe)}</td>
         </tr>`
             : ''
         }
@@ -196,7 +197,7 @@ export async function sendRecordatorioPago(input: {
         alumno: f.nombre,
         salida: input.trip.nombre,
         fecha: fechaBonita(input.trip.fecha),
-        importe: input.trip.importe ? `${input.trip.importe} €` : '',
+        importe: importeEuros(input.trip.importe),
         enlace: f.enlace ?? '',
       },
     })),

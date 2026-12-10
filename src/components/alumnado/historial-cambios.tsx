@@ -8,7 +8,7 @@
 // cada alumno está su historial suelto. Lo que viene de Educamos se anota y no se restaura.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronDown, ChevronRight, History, Loader2, RotateCcw } from 'lucide-react';
+import { ChevronDown, ChevronRight, History, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   CAMPO_LABEL,
@@ -29,7 +29,7 @@ import { useConfirmar } from '@/components/ui/confirmar';
 import { Vacio } from '@/components/ui/vacio';
 
 const cuando = (iso: string) =>
-  new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
 
 const quien = (por: string | null) => (por ? por.split('@')[0] : 'El sistema');
 const campoLabel = (c: string) => CAMPO_LABEL[c as CampoAuditado] ?? c;
@@ -114,8 +114,8 @@ function Linea({
       </span>
       {estado}
       {e.restaurable && (
-        <Button type="button" variant="outline" size="sm" disabled={ocupada} onClick={() => onRestaurar(e.id)}>
-          {ocupada ? <Loader2 className="animate-spin" aria-hidden /> : <RotateCcw aria-hidden />}
+        <Button type="button" variant="outline" size="sm" cargando={ocupada} onClick={() => onRestaurar(e.id)}>
+          <RotateCcw aria-hidden />
           Restaurar
         </Button>
       )}
@@ -197,8 +197,8 @@ function Lote({ lote, alCambiar }: { lote: LoteResumen; alCambiar: () => void })
           {lote.filas} {lote.filas === 1 ? 'cambio' : 'cambios'}
         </span>
         {!deEducamos && (
-          <Button type="button" variant="outline" size="sm" disabled={ocupada !== null} onClick={deshacerTodo}>
-            {ocupada === 'lote' ? <Loader2 className="animate-spin" aria-hidden /> : <RotateCcw aria-hidden />}
+          <Button type="button" variant="outline" size="sm" cargando={ocupada === 'lote'} disabled={ocupada !== null} onClick={deshacerTodo}>
+            <RotateCcw aria-hidden />
             Deshacer todo
           </Button>
         )}
@@ -306,8 +306,8 @@ export function HistorialCambios() {
       )}
       {hayMas && (
         <div className="text-center">
-          <Button type="button" variant="outline" size="sm" disabled={cargandoMas} onClick={verMas}>
-            {cargandoMas && <Loader2 className="animate-spin" aria-hidden />} Ver más antiguos
+          <Button type="button" variant="outline" size="sm" cargando={cargandoMas} onClick={verMas}>
+            Ver más antiguos
           </Button>
         </div>
       )}

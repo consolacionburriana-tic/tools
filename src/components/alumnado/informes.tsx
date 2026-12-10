@@ -10,7 +10,7 @@
 // no te toca, ni las becas si no te tocan).
 
 import { useMemo, useState } from 'react';
-import { FileDown, FileSpreadsheet, FileText, Loader2, Mail, Users } from 'lucide-react';
+import { FileDown, FileSpreadsheet, FileText, Mail, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { columnasDisponibles, type ClaveColumna, type ColumnaInforme } from '@/lib/alumnado-informe';
 import { TIPO_LISTA_LABEL, type TipoLista } from '@/lib/alumnado-listas';
@@ -23,6 +23,7 @@ import { Input } from '@/components/ui/input';
 import { Rotulo } from '@/components/ui/rotulo';
 import { Segmentado } from '@/components/ui/segmentado';
 import { Selector } from '@/components/ui/selector';
+import { Casilla } from '@/components/ui/casilla';
 
 type Formato = 'pdf' | 'xlsx' | 'csv';
 type Ambito = 'actual' | 'todas' | 'elegir';
@@ -104,8 +105,8 @@ function ListasRapidas({ clases, claseActual }: { clases: ClaseListado[]; claseA
               </span>
             </div>
             <div className="mt-auto flex flex-wrap gap-2">
-              <Button type="button" size="sm" variant="suave" disabled={bajando !== null} onClick={() => void bajar(tipo)}>
-                {bajando === tipo ? <Loader2 className="animate-spin" /> : <FileSpreadsheet aria-hidden />} Excel
+              <Button type="button" size="sm" variant="suave" cargando={bajando === tipo} disabled={bajando !== null} onClick={() => void bajar(tipo)}>
+                <FileSpreadsheet aria-hidden /> Excel
               </Button>
               <GuardarEnDrive
                 size="sm"
@@ -310,10 +311,9 @@ export function Informes({
           </label>
         </section>
         {clasesDelInforme.length > 1 && (
-          <label className="flex min-h-10 items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
-            <input type="checkbox" checked={paginaPorClase} onChange={(e) => setPaginaPorClase(e.target.checked)} className="h-4 w-4" />
+          <Casilla marcada={paginaPorClase} onCambio={setPaginaPorClase}>
             En el PDF, un folio por clase con sus tutores (para entregar a cada tutor)
-          </label>
+          </Casilla>
         )}
 
         {/* ── 4. Formato ── */}
@@ -333,10 +333,11 @@ export function Informes({
               key={b.f}
               type="button"
               variant={b.principal ? 'default' : 'outline'}
+              cargando={descargando === b.f}
               disabled={descargando !== null}
               onClick={() => void descargar(b.f)}
             >
-              {descargando === b.f ? <Loader2 className="animate-spin" /> : b.icono} {b.texto}
+              {b.icono} {b.texto}
             </Button>
           ))}
           <GuardarEnDrive

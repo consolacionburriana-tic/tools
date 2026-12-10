@@ -2,9 +2,16 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BookMarked, Check, Download, Gift, Loader2, MoreHorizontal, Send, TriangleAlert } from 'lucide-react';
+import { BookMarked, Download, Gift, MoreHorizontal, Send } from 'lucide-react';
 import { euros } from '@/lib/licencias';
+import { plural as pl } from '@/lib/texto';
+import { cn } from '@/lib/utils';
 import { useConfirmar } from '@/components/ui/confirmar';
+import { Aviso } from '@/components/ui/aviso';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { EnCurso } from '@/components/ui/progreso';
+import { Vacio } from '@/components/ui/vacio';
 
 interface Row {
   cod: string;
@@ -43,20 +50,23 @@ function Unidades({ row, tipo, onCambio }: { row: Row; tipo: 'pago' | 'banco'; o
   return (
     <span className="inline-flex items-center justify-end gap-1.5">
       {retocada && (
-        <button
-          type="button"
-          title={`Calculado: ${row.unidadesCalculadas}. Volver a ese número.`}
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label={`Volver a lo calculado: ${row.unidadesCalculadas}`}
           onClick={() => {
             setValor(String(row.unidadesCalculadas));
             guardar(null);
           }}
-          className="text-xs text-zinc-400 line-through hover:text-zinc-600 cursor-pointer dark:hover:text-zinc-200"
+          className="px-2 text-xs text-zinc-500 line-through tabular-nums"
         >
           {row.unidadesCalculadas}
-        </button>
+        </Button>
       )}
-      <input
+      <Input
         type="number"
+        inputMode="numeric"
+        aria-label={`Unidades de ${row.asignatura} · ${row.curso}`}
         min={0}
         value={valor}
         disabled={guardando}
@@ -71,11 +81,12 @@ function Unidades({ row, tipo, onCambio }: { row: Row; tipo: 'pago' | 'banco'; o
           if (n === row.unidadesCalculadas) guardar(null);
           else guardar(n);
         }}
-        className={`w-16 rounded-md border px-1.5 py-0.5 text-right text-sm tabular-nums ${
+        className={cn(
+          'h-10 w-20 px-2 text-right tabular-nums',
           retocada
             ? 'border-amber-300 bg-amber-50 font-semibold text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200'
-            : 'border-transparent bg-transparent font-medium text-zinc-800 hover:border-zinc-200 dark:text-zinc-100 dark:hover:border-zinc-700'
-        }`}
+            : 'border-transparent bg-transparent font-medium hover:border-zinc-300 dark:bg-transparent dark:hover:border-zinc-700',
+        )}
       />
     </span>
   );
@@ -111,7 +122,7 @@ function TablaLibros({
             <tr key={`${r.curso}|${r.cod}`} className="bg-white dark:bg-zinc-900">
               <td className="px-3 py-2.5 font-medium text-zinc-800 dark:text-zinc-100">{r.editorial || '—'}</td>
               <td className="px-3 py-2.5 text-zinc-600 dark:text-zinc-300">
-                {r.asignatura} <span className="text-xs text-zinc-400">{r.nombreLibro}</span>
+                {r.asignatura} <span className="text-xs text-zinc-500">{r.nombreLibro}</span>
               </td>
               <td className="px-3 py-2.5 text-zinc-500">{r.curso}</td>
               <td className="px-3 py-2.5 text-right">
@@ -148,7 +159,8 @@ export function EditorialReport() {
   const [processing, setProcessing] = useState(false);
   const [bancoProcessing, setBancoProcessing] = useState(false);
   const [sending, setSending] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
+  /** Lo que ha pasado con el último botón: hecho en verde, o el error que ha devuelto el servidor. */
+  const [msg, setMsg] = useState<{ ok: boolean; texto: string } | null>(null);
 
   async function load() {
     setLoading(true);
@@ -178,7 +190,7 @@ export function EditorialReport() {
     try {
       const res = await fetch(url, { method: 'POST' });
       if (!res.ok) {
-        setMsg(await res.text());
+        setMsg({ ok: false, texto: await res.text() });
         return;
       }
       const blob = await res.blob();
@@ -188,7 +200,7 @@ export function EditorialReport() {
       a.download = filename;
       a.click();
       URL.revokeObjectURL(href);
-      setMsg(okMsg);
+      setMsg({ ok: true, texto: okMsg });
       await load();
     } finally {
       setBusy(false);
@@ -197,7 +209,7 @@ export function EditorialReport() {
 
   async function procesarPago() {
     const si = await confirmar({
-      titulo: `¿Generar el CSV y marcar ${pedidosCount} pedido(s) como pedidos a la editorial?`,
+      titulo: `¿Generar el CSV y marcar ${pl(pedidosCount, 'pedido', 'pedidos')} como pedidos a la editorial?`,
       descripcion: 'No podrás deshacerlo desde aquí.',
       boton: `Generar y marcar ${pedidosCount}`,
       peligro: false,
@@ -207,7 +219,7 @@ export function EditorialReport() {
       '/api/licencias/admin/editorial-report/process',
       'Informe-editoriales-PAGO.csv',
       setProcessing,
-      `Marcados ${pedidosCount} pedido(s) como pedidos a la editorial.`,
+      pedidosCount === 1 ? 'Marcado 1 pedido como pedido a la editorial.' : `Marcados ${pedidosCount} pedidos como pedidos a la editorial.`,
     );
   }
 
@@ -242,7 +254,17 @@ export function EditorialReport() {
     try {
       const res = await fetch('/api/licencias/admin/editorial-report/send-template', { method: 'POST' });
       const data = await res.json();
-      setMsg(`Marcados ${data.count ?? 0} pedido(s) como pasados a plantillas de envío.`);
+      if (!res.ok) {
+        setMsg({ ok: false, texto: data.error ?? 'No se han podido marcar los pedidos.' });
+        return;
+      }
+      setMsg({
+        ok: true,
+        texto:
+          data.count === 1
+            ? 'Marcado 1 pedido como pasado a plantillas de envío.'
+            : `Marcados ${data.count ?? 0} pedidos como pasados a plantillas de envío.`,
+      });
       await load();
     } finally {
       setSending(false);
@@ -253,20 +275,17 @@ export function EditorialReport() {
   const totalBanco = bancoRows.reduce((s, r) => s + r.unidades, 0);
 
   if (loading) {
-    return (
-      <p className="flex items-center gap-2 text-sm text-zinc-400">
-        <Loader2 className="h-4 w-4 animate-spin" /> Cargando…
-      </p>
-    );
+    return <EnCurso texto="Cargando el informe de editoriales…" />;
   }
 
   return (
     <div className="space-y-8">
-      {msg && (
-        <p className="flex items-center gap-1.5 text-sm text-emerald-600 dark:text-emerald-400">
-          <Check className="h-4 w-4" /> {msg}
-        </p>
-      )}
+      {msg &&
+        (msg.ok ? (
+          <Aviso tono="ok">{msg.texto}</Aviso>
+        ) : (
+          <Aviso tono="error" titulo={<span className="wrap-anywhere">{msg.texto || 'No se ha podido.'}</span>} />
+        ))}
 
       <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Dos pedidos distintos, nunca uno</p>
@@ -284,7 +303,7 @@ export function EditorialReport() {
       {/* 1 · De pago */}
       <section>
         <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-          <BookMarked className="h-4 w-4 text-purple-600" /> 1 · Licencias de pago ({totalPago})
+          <BookMarked aria-hidden className="h-4 w-4 text-zinc-400" /> 1 · Licencias de pago ({totalPago})
         </h2>
         <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
           <p className="text-sm text-zinc-600 dark:text-zinc-300">
@@ -293,19 +312,14 @@ export function EditorialReport() {
             salir. Si luego llegan pedidos nuevos, solo saldrán esos.
           </p>
           <div className="mt-3">
-            <button
-              type="button"
-              onClick={marcarEnviados}
-              disabled={sending || pendingTemplateCount === 0}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
-            >
-              {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            <Button variant="outline" onClick={marcarEnviados} cargando={sending} disabled={pendingTemplateCount === 0}>
+              <Send aria-hidden />
               Marcar pasados a plantillas {pendingTemplateCount > 0 ? `(${pendingTemplateCount})` : ''}
-            </button>
+            </Button>
           </div>
         </div>
         {rows.length === 0 ? (
-          <p className="mt-3 text-sm text-zinc-500">No hay pedidos pendientes de procesar. ✅</p>
+          <Vacio className="mt-3" icono={<BookMarked />} titulo="No hay pedidos pendientes de procesar" />
         ) : (
           <div className="mt-3">
             <TablaLibros rows={rows} tipo="pago" onCambio={load} />
@@ -313,18 +327,18 @@ export function EditorialReport() {
         )}
       </section>
 
-      <p className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
+      <Aviso tono="info">
         Cuando la editorial conteste con los códigos, el paso siguiente es{' '}
         <Link href="/gestion/licencias/envios" className="font-semibold underline">
           Envío de licencias
         </Link>
         : allí se pegan y se le mandan a cada alumno.
-      </p>
+      </Aviso>
 
       {/* 2 · Banco de libros (gratis) */}
       <section>
         <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-          <Gift className="h-4 w-4 text-emerald-600" /> 2 · Banco de libros · gratis ({totalBanco})
+          <Gift aria-hidden className="h-4 w-4 text-zinc-400" /> 2 · Banco de libros · gratis ({totalBanco})
         </h2>
         <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
           <p className="text-sm text-zinc-600 dark:text-zinc-300">
@@ -332,22 +346,20 @@ export function EditorialReport() {
             curso. No sale de los pedidos (un alumno del banco las tiene aunque no entre nunca en el formulario):
             son <strong>alumnos BdL × libros del banco de su curso</strong>, resueltos por idioma.
           </p>
-          <p className="mt-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">
-            <TriangleAlert className="mr-1 inline h-3.5 w-3.5" />
+          <Aviso tono="aviso" className="mt-2">
             Este informe es el <strong>censo completo</strong>, no es incremental: sale todo, cada vez. Descárgalo una
             vez por campaña y vuelve a hacerlo solo si entra alumnado nuevo del banco (pidiendo entonces a la editorial
             únicamente la diferencia).
-          </p>
+          </Aviso>
           {hayBilingues && sinLengua > 0 && (
-            <p className="mt-2 rounded-xl bg-red-50 p-3 text-xs text-red-800 dark:bg-red-500/10 dark:text-red-200">
-              <TriangleAlert className="mr-1 inline h-3.5 w-3.5" />
-              Hay {sinLengua} alumno(s) sin idioma asignado, y los libros que tienen las dos versiones se reparten
+            <Aviso tono="error" className="mt-2">
+              Hay {pl(sinLengua, 'alumno', 'alumnos')} sin idioma asignado, y los libros que tienen las dos versiones se reparten
               con ese dato: sin él salen todos <strong>en castellano</strong>. Se pone clase a clase en{' '}
               <Link href="/gestion/licencias/lenguas" className="font-semibold underline">
                 Idioma por clase
               </Link>
               .
-            </p>
+            </Aviso>
           )}
           {bancoReportAt && (
             <p className="mt-3 text-xs text-zinc-500">
@@ -356,10 +368,9 @@ export function EditorialReport() {
           )}
         </div>
         {bancoRows.length === 0 ? (
-          <p className="mt-3 text-sm text-zinc-500">
-            No hay licencias del banco de libros en esta campaña. Revisa que el catálogo tenga libros marcados como
-            banco y que haya alumnado con banco de libros.
-          </p>
+          <Vacio className="mt-3" icono={<Gift />} titulo="No hay licencias del banco de libros en esta campaña">
+            Revisa que el catálogo tenga libros marcados como banco y que haya alumnado con banco de libros.
+          </Vacio>
         ) : (
           <div className="mt-3">
             <TablaLibros rows={bancoRows} gratis tipo="banco" onCambio={load} />
@@ -379,24 +390,14 @@ export function EditorialReport() {
             dos.
           </p>
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={procesarPago}
-              disabled={processing || rows.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
-            >
-              {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-              CSV de pago y marcar {pedidosCount > 0 ? `(${pedidosCount} pedidos)` : ''}
-            </button>
-            <button
-              type="button"
-              onClick={procesarBanco}
-              disabled={bancoProcessing || bancoRows.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
-            >
-              {bancoProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-              CSV del banco {totalBanco > 0 ? `(${totalBanco} licencias)` : ''}
-            </button>
+            <Button variant="outline" onClick={procesarPago} cargando={processing} disabled={rows.length === 0}>
+              <Download aria-hidden />
+              CSV de pago y marcar {pedidosCount > 0 ? `(${pl(pedidosCount, 'pedido', 'pedidos')})` : ''}
+            </Button>
+            <Button variant="outline" onClick={procesarBanco} cargando={bancoProcessing} disabled={bancoRows.length === 0}>
+              <Download aria-hidden />
+              CSV del banco {totalBanco > 0 ? `(${pl(totalBanco, 'licencia', 'licencias')})` : ''}
+            </Button>
           </div>
         </div>
       </details>

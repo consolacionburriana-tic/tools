@@ -165,7 +165,7 @@ export function TablaProteccion({
             {soloExternos > 0 && <span className="text-zinc-500"> · {soloExternos} solo sin AMPA/ONG</span>}
             {aMedias > 0 && <span className="text-zinc-500"> · {aMedias} sin contestar del todo</span>}
             {desestiman > 0 && <span className="text-red-600 dark:text-red-400"> · {desestiman} sin correo</span>}
-            {sinPd > 0 && <span className="text-zinc-400"> · {sinPd} fuera de tu etapa</span>}
+            {sinPd > 0 && <span className="text-zinc-500 dark:text-zinc-400"> · {sinPd} fuera de tu etapa</span>}
           </>
         }
       >
@@ -213,11 +213,11 @@ export function TablaProteccion({
 
       {confirmacion}
 
-      <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+      <div className="overflow-x-auto overscroll-x-contain rounded-2xl bg-white ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
         <table className="w-full min-w-[24rem] text-sm">
           <thead>
             <tr className="border-b border-zinc-100 dark:border-zinc-800">
-              <th className="p-2 text-left text-xs font-semibold uppercase tracking-wide text-zinc-400">Alumno</th>
+              <th className="p-2 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Alumno</th>
               <th className="p-2 align-bottom">
                 <span className="flex items-center justify-center gap-1">
                   <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-300">Protección de datos</span>
@@ -408,7 +408,7 @@ export function TablaProteccion({
         </table>
       </div>
 
-      <p className="px-1 text-xs text-zinc-400">
+      <p className="px-1 text-xs text-zinc-500 dark:text-zinc-400">
         La columna general pone los cuatro permisos a{' '}
         <strong className="font-medium text-emerald-600 dark:text-emerald-400">sí</strong> o a{' '}
         <strong className="font-medium text-red-600 dark:text-red-400">no</strong> de un toque;

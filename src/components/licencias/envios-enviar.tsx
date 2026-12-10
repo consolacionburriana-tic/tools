@@ -9,11 +9,19 @@
 // sea que cortar por la mitad no reenvía nada de lo ya entregado.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Eye, Loader2, Save, Send, TestTube2, X } from 'lucide-react';
+import { Eye, Save, Send, TestTube2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useConfirmar } from '@/components/ui/confirmar';
+import { Aviso } from '@/components/ui/aviso';
+import { Button } from '@/components/ui/button';
+import { Campo } from '@/components/ui/campo';
+import { Casilla } from '@/components/ui/casilla';
+import { Input } from '@/components/ui/input';
+import { Progreso } from '@/components/ui/progreso';
+import { Textarea } from '@/components/ui/textarea';
 import { haptic } from '@/lib/haptics';
+import { plural as pl } from '@/lib/texto';
 import { VARIABLES_LICENCIA, type Destino, type LicenciaFila, type TipoLicencia } from '@/lib/licencias-envios';
 
 /** Mismo tope que la ruta: ~80 correos ≈ 32 s de Gmail, dentro del maxDuration de 60. */
@@ -214,7 +222,7 @@ export function EnviosEnviar({
       }
       haptic.success();
       if (fallidos) toast.warning(`${enviados} enviados · ${fallidos} con error (se pueden reintentar)`);
-      else toast.success(`${enviados} correo(s) enviados`);
+      else toast.success(pl(enviados, 'correo enviado', 'correos enviados'));
       await onHecho();
       if (!fallidos) onCerrar();
     } finally {
@@ -248,112 +256,95 @@ export function EnviosEnviar({
 
   return (
     <Dialog open={abierto} onOpenChange={(o) => (o ? null : onCerrar())}>
-      <DialogContent className="max-h-[92vh] w-full max-w-[min(64rem,calc(100%-2rem))] overflow-y-auto sm:max-w-[min(64rem,calc(100%-2rem))]">
+      <DialogContent className="max-h-[92dvh] w-full max-w-[min(64rem,calc(100%-2rem))] overflow-y-auto sm:max-w-[min(64rem,calc(100%-2rem))]">
         <DialogHeader>
           <DialogTitle>
-            {forzar ? 'Reenviar' : 'Enviar'} {aEnviar.length} licencia(s) · {correos} correo(s)
+            {forzar ? 'Reenviar' : 'Enviar'} {pl(aEnviar.length, 'licencia', 'licencias')} · {pl(correos, 'correo', 'correos')}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {presets.map((p) => (
-            <button
+            <Button
               key={p.clave}
-              type="button"
+              variant="outline"
+              size="sm"
               onClick={() => {
                 setAsunto(p.subject);
                 setCuerpo(p.body);
               }}
-              className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               {p.nombre}
-            </button>
+            </Button>
           ))}
           {plantillas.map((p) => (
-            <button
+            <Button
               key={p.id}
-              type="button"
+              variant="suave"
+              size="sm"
               onClick={() => {
                 setAsunto(p.subject);
                 setCuerpo(p.body);
               }}
-              className="rounded-lg border border-blue-200 px-2.5 py-1 text-xs text-blue-700 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-300 dark:hover:bg-blue-500/10"
             >
               {p.nombre}
-            </button>
+            </Button>
           ))}
         </div>
 
         <div className="space-y-3">
-          <div>
-            <label className="text-xs font-medium text-zinc-500">Asunto</label>
-            <input
-              value={asunto}
-              onChange={(e) => setAsunto(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-400 dark:border-zinc-700 dark:bg-zinc-900"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-zinc-500">Mensaje</label>
-            <textarea
-              value={cuerpo}
-              onChange={(e) => setCuerpo(e.target.value)}
-              rows={12}
-              className="mt-1 w-full rounded-xl border border-zinc-200 bg-white p-3 text-sm outline-none focus:border-blue-400 dark:border-zinc-700 dark:bg-zinc-900"
-            />
-            <p className="mt-1 text-xs text-zinc-500">
-              Variables: {VARIABLES_LICENCIA.map((v) => `{${v}}`).join(' · ')}. Donde escribas{' '}
-              <code className="rounded bg-zinc-100 px-1 dark:bg-zinc-800">{'{codigo}'}</code> sale el código en
-              grande; si no lo pones, se añade al final igualmente. Puedes usar{' '}
-              <code className="rounded bg-zinc-100 px-1 dark:bg-zinc-800">&lt;b&gt;</code> como en las plantillas de
-              siempre.
-            </p>
-          </div>
+          <Campo etiqueta="Asunto" id="envio-asunto">
+            <Input id="envio-asunto" value={asunto} onChange={(e) => setAsunto(e.target.value)} />
+          </Campo>
+          <Campo
+            etiqueta="Mensaje"
+            id="envio-cuerpo"
+            ayuda={
+              <>
+                Variables: {VARIABLES_LICENCIA.map((v) => `{${v}}`).join(' · ')}. Donde escribas{' '}
+                <code className="rounded bg-zinc-100 px-1 dark:bg-zinc-800">{'{codigo}'}</code> sale el código en
+                grande; si no lo pones, se añade al final igualmente. Puedes usar{' '}
+                <code className="rounded bg-zinc-100 px-1 dark:bg-zinc-800">&lt;b&gt;</code> como en las plantillas de
+                siempre.
+              </>
+            }
+          >
+            <Textarea id="envio-cuerpo" value={cuerpo} onChange={(e) => setCuerpo(e.target.value)} rows={12} className="min-h-64" />
+          </Campo>
         </div>
 
         <div className="grid gap-2 rounded-xl border border-zinc-200 p-3 text-sm dark:border-zinc-800 sm:grid-cols-2">
-          <label className="flex items-center gap-2">
-            <input type="checkbox" checked={fusionar} onChange={(e) => setFusionar(e.target.checked)} />
-            <span>
-              Fusionar: <strong>un correo por alumno</strong>
-              <span className="block text-xs text-zinc-500">
-                Por defecto va uno por licencia, que es más fácil de buscar luego en el buzón.
-              </span>
-            </span>
-          </label>
-          <p className="text-xs text-zinc-500">
+          <Casilla
+            className="py-0"
+            marcada={fusionar}
+            onCambio={setFusionar}
+            detalle="Por defecto va uno por licencia, que es más fácil de buscar luego en el buzón."
+          >
+            Fusionar: <strong>un correo por alumno</strong>
+          </Casilla>
+          <p className="text-sm text-zinc-500">
             Destinatario: <strong>{destino === 'familia' ? 'correo de la familia' : 'correo del alumno'}</strong> (se
             cambia en la barra de la pantalla).
             {sinCorreo > 0 && (
-              <span className="mt-1 flex items-start gap-1 text-amber-600 dark:text-amber-400">
-                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                {sinCorreo} sin dirección: esas no se mandan.
+              <span className="mt-1 block font-medium text-amber-700 dark:text-amber-400">
+                {sinCorreo === 1 ? '1 sin dirección: esa no se manda.' : `${sinCorreo} sin dirección: esas no se mandan.`}
               </span>
             )}
           </p>
         </div>
 
         {correos > AVISO_CUOTA && (
-          <p className="flex items-start gap-1.5 rounded-xl bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>
-              <strong>{correos} correos en una tacada.</strong> Google Workspace corta sobre los 2.000 mensajes al
-              día por buzón, y el resto del día ya no sale nada de <code>licencias@</code>. Fusionando por alumno
-              bajan mucho; si no, pon un tope al darle a Enviar y sigue mañana por donde lo dejaste (las ya
-              enviadas no vuelven a salir).
-            </span>
-          </p>
+          <Aviso tono="aviso" titulo={`${correos} correos en una tacada.`}>
+            Google Workspace corta sobre los 2.000 mensajes al día por buzón, y el resto del día ya no sale nada de{' '}
+            <code>licencias@</code>. Fusionando por alumno bajan mucho; si no, pon un tope al darle a Enviar y sigue
+            mañana por donde lo dejaste (las ya enviadas no vuelven a salir).
+          </Aviso>
         )}
 
         {progreso && (
           <div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-              <div
-                className="h-full bg-blue-600 transition-all"
-                style={{ width: `${Math.round((progreso.hechos / Math.max(1, progreso.total)) * 100)}%` }}
-              />
-            </div>
-            <p className="mt-1 text-xs text-zinc-500">
+            <Progreso hechos={progreso.hechos} total={progreso.total} etiqueta="Correos enviados" />
+            <p className="mt-1 text-xs text-zinc-500 tabular-nums">
               {progreso.hechos} de {progreso.total} correos
             </p>
           </div>
@@ -369,11 +360,8 @@ export function EnviosEnviar({
         )}
 
         {confirmando && (
-          <div className="rounded-2xl border-2 border-emerald-300 bg-emerald-50/60 p-4 dark:border-emerald-500/40 dark:bg-emerald-500/5">
-            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-              Repasa antes de mandar
-            </p>
-            <ul className="mt-2 space-y-1 text-sm text-zinc-700 dark:text-zinc-200">
+          <Aviso tono="info" icono={false} titulo="Repasa antes de mandar">
+            <ul className="mt-2 space-y-1">
               {forzar && (
                 <li className="text-amber-700 dark:text-amber-300">
                   Ya se había enviado antes: esto es un <strong>reenvío</strong> del mismo código.
@@ -381,7 +369,7 @@ export function EnviosEnviar({
               )}
               <li>
                 Pestaña <strong>{tipo === 'banco' ? 'Banco de libros (gratis)' : 'De pago'}</strong>, con el filtro
-                de ahora mismo: <strong>{aLaVista}</strong> licencia(s) a la vista, de ellas{' '}
+                de ahora mismo: <strong>{aLaVista}</strong> {aLaVista === 1 ? 'licencia' : 'licencias'} a la vista, de ellas{' '}
                 <strong>{listasALaVista}</strong> listas para enviar.
               </li>
               <li>
@@ -396,18 +384,22 @@ export function EnviosEnviar({
                   </>
                 )}
               </li>
-              <li className="font-medium text-emerald-800 dark:text-emerald-300">
-                Van a salir <strong>{correos} correo(s)</strong> con <strong>{aEnviar.length} licencia(s)</strong>.
-                {aEnviar.length < seleccionadas.length && (
-                  <> Las otras {seleccionadas.length - aEnviar.length} se quedan como están, para otro momento.</>
-                )}
+              <li className="font-medium">
+                Van a salir <strong>{pl(correos, 'correo', 'correos')}</strong> con <strong>{pl(aEnviar.length, 'licencia', 'licencias')}</strong>.
+                {aEnviar.length < seleccionadas.length &&
+                  (seleccionadas.length - aEnviar.length === 1 ? (
+                    <> La otra se queda como está, para otro momento.</>
+                  ) : (
+                    <> Las otras {seleccionadas.length - aEnviar.length} se quedan como están, para otro momento.</>
+                  ))}
               </li>
             </ul>
 
-            <label className="mt-3 flex flex-wrap items-center gap-2 text-sm text-zinc-700 dark:text-zinc-200">
+            <label className="mt-3 flex flex-wrap items-center gap-2">
               Mandar solo las primeras
-              <input
+              <Input
                 type="number"
+                inputMode="numeric"
                 min={1}
                 max={seleccionadas.length}
                 value={tope ?? seleccionadas.length}
@@ -415,87 +407,59 @@ export function EnviosEnviar({
                   const n = Number(e.target.value);
                   setTope(!Number.isFinite(n) || n >= seleccionadas.length ? null : Math.max(1, n));
                 }}
-                className="w-24 rounded-lg border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-900"
+                className="w-24 tabular-nums"
               />
               de {seleccionadas.length}
               {tope !== null && (
-                <button
-                  type="button"
-                  onClick={() => setTope(null)}
-                  className="text-xs text-blue-600 underline dark:text-blue-400"
-                >
+                <Button variant="link" className="min-h-10" onClick={() => setTope(null)}>
                   quitar el tope
-                </button>
+                </Button>
               )}
             </label>
 
-            <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mt-3 text-xs opacity-80">
               El envío se parte solo en tandas de {TANDA} correos con barra de progreso — eso es cosa del límite
               por segundo de Gmail, no un tope de cuántas puedes mandar. Cada licencia se marca como enviada{' '}
               <strong>en cuanto su correo sale</strong>, así que si esto se corta a medias, al repetirlo no se
               reenvía nada de lo ya entregado.
             </p>
-          </div>
+          </Aviso>
         )}
 
-        <div className="-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-zinc-50 p-4 sm:flex-row sm:justify-end dark:border-zinc-800 dark:bg-zinc-900/60">
-          <button
-            type="button"
-            onClick={confirmando ? () => setConfirmando(false) : onCerrar}
-            className="rounded-xl border border-zinc-200 px-4 py-2 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
-          >
-            <X className="mr-1 inline h-4 w-4" /> {confirmando ? 'Atrás' : 'Cerrar'}
-          </button>
-          <button
-            type="button"
-            onClick={guardarPlantilla}
-            disabled={Boolean(ocupado)}
-            className="rounded-xl border border-zinc-200 px-4 py-2 text-sm text-zinc-600 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-300"
-          >
-            <Save className="mr-1 inline h-4 w-4" /> Guardar plantilla
-          </button>
-          <button
-            type="button"
+        <DialogFooter>
+          <Button variant="outline" onClick={confirmando ? () => setConfirmando(false) : onCerrar}>
+            {confirmando ? 'Atrás' : 'Cerrar'}
+          </Button>
+          <Button variant="outline" onClick={guardarPlantilla} cargando={ocupado === 'guardar'} disabled={Boolean(ocupado)}>
+            <Save aria-hidden /> Guardar plantilla
+          </Button>
+          <Button
+            variant="outline"
             onClick={verPrevia}
+            cargando={ocupado === 'previa'}
             disabled={Boolean(ocupado) || !seleccionadas.length}
-            className="rounded-xl border border-zinc-200 px-4 py-2 text-sm text-zinc-600 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-300"
           >
-            {ocupado === 'previa' ? (
-              <Loader2 className="mr-1 inline h-4 w-4 animate-spin" />
-            ) : (
-              <Eye className="mr-1 inline h-4 w-4" />
-            )}
-            Vista previa
-          </button>
-          <button
-            type="button"
+            <Eye aria-hidden /> Vista previa
+          </Button>
+          <Button
+            variant="outline"
             onClick={prueba}
+            cargando={ocupado === 'prueba'}
             disabled={Boolean(ocupado) || !seleccionadas.length}
-            className="rounded-xl border border-zinc-200 px-4 py-2 text-sm text-zinc-600 disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-300"
           >
-            {ocupado === 'prueba' ? (
-              <Loader2 className="mr-1 inline h-4 w-4 animate-spin" />
-            ) : (
-              <TestTube2 className="mr-1 inline h-4 w-4" />
-            )}
-            Prueba a mí
-          </button>
-          <button
-            type="button"
+            <TestTube2 aria-hidden /> Prueba a mí
+          </Button>
+          <Button
             onClick={confirmando ? enviar : () => setConfirmando(true)}
+            cargando={ocupado === 'envio'}
             disabled={Boolean(ocupado) || !seleccionadas.length}
-            className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-40"
           >
-            {ocupado === 'envio' ? (
-              <Loader2 className="mr-1 inline h-4 w-4 animate-spin" />
-            ) : (
-              <Send className="mr-1 inline h-4 w-4" />
-            )}
+            <Send aria-hidden />
             {confirmando
-              ? `Sí, ${forzar ? 'reenviar' : 'mandar'} ${correos} correo(s)`
-              : `${forzar ? 'Reenviar' : 'Enviar'} ${correos} correo(s)`}
-          </button>
-        </div>
+              ? `Sí, ${forzar ? 'reenviar' : 'mandar'} ${pl(correos, 'correo', 'correos')}`
+              : `${forzar ? 'Reenviar' : 'Enviar'} ${pl(correos, 'correo', 'correos')}`}
+          </Button>
+        </DialogFooter>
         {dialogo}
       </DialogContent>
     </Dialog>

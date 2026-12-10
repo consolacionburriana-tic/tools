@@ -57,9 +57,9 @@ export function ProgresoAnillo({ hechos, total, color }: Props) {
               {completo ? (
                 <motion.span
                   key="ok"
-                  initial={{ scale: 0.4, opacity: 0 }}
+                  initial={quieto ? false : { scale: 0.5, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.4, opacity: 0 }}
+                  exit={quieto ? { opacity: 0, transition: { duration: 0 } } : { scale: 0.5, opacity: 0 }}
                   transition={{ type: 'spring', stiffness: 400, damping: 15 }}
                   className="text-emerald-600 dark:text-emerald-400"
                 >
@@ -70,12 +70,12 @@ export function ProgresoAnillo({ hechos, total, color }: Props) {
                   key={pct}
                   initial={quieto ? false : { y: 7, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: -7, opacity: 0 }}
-                  transition={{ duration: 0.18 }}
+                  exit={quieto ? { opacity: 0, transition: { duration: 0 } } : { y: -7, opacity: 0 }}
+                  transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
                   className="text-sm font-bold tabular-nums text-zinc-700 dark:text-zinc-200"
                 >
                   {pct}
-                  <span className="text-xs font-semibold text-zinc-400">%</span>
+                  <span className="text-xs font-semibold text-zinc-500">%</span>
                 </motion.span>
               )}
             </AnimatePresence>

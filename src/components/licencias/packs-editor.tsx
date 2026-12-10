@@ -1,8 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Loader2, Plus, Save, Trash2 } from 'lucide-react';
+import { Check, Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import { CURSOS_FORM } from '@/lib/licencias';
+import { Button } from '@/components/ui/button';
+import { Estado } from '@/components/ui/estado';
+import { Filtro, Filtros } from '@/components/ui/filtro';
+import { Input } from '@/components/ui/input';
+import { Selector } from '@/components/ui/selector';
+import { Casilla } from '@/components/ui/casilla';
 
 interface Book {
   cod: string;
@@ -85,25 +91,16 @@ export function PacksEditor() {
   return (
     <div>
       <p className="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">Curso</p>
-      <div className="flex flex-wrap gap-2">
+      <Filtros etiqueta="Curso">
         {CURSOS_FORM.map((c) => (
-          <button
-            key={c.value}
-            type="button"
-            onClick={() => setCurso(c.value)}
-            className={`rounded-lg border px-3 py-1.5 text-sm cursor-pointer ${
-              curso === c.value
-                ? 'border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300'
-                : 'border-zinc-200 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300'
-            }`}
-          >
+          <Filtro key={c.value} activo={curso === c.value} onClick={() => setCurso(c.value)}>
             {c.label}
-          </button>
+          </Filtro>
         ))}
-      </div>
+      </Filtros>
 
       {loading && (
-        <p className="mt-6 flex items-center gap-2 text-sm text-zinc-400">
+        <p className="mt-6 flex items-center gap-2 text-sm text-zinc-500">
           <Loader2 className="h-4 w-4 animate-spin" /> Cargando…
         </p>
       )}
@@ -119,68 +116,70 @@ export function PacksEditor() {
           {packs.map((p, i) => (
             <div key={i} className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
               <div className="flex flex-wrap items-center gap-2">
-                <input
+                <Input
                   value={p.name}
                   onChange={(e) => update(i, { name: e.target.value })}
-                  className="flex-1 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800/50 dark:text-zinc-100"
+                  aria-label="Nombre del pack"
+                  className="min-w-0 flex-1 basis-40 font-medium"
                 />
-                <select
+                <Selector
                   value={p.selectionMode}
                   onChange={(e) => update(i, { selectionMode: e.target.value })}
-                  className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800/50 dark:text-zinc-200"
+                  aria-label="Cómo se elige"
+                  className="w-auto min-w-52 flex-1 sm:flex-none"
                 >
                   {MODES.map((m) => (
                     <option key={m.value} value={m.value}>
                       {m.label}
                     </option>
                   ))}
-                </select>
-                <button
+                </Selector>
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon"
                   onClick={() => removePack(i)}
-                  aria-label="Eliminar pack"
-                  className="rounded-lg p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 cursor-pointer"
+                  aria-label={`Quitar el pack «${p.name}»`}
+                  className="text-zinc-500 hover:bg-red-50 hover:text-red-700 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-300"
                 >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                  <Trash2 />
+                </Button>
               </div>
               <div className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 {books.map((b) => {
                   const on = p.bookCods.includes(b.cod);
                   return (
-                    <label
+                    <Casilla
                       key={b.cod}
-                      className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
+                      marcada={on}
+                      onCambio={() => toggleBook(i, b.cod)}
+                      className={`min-h-11 gap-2 rounded-lg border px-3 ${
                         on ? 'border-blue-400 bg-blue-50 dark:bg-blue-500/10' : 'border-zinc-200 dark:border-zinc-700'
                       }`}
                     >
-                      <input type="checkbox" checked={on} onChange={() => toggleBook(i, b.cod)} className="accent-blue-600" />
-                      <span className="flex-1 text-zinc-700 dark:text-zinc-200">{b.asignatura}</span>
-                      <span className="text-xs text-zinc-400">{b.cod}</span>
-                    </label>
+                      <span className="flex items-baseline gap-2">
+                        <span className="min-w-0 flex-1 break-words text-zinc-700 dark:text-zinc-200">{b.asignatura}</span>
+                        <span className="shrink-0 text-xs text-zinc-500">{b.cod}</span>
+                      </span>
+                    </Casilla>
                   );
                 })}
               </div>
             </div>
           ))}
 
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={addPack}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
-            >
-              <Plus className="h-4 w-4" /> Añadir pack
-            </button>
-            <button
-              type="button"
-              onClick={save}
-              disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
-            >
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Guardar
-            </button>
-            {saved && <span className="text-sm text-emerald-600">Guardado ✓</span>}
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="outline" onClick={addPack}>
+              <Plus aria-hidden /> Añadir pack
+            </Button>
+            <Button type="button" onClick={save} cargando={saving}>
+              {!saving && <Save aria-hidden />} Guardar packs
+            </Button>
+            {saved && (
+              <Estado tono="ok" icono={<Check />}>
+                Guardado
+              </Estado>
+            )}
           </div>
         </div>
       )}

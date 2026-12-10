@@ -115,15 +115,15 @@ export function TablaServicios({
 
       {confirmacion}
 
-      <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+      <div className="overflow-x-auto overscroll-x-contain rounded-2xl bg-white ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
         <table className="w-full min-w-[20rem] text-sm">
           <thead>
             <tr className="border-b border-zinc-100 dark:border-zinc-800">
-              <th className="p-2 text-left text-xs font-semibold uppercase tracking-wide text-zinc-400">Alumno</th>
+              <th className="p-2 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Alumno</th>
               {columnas.map((s) => (
                 <th key={s} className="p-2 align-bottom">
                   <span className="block text-center text-xs font-semibold text-zinc-600 dark:text-zinc-300">
-                    {SERVICIO_LABEL[s].titulo} <span className="font-normal text-zinc-400">{cuantos(s)}</span>
+                    {SERVICIO_LABEL[s].titulo} <span className="font-normal text-zinc-500 dark:text-zinc-400">{cuantos(s)}</span>
                   </span>
                   {puedeEditar && filas.length > 0 && (
                     <span className="mt-1 flex justify-center gap-0.5">
@@ -161,7 +161,7 @@ export function TablaServicios({
           <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {filas.length === 0 && (
               <tr>
-                <td colSpan={columnas.length + 1} className="p-6 text-center text-sm text-zinc-400">
+                <td colSpan={columnas.length + 1} className="p-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
                   Nadie con ese filtro.
                 </td>
               </tr>
@@ -194,7 +194,7 @@ export function TablaServicios({
         </table>
       </div>
       {!puedeEditar && (
-        <p className="px-1 text-xs text-zinc-400">Aquí solo miras: esto lo marcan secretaría, dirección o TIC.</p>
+        <p className="px-1 text-xs text-zinc-500 dark:text-zinc-400">Aquí solo miras: esto lo marcan secretaría, dirección o TIC.</p>
       )}
     </div>
   );

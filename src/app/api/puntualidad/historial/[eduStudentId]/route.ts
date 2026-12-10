@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { moduloDesactivado } from '@/lib/permissions';
 import { isGuardResponse, requireSession } from '@/lib/auth-guards';
 import { historialAlumno } from '@/lib/puntualidad-server';
+import { hoyEnEspana } from '@/lib/oratorios';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +14,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ eduS
   if (isGuardResponse(guard)) return guard;
   try {
     const { eduStudentId } = await params;
-    const hoy = new URL(request.url).searchParams.get('fecha') ?? new Date().toISOString().slice(0, 10);
+    const hoy = new URL(request.url).searchParams.get('fecha') ?? hoyEnEspana();
     const historial = await historialAlumno(eduStudentId, hoy);
     if (!historial) return NextResponse.json({ error: 'Alumno no encontrado' }, { status: 404 });
     return NextResponse.json(historial);

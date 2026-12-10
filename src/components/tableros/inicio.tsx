@@ -201,8 +201,8 @@ function LoTuyo({ mias, hoy }: { mias: TarjetaMia[]; hoy: string }) {
                     {/* En el móvil los chips van debajo del título: si no, no se lee de qué es la tarea */}
                     <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{t.titulo}</span>
-                        <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">
+                        <span className="block text-sm font-medium break-words text-zinc-900 dark:text-zinc-100">{t.titulo}</span>
+                        <span className="block text-xs break-words text-zinc-500 dark:text-zinc-400">
                           {t.equipoNombre} · {t.tableroNombre} · {t.columnaNombre}
                           {t.checklistTotal > 0 && ` · ${t.checklistHechos}/${t.checklistTotal} pasos`}
                         </span>
@@ -276,8 +276,8 @@ function SeccionEquipo({
           {equipo.emoji}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-lg font-semibold text-zinc-900 dark:text-zinc-100">{equipo.nombre}</h2>
-          {equipo.descripcion && <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">{equipo.descripcion}</p>}
+          <h2 className="text-lg font-semibold break-words text-zinc-900 dark:text-zinc-100">{equipo.nombre}</h2>
+          {equipo.descripcion && <p className="text-xs break-words text-zinc-500 dark:text-zinc-400">{equipo.descripcion}</p>}
         </div>
         <Button
           type="button"
@@ -358,8 +358,8 @@ function BaldosaTablero({ tablero: t }: { tablero: TableroResumen }) {
           {t.emoji}
         </span>
         <span className="min-w-0 flex-1 pt-0.5">
-          <span className="block truncate font-semibold text-zinc-900 dark:text-zinc-100">{t.nombre}</span>
-          {t.descripcion && <span className="line-clamp-2 text-xs text-zinc-500 dark:text-zinc-400">{t.descripcion}</span>}
+          <span className="block font-semibold break-words text-zinc-900 dark:text-zinc-100">{t.nombre}</span>
+          {t.descripcion && <span className="line-clamp-2 text-xs break-words text-zinc-500 dark:text-zinc-400">{t.descripcion}</span>}
         </span>
         <NavPending />
       </span>
@@ -450,7 +450,7 @@ function DialogoNuevoEquipo({ onClose, onCreado }: { onClose: () => void; onCrea
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogTitle>Nuevo equipo</DialogTitle>
         <CamposAspecto
           {...{ nombre, setNombre, emoji, setEmoji, color, setColor, descripcion, setDescripcion }}
@@ -551,7 +551,7 @@ function DialogoEquipo({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogTitle className="flex items-center gap-2">
           <Users aria-hidden className="size-5" /> {equipo.emoji} {equipo.nombre}
         </DialogTitle>
@@ -584,10 +584,10 @@ function DialogoEquipo({
               <li key={m.email} className="flex items-center gap-2.5 px-3 py-2">
                 <Avatar email={m.email} nombre={m.nombre} className="ring-0" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                  <span className="block text-sm font-medium break-words text-zinc-900 dark:text-zinc-100">
                     {m.nombre} {m.email === yo && <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">(tú)</span>}
                   </span>
-                  <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">{m.email}</span>
+                  <span className="block text-xs wrap-anywhere text-zinc-500 dark:text-zinc-400">{m.email}</span>
                 </span>
                 {esAdmin ? (
                   <>
@@ -606,7 +606,12 @@ function DialogoEquipo({
                           : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300',
                       )}
                     >
-                      <Shield aria-hidden className="size-3.5" /> {m.rol === 'admin' ? 'Admin' : 'Miembro'}
+                      <Shield aria-hidden className="size-3.5" />
+                      {/* Mismo ancho con «Admin» que con «Miembro»: la papelera de al lado no baila */}
+                      <span className="inline-grid justify-items-center [&>*]:col-start-1 [&>*]:row-start-1">
+                        <span className={cn(m.rol !== 'admin' && 'invisible')}>Admin</span>
+                        <span className={cn(m.rol === 'admin' && 'invisible')}>Miembro</span>
+                      </span>
                     </button>
                     {m.email !== yo && (
                       <Button
@@ -747,7 +752,12 @@ function DialogoAvisos({ onClose }: { onClose: () => void }) {
           <Bell aria-hidden className="size-5" /> Avisos por correo
         </DialogTitle>
         {!p ? (
-          <Skeleton className="h-24 rounded-xl" />
+          // Del alto de los dos interruptores y la nota: al llegar, el diálogo no crece
+          <div className="space-y-2">
+            <Skeleton className="h-16 rounded-xl" />
+            <Skeleton className="h-20 rounded-xl" />
+            <Skeleton className="h-8 rounded-lg" />
+          </div>
         ) : (
           <div className="space-y-2">
             <Interruptor

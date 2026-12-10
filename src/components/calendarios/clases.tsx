@@ -33,7 +33,7 @@ import { EnCurso } from '@/components/ui/progreso';
 import { Selector } from '@/components/ui/selector';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { Vacio } from '@/components/ui/vacio';
-import { Casilla, CasillaFila } from './casilla';
+import { Casilla, CasillaFila } from '@/components/ui/casilla';
 
 type FiltroEstado = 'todas' | 'ARCHIVED' | 'ACTIVE' | 'otras';
 const FILTROS_ESTADO: [FiltroEstado, string][] = [
@@ -263,6 +263,7 @@ export function PanelClases({ iniciales }: { iniciales: ClaseFila[] }) {
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <Input
             type="search"
+            buscar
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Texto libre: «tutoría», «matemáticas», «3ESO», un profe…"

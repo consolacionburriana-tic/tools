@@ -26,6 +26,7 @@ import { ETAPA_LABEL, ETAPA_ORDEN } from '@/components/cuaderno/tipos';
 import { ASIGNATURAS_MAX } from '@/lib/cuaderno/campos';
 import { etapaDeCurso, type Etapa } from '@/lib/cursos';
 import { haptic } from '@/lib/haptics';
+import { plural } from '@/lib/texto';
 
 interface AsignaturaUI {
   id: string;
@@ -443,7 +444,7 @@ function Asignatura({
       )}
 
       <span className="w-24 shrink-0 text-right text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
-        {a.alumnos === null ? 'a mano' : `${a.alumnos} alumnos`}
+        {a.alumnos === null ? 'a mano' : plural(a.alumnos, 'alumno', 'alumnos')}
       </span>
 
       <div className="flex shrink-0 items-center gap-1">

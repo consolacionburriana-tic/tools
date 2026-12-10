@@ -113,3 +113,20 @@ export function agruparPorNivel<T extends { nombre: string; fecha: string | null
       a.nivel.localeCompare(b.nivel, 'es'),
   );
 }
+
+/**
+ * «12,50 €» a partir del importe tal como se guarda («12.50»). Sin importe o si no es un
+ * número, cadena vacía; los enteros, sin decimales («15 €»).
+ */
+export function importeEuros(importe: string | null | undefined): string {
+  if (importe == null || importe.trim() === '') return '';
+  const n = Number(importe);
+  if (!Number.isFinite(n)) return '';
+  return n.toLocaleString('es-ES', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+  });
+}
+
+export { plural } from '@/lib/texto';

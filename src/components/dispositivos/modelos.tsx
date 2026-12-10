@@ -4,14 +4,14 @@
 // estándar, 9.ª generación 64 GB…»), para que nadie escriba el mismo modelo de cinco maneras.
 // Un modelo en uso no se borra: se archiva y deja de ofrecerse.
 import { useState } from 'react';
-import { Archive, ArchiveRestore, Loader2, Pencil, Plus, Tablet } from 'lucide-react';
+import { Archive, ArchiveRestore, Pencil, Plus, Tablet } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import type { ModeloDis } from '@/lib/dispositivos-server';
 import type { Acciones } from './panel';
 import { pedir } from './comun';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Vacio } from '@/components/ui/vacio';
 
@@ -56,9 +56,9 @@ export function Modelos({ modelos, acciones }: { modelos: ModeloDis[]; acciones:
           Los modelos que se ofrecen al dar de alta un iPad del cole o al apuntar el de un alumno. Nombre y capacidad, y listo.
         </p>
         {editando !== 'nuevo' && (
-          <button type="button" className={buttonVariants()} onClick={() => setEditando('nuevo')}>
-            <Plus className="h-4 w-4" /> Modelo nuevo
-          </button>
+          <Button onClick={() => setEditando('nuevo')}>
+            <Plus /> Modelo nuevo
+          </Button>
         )}
       </div>
 
@@ -83,18 +83,17 @@ export function Modelos({ modelos, acciones }: { modelos: ModeloDis[]; acciones:
                   {m.notas ? ` · ${m.notas}` : ''}
                 </span>
               </span>
-              {ocupado === m.id && <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />}
-              <button type="button" className={buttonVariants({ variant: 'outline' })} onClick={() => setEditando(m.id)} aria-label={`Editar ${m.etiqueta}`}>
-                <Pencil className="h-4 w-4" />
-              </button>
+              <Button variant="outline" size="icon" onClick={() => setEditando(m.id)} aria-label={`Editar ${m.etiqueta}`}>
+                <Pencil />
+              </Button>
               {m.activo ? (
-                <button type="button" className={buttonVariants({ variant: 'outline' })} onClick={() => void quitar(m)} disabled={ocupado === m.id} aria-label={`Quitar ${m.etiqueta}`}>
-                  <Archive className="h-4 w-4" /> <span className="hidden sm:inline">{m.enUso ? 'Archivar' : 'Quitar'}</span>
-                </button>
+                <Button variant="outline" onClick={() => void quitar(m)} cargando={ocupado === m.id} aria-label={`Quitar ${m.etiqueta}`}>
+                  <Archive /> <span className="hidden sm:inline">{m.enUso ? 'Archivar' : 'Quitar'}</span>
+                </Button>
               ) : (
-                <button type="button" className={buttonVariants({ variant: 'outline' })} onClick={() => void reactivar(m)} disabled={ocupado === m.id}>
-                  <ArchiveRestore className="h-4 w-4" /> <span className="hidden sm:inline">Recuperar</span>
-                </button>
+                <Button variant="outline" onClick={() => void reactivar(m)} cargando={ocupado === m.id} aria-label={`Recuperar ${m.etiqueta}`}>
+                  <ArchiveRestore /> <span className="hidden sm:inline">Recuperar</span>
+                </Button>
               )}
             </div>
           ),
@@ -151,9 +150,9 @@ function FormModelo({ modelo, acciones, onCerrar }: { modelo?: ModeloDis; accion
         <Input value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Wi-Fi, gris espacial…" />
       </label>
       <div className="flex gap-2">
-        <button type="button" className={buttonVariants({ variant: 'outline' })} onClick={onCerrar}>
+        <Button variant="outline" onClick={onCerrar}>
           Cancelar
-        </button>
+        </Button>
         <Button type="submit" cargando={ocupado}>
           Guardar
         </Button>

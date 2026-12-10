@@ -25,31 +25,48 @@ import { resumenInventario } from '@/lib/inventario-server';
 import { hoyISO, resumenUrgente, textoResumenUrgente } from '@/lib/tableros';
 import { esTemporadaLicencias } from '@/lib/licencias';
 import { herramientasDe, saludo } from '@/lib/escritorio';
-import { cookieBienvenida, debeBienvenida, fraseBienvenida } from '@/lib/bienvenida';
+import { BIENVENIDA_ID, cookieBienvenida, debeBienvenida, fraseBienvenida } from '@/lib/bienvenida';
+import { marcarVisto, yaVisto } from '@/lib/vistos-server';
 import { cookieSolicitud, SOLICITABLES } from '@/lib/solicitud-acceso';
 import { CONFIGURACION } from '@/lib/configuracion';
 import { Escritorio, type Aviso, type Cifra } from '@/components/home/escritorio';
 import { SelectorTema } from '@/components/home/selector-tema';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { BarraSuperior } from '@/components/ui/cabecera-modulo';
+import { plural } from '@/lib/texto';
 
 export const metadata = { title: 'Escritorio · Tools Consolación' };
 
 const ZONA = CONFIGURACION.calendario.zonaHoraria;
-const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
 // Ficha: docs/03-escritorio-admin.md. Aquí se resuelve qué ve cada uno y se cuenta lo que haga
 // falta (todo en una tanda); el reparto en grupos está en `src/lib/escritorio.ts` y la pantalla,
 // en `components/home/escritorio.tsx`.
+/**
+ * Si toca la bienvenida, y si toca la da por vista. Sin la tabla auth_vistos en Neon, como antes:
+ * la cookie de este navegador. Quien ya la vio con la cookie la tiene vista también en la tabla.
+ */
+async function tocaBienvenida(email: string, valorCookie: string | undefined, forzar: boolean, emulando: boolean): Promise<boolean> {
+  if (forzar) return true;
+  if (emulando) return false;
+  const clave = `bienvenida:${BIENVENIDA_ID}`;
+  const visto = await yaVisto(email, clave);
+  if (visto === null) return debeBienvenida(valorCookie, false);
+  if (visto) return false;
+  await marcarVisto(email, clave);
+  return debeBienvenida(valorCookie, false);
+}
+
 export default async function EscritorioPage({ searchParams }: { searchParams: Promise<{ bienvenida?: string }> }) {
   const user = await getSessionUser();
   if (!user) redirect('/gestion/login');
   // Con sesión pero sin rol (alumnado, cuentas que no son del claustro): a la portada de fuera.
   if (!user.role) redirect('/');
   const [galletas, { bienvenida: forzar }] = await Promise.all([cookies(), searchParams]);
-  // La bienvenida: la primera vez tras el estreno (cookie por persona), o siempre con `?bienvenida=1`.
+  // La bienvenida: una vez por persona tras el estreno, entre desde el dispositivo que entre
+  // (auth_vistos), o siempre con `?bienvenida=1`. Emulando no sale: no se gasta la de otro.
   const nombreCookie = cookieBienvenida(user.email);
-  const bienvenida = debeBienvenida(galletas.get(nombreCookie)?.value, forzar === '1')
+  const bienvenida = (await tocaBienvenida(user.email, galletas.get(nombreCookie)?.value, forzar === '1', !!user.emulando))
     ? { frase: fraseBienvenida(user.email), cookie: nombreCookie }
     : null;
   // Los accesos que ya pidió desde este navegador: su tarjeta sale como «Solicitud enviada».

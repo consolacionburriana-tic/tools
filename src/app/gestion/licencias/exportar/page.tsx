@@ -25,7 +25,7 @@ function ExportCard({ tipo, titulo, desc, n }: { tipo: string; titulo: string; d
         <p className="font-semibold text-zinc-900 dark:text-zinc-100">{titulo}</p>
         <p className="text-sm text-zinc-500 dark:text-zinc-400">{desc}</p>
       </div>
-      <span className="shrink-0 text-sm text-zinc-500 tabular-nums dark:text-zinc-400">{n} filas</span>
+      <span className="shrink-0 text-sm text-zinc-500 tabular-nums dark:text-zinc-400">{n} {n === 1 ? 'fila' : 'filas'}</span>
       {n > 0 ? (
         <a
           href={`/api/licencias/admin/export?tipo=${tipo}`}

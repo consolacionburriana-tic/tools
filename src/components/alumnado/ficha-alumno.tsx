@@ -54,6 +54,7 @@ import type { FichaAlumno } from '@/lib/alumnado-server';
 import { haptic } from '@/lib/haptics';
 import { Button } from '@/components/ui/button';
 import { Estado, type TonoEstado } from '@/components/ui/estado';
+import { plural } from '@/lib/texto';
 
 const fecha = (iso: string | null | undefined, conAnio = true) => {
   if (!iso) return null;
@@ -87,7 +88,7 @@ export function FichaAlumnoPanel({
     return (
       <div className="flex h-64 flex-col items-center justify-center gap-2 px-6 text-center">
         <Users className="h-8 w-8 text-zinc-300 dark:text-zinc-700" />
-        <p className="text-sm text-zinc-400">Elige un alumno de la lista para ver su ficha.</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">Elige un alumno de la lista para ver su ficha.</p>
       </div>
     );
   }
@@ -132,12 +133,12 @@ export function FichaAlumnoPanel({
           </div>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-zinc-500">
             <span className="font-medium text-zinc-700 dark:text-zinc-200">{ficha.clase}</span>
-            {ficha.numero !== null && <span className="text-zinc-400">nº {ficha.numero}</span>}
+            {ficha.numero !== null && <span className="text-zinc-500 dark:text-zinc-400">nº {ficha.numero}</span>}
             {edad !== null && <span>· {edad} años</span>}
             {ficha.sexo && SEXO[ficha.sexo] && <span>· {SEXO[ficha.sexo]}</span>}
           </p>
           {ficha.tutores.length > 0 && (
-            <p className="mt-0.5 text-xs text-zinc-400">
+            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
               Tutor/a: {ficha.tutores.map((t) => t.nombre).join(' · ')}
               {ficha.tutorPersonal && ficha.tutores.length > 1 && (
                 <span className="text-zinc-500"> · personal: {ficha.tutorPersonal}</span>
@@ -219,7 +220,7 @@ export function FichaAlumnoPanel({
             texto={`${ficha.puntualidad.retrasos} retraso${ficha.puntualidad.retrasos === 1 ? '' : 's'}`}
             detalle={
               ficha.puntualidad.consecuenciasPendientes > 0
-                ? `${ficha.puntualidad.consecuenciasPendientes} consecuencia(s) sin cumplir`
+                ? `${plural(ficha.puntualidad.consecuenciasPendientes, 'consecuencia', 'consecuencias')} sin cumplir`
                 : undefined
             }
           />
@@ -228,7 +229,7 @@ export function FichaAlumnoPanel({
           <Chip
             tono="info"
             icono={<ClipboardList className="h-3.5 w-3.5" />}
-            texto={`${ficha.abc.informes} registro(s) ABC`}
+            texto={`${plural(ficha.abc.informes, 'registro', 'registros')} ABC`}
             detalle={fecha(ficha.abc.ultimo) ?? undefined}
           />
         )}
@@ -241,7 +242,7 @@ export function FichaAlumnoPanel({
         accion={<CopiarLista valores={correosFamilia} etiqueta="Copiar correos" />}
       >
         {ficha.familiares.length === 0 ? (
-          <p className="text-sm text-zinc-400">No hay familiares registrados en la BBDD central.</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">No hay familiares registrados en la BBDD central.</p>
         ) : (
           <div className="space-y-2.5">
             {ficha.familiares.map((f) => (
@@ -251,7 +252,7 @@ export function FichaAlumnoPanel({
         )}
         {(ficha.telEmergencia || ficha.moviles.length > 0 || ficha.email) && (
           <div className="mt-3 space-y-0.5 border-t border-zinc-100 pt-2.5 dark:border-zinc-800">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-zinc-400">Del alumno</p>
+            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Del alumno</p>
             {ficha.telEmergencia && <Telefono etiqueta="Emergencias" valor={ficha.telEmergencia} />}
             {ficha.moviles.map((m, i) => (
               <Telefono key={m} etiqueta={`Móvil${ficha.moviles.length > 1 ? ` ${i + 1}` : ''}`} valor={m} />
@@ -298,7 +299,7 @@ export function FichaAlumnoPanel({
         <Tarjeta titulo="Familia y domicilio">
           {ficha.hermanos.length > 0 && (
             <div className="mb-2">
-              <p className="mb-1 text-xs text-zinc-400">
+              <p className="mb-1 text-xs text-zinc-500 dark:text-zinc-400">
                 {ficha.hermanos.length === 1 ? 'Hermano/a en el centro' : `${ficha.hermanos.length} hermanos en el centro`}
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -320,7 +321,7 @@ export function FichaAlumnoPanel({
           )}
           {ficha.domicilio && (
             <div className="flex items-baseline justify-between gap-2">
-              <span className="inline-flex shrink-0 items-center gap-1 text-xs text-zinc-400">
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
                 <MapPin className="h-3 w-3" /> Domicilio
               </span>
               <Copiable
@@ -328,15 +329,15 @@ export function FichaAlumnoPanel({
                 etiqueta="domicilio"
                 className="min-w-0 text-right text-sm text-zinc-800 dark:text-zinc-100"
               >
-                <span className="block truncate">{ficha.domicilio.calle}</span>
+                <span className="block break-words">{ficha.domicilio.calle}</span>
               </Copiable>
             </div>
           )}
           {ficha.domicilio?.poblacion && (
-            <p className="text-right text-xs text-zinc-400">{ficha.domicilio.poblacion}</p>
+            <p className="text-right text-xs text-zinc-500 dark:text-zinc-400">{ficha.domicilio.poblacion}</p>
           )}
           {(ficha.lugarNacimiento || ficha.nacionalidad) && (
-            <p className="mt-1.5 border-t border-zinc-100 pt-1.5 text-xs text-zinc-400 dark:border-zinc-800">
+            <p className="mt-1.5 border-t border-zinc-100 pt-1.5 text-xs text-zinc-500 dark:text-zinc-400 dark:border-zinc-800">
               Nacido/a en {[ficha.lugarNacimiento, ficha.provinciaNacimiento, ficha.paisNacimiento].filter(Boolean).join(', ')}
               {ficha.nacionalidad && ` · nacionalidad ${ficha.nacionalidad.toLowerCase()}`}
             </p>
@@ -442,7 +443,7 @@ function Familiar({ familiar }: { familiar: FichaAlumno['familiares'][number] })
         <Copiable valor={familiar.nombre} etiqueta="nombre" className="-ml-1.5 text-sm font-medium text-zinc-900 dark:text-zinc-100">
           {familiar.nombre}
         </Copiable>
-        <span className="text-xs text-zinc-400">
+        <span className="text-xs text-zinc-500 dark:text-zinc-400">
           {familiar.parentesco ? (PARENTESCO[familiar.parentesco] ?? familiar.parentesco.toLowerCase()) : 'familiar'}
         </span>
         {familiar.guardaCustodia && (
@@ -461,7 +462,7 @@ function Familiar({ familiar }: { familiar: FichaAlumno['familiares'][number] })
         // Educamos marca al tutor fallecido y hay uno en el listado real. No se le ofrecen
         // botones de llamar ni de escribir: que la app invite a llamar a alguien que ha
         // muerto es exactamente el tipo de fallo que no se puede permitir.
-        <p className="mt-1 text-xs italic text-zinc-400">Marcado como fallecido en Educamos.</p>
+        <p className="mt-1 text-xs italic text-zinc-500 dark:text-zinc-400">Marcado como fallecido en Educamos.</p>
       ) : (
         <div className="mt-1 space-y-0.5">
           {familiar.telefonos.map((t) => (
@@ -471,7 +472,7 @@ function Familiar({ familiar }: { familiar: FichaAlumno['familiares'][number] })
             <Correo key={c} etiqueta="Correo" valor={c} />
           ))}
           {familiar.telefonos.length === 0 && familiar.correos.length === 0 && (
-            <p className="text-xs italic text-zinc-400">Sin teléfono ni correo en la BBDD.</p>
+            <p className="text-xs italic text-zinc-500 dark:text-zinc-400">Sin teléfono ni correo en la BBDD.</p>
           )}
         </div>
       )}
@@ -486,7 +487,7 @@ function Telefono({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   const wa = whatsapp(valor);
   return (
     <div className="flex min-w-0 items-center justify-between gap-1">
-      <span className="shrink-0 text-xs text-zinc-400">{etiqueta}</span>
+      <span className="shrink-0 text-xs text-zinc-500 dark:text-zinc-400">{etiqueta}</span>
       <div className="flex min-w-0 items-center gap-0.5">
         <Copiable valor={tel.texto} etiqueta={etiqueta} mono className="text-sm text-zinc-800 dark:text-zinc-100" />
         {tel.tel && (
@@ -519,7 +520,7 @@ function Telefono({ etiqueta, valor }: { etiqueta: string; valor: string }) {
 function Correo({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   return (
     <div className="flex min-w-0 items-center justify-between gap-1">
-      <span className="shrink-0 text-xs text-zinc-400">{etiqueta}</span>
+      <span className="shrink-0 text-xs text-zinc-500 dark:text-zinc-400">{etiqueta}</span>
       <div className="flex min-w-0 items-center gap-0.5">
         <Copiable valor={valor} etiqueta={etiqueta} className="min-w-0 text-sm text-zinc-800 dark:text-zinc-100" />
         <a
@@ -559,7 +560,7 @@ function Historial({ ficha }: { ficha: FichaAlumno }) {
           <ul className="space-y-0.5">
             {ficha.licencias.libros.map((l, i) => (
               <li key={`${l.cod}-${i}`} className="flex gap-2 text-xs">
-                <span className="font-mono text-zinc-400">{l.cod}</span>
+                <span className="font-mono text-zinc-500 dark:text-zinc-400">{l.cod}</span>
                 <span className="min-w-0 flex-1 text-zinc-700 dark:text-zinc-200">{l.nombre ?? l.asignatura ?? '—'}</span>
                 {l.banco && <span className="text-emerald-600 dark:text-emerald-400">banco</span>}
               </li>
@@ -588,7 +589,7 @@ function Historial({ ficha }: { ficha: FichaAlumno }) {
                 ))}
               </ul>
             ) : (
-              <p className="text-zinc-400">Los libros del lote aún no están valorados.</p>
+              <p className="text-zinc-500 dark:text-zinc-400">Los libros del lote aún no están valorados.</p>
             )}
           </div>
         ),
@@ -599,8 +600,8 @@ function Historial({ ficha }: { ficha: FichaAlumno }) {
         titulo: 'Puntualidad',
         contenido: (
           <p className="text-xs text-zinc-500">
-            {ficha.puntualidad.retrasos} retraso(s) este curso, {ficha.puntualidad.minutosTotales} min en total,{' '}
-            {ficha.puntualidad.justificados} justificado(s). Último: {fecha(ficha.puntualidad.ultimo) ?? '—'}.
+            {plural(ficha.puntualidad.retrasos, 'retraso', 'retrasos')} este curso, {ficha.puntualidad.minutosTotales} min en total,{' '}
+            {plural(ficha.puntualidad.justificados, 'justificado', 'justificados')}. Último: {fecha(ficha.puntualidad.ultimo) ?? '—'}.
           </p>
         ),
       });
@@ -613,8 +614,8 @@ function Historial({ ficha }: { ficha: FichaAlumno }) {
             {ficha.salidas.map((s, i) => (
               <li key={`${s.nombre}-${i}`} className="flex gap-2">
                 <span className="min-w-0 flex-1 text-zinc-700 dark:text-zinc-200">{s.nombre}</span>
-                <span className="text-zinc-400">{fecha(s.fecha) ?? ''}</span>
-                <span className={s.estado === 'no_va' ? 'text-zinc-400' : 'text-emerald-600 dark:text-emerald-400'}>
+                <span className="text-zinc-500 dark:text-zinc-400">{fecha(s.fecha) ?? ''}</span>
+                <span className={s.estado === 'no_va' ? 'text-zinc-500 dark:text-zinc-400' : 'text-emerald-600 dark:text-emerald-400'}>
                   {s.estado === 'no_va' ? 'no va' : 'apuntado'}
                 </span>
                 {s.justificante === 'subido' && <span className="text-zinc-500">justificante enviado</span>}
@@ -659,7 +660,7 @@ function Historial({ ficha }: { ficha: FichaAlumno }) {
 
   if (bloques.length === 0) {
     return (
-      <p className="px-1 pb-2 text-xs text-zinc-400">
+      <p className="px-1 pb-2 text-xs text-zinc-500 dark:text-zinc-400">
         Todavía no hay historial de módulos para este alumno (ni retrasos, ni salidas, ni valoración de libros).
       </p>
     );
@@ -676,7 +677,7 @@ function Historial({ ficha }: { ficha: FichaAlumno }) {
         className="flex w-full items-center gap-2 p-3.5 text-left"
       >
         <h3 className="flex-1 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-          Historial <span className="font-normal text-zinc-400">· {bloques.length} bloque(s)</span>
+          Historial <span className="font-normal text-zinc-500 dark:text-zinc-400">· {plural(bloques.length, 'bloque', 'bloques')}</span>
         </h3>
         <ChevronDown className={`h-4 w-4 text-zinc-400 transition-transform ${abierto ? 'rotate-180' : ''}`} />
       </button>
@@ -684,7 +685,7 @@ function Historial({ ficha }: { ficha: FichaAlumno }) {
         <div className="space-y-3 border-t border-zinc-100 p-3.5 dark:border-zinc-800">
           {bloques.map((b) => (
             <div key={b.titulo}>
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-zinc-400">{b.titulo}</p>
+              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{b.titulo}</p>
               {b.contenido}
             </div>
           ))}

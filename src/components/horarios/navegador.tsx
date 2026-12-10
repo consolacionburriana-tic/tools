@@ -501,7 +501,7 @@ function Celda({
           : undefined
       }
       className={cn(
-        'w-full rounded-lg border px-2 text-left transition-colors outline-none hover:border-zinc-400 focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:border-zinc-500',
+        'min-h-10 w-full rounded-lg border px-2 text-left transition-colors outline-none hover:border-zinc-400 focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:border-zinc-500',
         grande ? 'py-2.5' : 'py-1.5',
         color
           ? 'border-l-[3px] border-l-[var(--hc)] bg-[color-mix(in_oklab,var(--hc)_9%,white)] dark:border-l-[var(--hc-dark)] dark:bg-[color-mix(in_oklab,var(--hc-dark)_16%,#18181b)]'

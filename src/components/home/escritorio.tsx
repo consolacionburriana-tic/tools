@@ -199,6 +199,7 @@ export function Escritorio({
           <Input
             ref={buscador}
             type="search"
+            buscar
             value={consulta}
             onChange={(e) => setConsulta(e.target.value)}
             onKeyDown={(e) => {

@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ChevronDown, Mail, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
+import { importeEuros, plural } from '@/lib/salidas';
 import { Button } from '@/components/ui/button';
 import { Campo } from '@/components/ui/campo';
 import { ConfirmarDialogo } from '@/components/ui/confirmar';
@@ -19,12 +20,13 @@ interface Props {
   fecha: string | null;
   importe: string | null;
   tipoPago: string;
+  /** Familias con correo a las que les falta el justificante, contadas en el servidor. */
+  pendientes: number;
 }
 
 // Recordatorio de pago manual a las familias pendientes (excluye a los que no van).
-export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago }: Props) {
+export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago, pendientes: count }: Props) {
   const [abierto, setAbierto] = useState(false);
-  const [count, setCount] = useState<number | null>(null);
   const [subject, setSubject] = useState(`Pago pendiente · ${nombre}`);
   const [body, setBody] = useState(
     tipoPago === 'mano'
@@ -34,17 +36,6 @@ export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago }: 
   const [testEmail, setTestEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
-
-  useEffect(() => {
-    fetch('/api/salidas/admin/recordatorio', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tripId, accion: 'count' }),
-    })
-      .then((r) => r.json())
-      .then((d) => setCount(d.count ?? 0))
-      .catch(() => setCount(0));
-  }, [tripId]);
 
   async function enviar(accion: 'test' | 'send') {
     setBusy(true);
@@ -56,7 +47,9 @@ export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago }: 
       });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error);
-      toast.success(accion === 'test' ? `Prueba enviada a ${testEmail}` : `Enviados ${d.enviados} recordatorios (${d.errores} errores)`);
+      toast.success(accion === 'test' ? `Prueba enviada a ${testEmail}` : d.errores > 0
+            ? `${d.enviados === 1 ? 'Enviado' : 'Enviados'} ${plural(d.enviados, 'recordatorio', 'recordatorios')} (${plural(d.errores, 'error', 'errores')})`
+            : `${d.enviados === 1 ? 'Enviado' : 'Enviados'} ${plural(d.enviados, 'recordatorio', 'recordatorios')}`);
       haptic.success();
       if (accion === 'send') setAbierto(false);
     } catch (e) {
@@ -80,11 +73,11 @@ export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago }: 
         <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-zinc-800 dark:text-zinc-200">
           <Mail aria-hidden className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
           Recordar el pago a las familias pendientes
-          <Estado tono="aviso">{count === null ? '…' : `${count} pendientes`}</Estado>
+          <Estado tono="aviso">{plural(count, 'pendiente', 'pendientes')}</Estado>
         </span>
         <ChevronDown
           aria-hidden
-          className={cn('h-4 w-4 shrink-0 text-zinc-500 transition-transform dark:text-zinc-400', abierto && 'rotate-180')}
+          className={cn('h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200 ease-fuerte dark:text-zinc-400', abierto && 'rotate-180')}
         />
       </button>
 
@@ -100,7 +93,7 @@ export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago }: 
               <>
                 Cada familia recibe solo el de su hijo/a ({nombre}
                 {fecha ? ` · ${new Date(fecha + 'T00:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}` : ''}
-                {importe ? ` · ${importe} €` : ''}). No se escribe a quien no va.
+                {importe ? ` · ${importeEuros(importe)}` : ''}). No se escribe a quien no va.
               </>
             }
           >
@@ -124,6 +117,8 @@ export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago }: 
           <div className="flex flex-wrap items-center gap-2">
             <Input
               type="email"
+              autoComplete="email"
+              enterKeyHint="send"
               aria-label="Correo para la prueba"
               value={testEmail}
               onChange={(e) => setTestEmail(e.target.value)}
@@ -141,17 +136,17 @@ export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago }: 
             onClick={() => setConfirming(true)}
             disabled={!subject.trim() || !body.trim()}
           >
-            {!busy && <Send aria-hidden />}
-            Enviar a {count} familias
+            <Send aria-hidden />
+            Enviar a {plural(count, 'familia', 'familias')}
           </Button>
           <ConfirmarDialogo
             abierto={confirming}
             onCerrar={() => setConfirming(false)}
             onConfirmar={() => enviar('send')}
             peligro={false}
-            titulo={`¿Enviar el recordatorio a ${count} familias?`}
+            titulo={`¿Enviar el recordatorio a ${plural(count, 'familia', 'familias')}?`}
             descripcion="Les llega ahora mismo por correo y no se puede deshacer."
-            boton={`Enviar a ${count} familias`}
+            boton={`Enviar a ${plural(count, 'familia', 'familias')}`}
           />
         </div>
       )}

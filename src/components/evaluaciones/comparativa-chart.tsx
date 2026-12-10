@@ -1,7 +1,7 @@
 'use client';
 
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { audienciaLabel } from '@/lib/evaluaciones';
+import { audienciaLabel, plural } from '@/lib/evaluaciones';
 
 export interface PuntoChart {
   formId: string;
@@ -39,7 +39,7 @@ function CajaTooltip({ active, payload }: { active?: boolean; payload?: { payloa
     <div className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
       <p className="font-semibold text-zinc-900 dark:text-zinc-100">{d.anio}</p>
       <p className="text-zinc-500">
-        {audienciaLabel(d.audiencia)} · {d.respuestas} respuestas
+        {audienciaLabel(d.audiencia)} · {plural(d.respuestas, 'respuesta', 'respuestas')}
       </p>
       <p className="mt-0.5 font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
         {d.media === null ? 'sin datos' : `${d.media} / 100`}
@@ -79,17 +79,17 @@ export default function ComparativaChart({ puntos }: { puntos: PuntoChart[] }) {
             <CartesianGrid strokeDasharray="3 3" className="stroke-zinc-200 dark:stroke-zinc-700" vertical={false} />
             <XAxis
               dataKey="etiqueta"
-              tick={{ fontSize: 11 }}
+              tick={{ fontSize: 12 }}
               tickLine={false}
               axisLine={false}
-              className="fill-zinc-400"
+              className="fill-zinc-500"
             />
-            <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} className="fill-zinc-400" />
+            <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} className="fill-zinc-500" />
             <Tooltip cursor={{ fill: 'rgba(127,127,127,.08)' }} content={<CajaTooltip />} />
             <Bar dataKey="media" radius={[4, 4, 0, 0]} maxBarSize={54} isAnimationActive={false}>
               {/* Etiqueta directa sobre cada barra: pocas barras, así que el valor
                   siempre visible sale más a cuenta que obligar a pasar el ratón. */}
-              <LabelList dataKey="media" position="top" className="fill-zinc-500" fontSize={11} />
+              <LabelList dataKey="media" position="top" className="fill-zinc-500" fontSize={12} />
               {datos.map((d, i) => (
                 <Cell key={i} fill={COLOR[d.audiencia] ?? 'var(--eval-alumnos)'} />
               ))}

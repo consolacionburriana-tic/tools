@@ -4,9 +4,10 @@
 // revisión → ZIP. Los cuatro pasos en una pantalla, porque esto se hace una vez al año
 // (y en septiembre, con prisa).
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { CONFIGURACION } from '@/lib/configuracion';
+import { plural } from '@/lib/texto';
 import Link from 'next/link';
-import { motion } from 'motion/react';
 import {
   ArrowRight,
   CalendarClock,
@@ -69,7 +70,7 @@ import { leerFicherosAsm } from '@/components/autoasm/leer-ficheros';
 import { PanelCompartidas } from '@/components/autoasm/compartidas';
 import { PanelEntrega } from '@/components/autoasm/entrega';
 
-export function EstudioAsm() {
+export function EstudioAsm({ estadoInicial }: { estadoInicial: EstadoApi | null }) {
   const { proyecto, cargando, guardar } = useProyecto();
   const [trabajando, setTrabajando] = useState<string | null>(null);
   const [sync, setSync] = useState<OpcionesSync>(OPCIONES_SYNC_POR_DEFECTO);
@@ -78,19 +79,9 @@ export function EstudioAsm() {
   // es el que se usará al crearlo.
   const [alcanceLocal, setAlcanceLocal] = useState<string | null>(OPCIONES_POR_DEFECTO.desdeCurso);
   const [horario, setHorario] = useState<ResultadoHorario | null>(null);
-  const [estado, setEstado] = useState<EstadoApi | null>(null);
+  const estado = estadoInicial;
   const { confirmar, dialogo } = useConfirmar();
 
-  // En qué punto está el curso: si ya se subió algo a ASM y qué alumnado ha entrado
-  // después. Es lo que hace que el módulo avise en vez de esperar a que alguien se acuerde.
-  useEffect(() => {
-    let vivo = true;
-    fetch('/api/autoasm/admin/estado')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((datos) => { if (vivo && datos) setEstado(datos as EstadoApi); })
-      .catch(() => {});
-    return () => { vivo = false; };
-  }, []);
   const desdeCurso = proyecto ? proyecto.opciones.desdeCurso : alcanceLocal;
 
   const incidencias = useMemo(() => (proyecto ? validarProyecto(proyecto.archivos) : []), [proyecto]);
@@ -157,7 +148,7 @@ export function EstudioAsm() {
           compartidas,
           historial: [...base.historial, { fecha: new Date().toISOString(), texto: `Importado: ${texto}` }].slice(-20),
         },
-        `Leídos ${lectura.detalle.length} ficheros: ${texto}`,
+        `Leído${lectura.detalle.length === 1 ? '' : 's'} ${plural(lectura.detalle.length, 'fichero', 'ficheros')}: ${texto}`,
       );
       for (const aviso of lectura.avisos.slice(0, 4)) toast.info(aviso, { duration: 8000 });
       if (lectura.ignorados.length > 0) toast.info(`Ignorados: ${lectura.ignorados.join(', ')}`);
@@ -213,10 +204,10 @@ export function EstudioAsm() {
       }
       const archivados = resumen.alumnos.archivados + resumen.profes.archivados;
       if (archivados > 0) {
-        toast.info(`${archivados} cuentas archivadas: siguen en el fichero (no se pierde su iCloud), fuera de las clases y escondidas aquí.`, { duration: 9000 });
+        toast.info(`${plural(archivados, 'cuenta archivada', 'cuentas archivadas')}: siguen en el fichero (no se pierde su iCloud), fuera de las clases y escondidas aquí.`, { duration: 9000 });
       }
       if (resumen.compartidasDetectadas > 0) {
-        toast.info(`${resumen.compartidasDetectadas} cuentas de iPad compartido reconocidas: el sync ya no las tocará.`, { duration: 8000 });
+        toast.info(`${plural(resumen.compartidasDetectadas, 'cuenta de iPad compartido reconocida', 'cuentas de iPad compartido reconocidas')}: el sync ya no las tocará.`, { duration: 8000 });
       }
       const sinSitio = resumen.profesAutomaticos?.sinSitio ?? [];
       if (sinSitio.length > 0) {
@@ -247,7 +238,7 @@ export function EstudioAsm() {
       const resultado = proponerDesdeHorario(proyecto, asignaciones);
       setHorario(resultado);
       const cambian = resultado.propuestas.filter((p) => p.estado !== 'igual').length;
-      toast.success(cambian === 0 ? 'El horario dice lo mismo que ya tienes.' : `${cambian} clases por revisar, de ${asignaciones.length} del horario.`);
+      toast.success(cambian === 0 ? 'El horario dice lo mismo que ya tienes.' : `${plural(cambian, 'clase', 'clases')} por revisar, de ${asignaciones.length} del horario.`);
     } catch (error) {
       console.error('AUTOASM: error leyendo el horario', error);
       toast.error('No he podido leer el horario.');
@@ -266,9 +257,9 @@ export function EstudioAsm() {
       {
         ...conPropuestas,
         archivos: limpiarArchivos({ ...conPropuestas.archivos, rosters: filas }, conPropuestas.archivados),
-        historial: [...proyecto.historial, { fecha: new Date().toISOString(), texto: `Del horario: ${cambian.length} clases (${nuevas} nuevas)` }].slice(-20),
+        historial: [...proyecto.historial, { fecha: new Date().toISOString(), texto: `Del horario: ${plural(cambian.length, 'clase', 'clases')} (${plural(nuevas, 'nueva', 'nuevas')})` }].slice(-20),
       },
-      `Horario aplicado: ${cambian.length} clases (${nuevas} nuevas).`,
+      `Horario aplicado: ${plural(cambian.length, 'clase', 'clases')} (${plural(nuevas, 'nueva', 'nuevas')}).`,
     );
     setHorario(null);
   }
@@ -370,21 +361,15 @@ export function EstudioAsm() {
       {/* PASO 2 · Los ficheros ------------------------------------------ */}
       <Paso n={2} titulo="Los seis ficheros" sub="Toca cualquiera para navegar por sus filas y comprobar lo que sea.">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {ORDEN_ARCHIVOS.map((archivo, i) => (
-            <motion.div
+          {ORDEN_ARCHIVOS.map((archivo) => (
+            <TarjetaArchivo
               key={archivo}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, delay: i * 0.03, ease: 'easeOut' }}
-            >
-              <TarjetaArchivo
-                archivo={archivo}
-                filas={proyecto?.archivos[archivo].length ?? 0}
-                errores={porArchivo[archivo]?.errores ?? 0}
-                avisos={porArchivo[archivo]?.avisos ?? 0}
-                vacio={proyecto === null}
-              />
-            </motion.div>
+              archivo={archivo}
+              filas={proyecto?.archivos[archivo].length ?? 0}
+              errores={porArchivo[archivo]?.errores ?? 0}
+              avisos={porArchivo[archivo]?.avisos ?? 0}
+              vacio={proyecto === null}
+            />
           ))}
         </div>
         {proyecto && (
@@ -477,7 +462,7 @@ function Resumen({ proyecto, errores, avisos, listo }: { proyecto: ProyectoAsm |
   );
 }
 
-interface EstadoApi {
+export interface EstadoApi {
   ultimaSubida: { createdAt: string; modo: string; desdeCurso: string | null } | null;
   ultimaEntrega: { createdAt: string; modo: string } | null;
   alumnosSinPasar: { nombre: string; grupo: string; alta: string }[];
@@ -498,7 +483,7 @@ function AvisoEstado({ estado }: { estado: EstadoApi }) {
     return (
       <Aviso tono="ok">
         Al día: la última entrega se subió el{' '}
-        {new Date(estado.ultimaSubida.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}
+        {new Date(estado.ultimaSubida.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: CONFIGURACION.calendario.zonaHoraria })}
         {estado.ultimaSubida.modo === 'ftp' ? ' por FTP' : ' a mano'}, y desde entonces no ha entrado alumnado nuevo.
       </Aviso>
     );
@@ -519,14 +504,14 @@ function AvisoEstado({ estado }: { estado: EstadoApi }) {
           <p>
             Se dieron de alta en la BBDD central después de la última subida
             {estado.ultimaSubida &&
-              ` (${new Date(estado.ultimaSubida.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })})`}
+              ` (${new Date(estado.ultimaSubida.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: CONFIGURACION.calendario.zonaHoraria })})`}
             , así que hoy no tienen cuenta en el iPad. Trae del centro y vuelve a entregar.
           </p>
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {visibles.map((a) => (
               <li
                 key={`${a.nombre}-${a.alta}`}
-                className="rounded-md bg-white/80 px-2 py-1 text-xs text-amber-950 dark:bg-amber-500/15 dark:text-amber-100"
+                className="max-w-full rounded-md bg-white/80 px-2 py-1 text-xs break-words text-amber-950 dark:bg-amber-500/15 dark:text-amber-100"
               >
                 {a.nombre} <span className="text-amber-800 dark:text-amber-300">· {a.grupo}</span>
               </li>
@@ -534,7 +519,7 @@ function AvisoEstado({ estado }: { estado: EstadoApi }) {
           </ul>
           {!todos && nuevos.length > visibles.length && (
             <Button variant="outline" size="sm" className="mt-3" onClick={() => setTodos(true)}>
-              Ver los {nuevos.length - visibles.length} restantes
+              {nuevos.length - visibles.length === 1 ? 'Ver el que falta' : `Ver los ${nuevos.length - visibles.length} restantes`}
             </Button>
           )}
         </>
@@ -723,7 +708,7 @@ function PanelIncidencias({ incidencias }: { incidencias: Incidencia[] }) {
           {!todo && grupos.length > GRUPOS_VISIBLES && (
             <li className="px-4 py-2">
               <Button variant="ghost" size="sm" className="-ml-3" onClick={() => setTodo(true)}>
-                Ver los {grupos.length - GRUPOS_VISIBLES} tipos restantes
+                {grupos.length - GRUPOS_VISIBLES === 1 ? 'Ver el tipo que falta' : `Ver los ${grupos.length - GRUPOS_VISIBLES} tipos restantes`}
               </Button>
             </li>
           )}
@@ -785,7 +770,7 @@ function PanelHorario({
           {!todo && cambian.length > visibles.length && (
             <li className="px-4 py-2">
               <Button variant="ghost" size="sm" className="-ml-3" onClick={() => setTodo(true)}>
-                Ver las {cambian.length - visibles.length} restantes
+                {cambian.length - visibles.length === 1 ? 'Ver la que falta' : `Ver las ${cambian.length - visibles.length} restantes`}
               </Button>
             </li>
           )}

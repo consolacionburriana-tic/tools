@@ -30,7 +30,7 @@ export default async function EducamosPage() {
               ? new Date(ultimoSync.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
               : '—'
           }
-          nota={ultimoSync ? <span className="block truncate">{ultimoSync.filename}</span> : undefined}
+          nota={ultimoSync ? <span className="block wrap-anywhere">{ultimoSync.filename}</span> : undefined}
         />
       </Cifras>
 

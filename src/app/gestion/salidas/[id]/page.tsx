@@ -3,7 +3,8 @@ export const dynamic = 'force-dynamic';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CalendarDays, Download, LinkIcon, Pencil, Users } from 'lucide-react';
-import { claseLabel, getTripSeguimiento } from '@/lib/salidas-server';
+import { claseLabel, getPendientesPago, getTripSeguimiento } from '@/lib/salidas-server';
+import { importeEuros } from '@/lib/salidas';
 import { appBaseUrl } from '@/lib/constants';
 import { buttonVariants } from '@/components/ui/button';
 import { EnlaceVolver, TituloPagina } from '@/components/ui/cabecera-modulo';
@@ -19,7 +20,9 @@ export const metadata = { title: 'Salida · Gestión' };
 
 export default async function SalidaDetallePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const detalle = await getTripSeguimiento(id);
+  // Las familias a las que iría el recordatorio se cuentan aquí y no en el panel: si no, el
+  // panel salía con «…» y luego desaparecía (si no hay nadie), y el seguimiento daba un salto.
+  const [detalle, pendientesPago] = await Promise.all([getTripSeguimiento(id), getPendientesPago(id)]);
   if (!detalle) notFound();
   const { trip, responsables, alumnos } = detalle;
   const abierta = trip.estado === 'abierta';
@@ -59,14 +62,14 @@ export default async function SalidaDetallePage({ params }: { params: Promise<{ 
               {new Date(trip.fecha + 'T00:00:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
             </span>
           )}
-          {trip.importe && <span className="tabular-nums">{trip.importe} €</span>}
+          {trip.importe && <span className="tabular-nums">{importeEuros(trip.importe)}</span>}
           <Etiqueta>{trip.tipoPago === 'mano' ? 'Pago en mano' : 'Pago por banco'}</Etiqueta>
-          <span className="inline-flex items-center gap-1">
-            <Users aria-hidden className="h-4 w-4" />
+          <span className="inline-flex min-w-0 items-center gap-1">
+            <Users aria-hidden className="h-4 w-4 shrink-0" />
             {(trip.clases ?? []).map((c) => claseLabel(c)).join(', ')}
           </span>
         </div>
-        {trip.descripcion && <p className="text-sm text-zinc-700 dark:text-zinc-300">{trip.descripcion}</p>}
+        {trip.descripcion && <p className="text-sm break-words whitespace-pre-line text-zinc-700 dark:text-zinc-300">{trip.descripcion}</p>}
         {responsables.length > 0 && (
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
             Responsables (reciben los avisos):{' '}
@@ -75,7 +78,7 @@ export default async function SalidaDetallePage({ params }: { params: Promise<{ 
         )}
         <p className="flex flex-wrap items-center gap-1.5 rounded-xl bg-zinc-50 px-3 py-2 text-sm text-zinc-600 dark:bg-zinc-800/60 dark:text-zinc-400">
           <LinkIcon aria-hidden className="h-4 w-4 shrink-0 text-zinc-400" />
-          Enlace para las familias: <Etiqueta mono>{appBaseUrl().replace(/^https?:\/\//, '')}/salidas</Etiqueta>
+          Enlace para las familias: <Etiqueta mono title={`${appBaseUrl()}/salidas`}>{appBaseUrl().replace(/^https?:\/\//, '')}/salidas</Etiqueta>
           Se identifican con su DNI (o el NIA) y suben el justificante.
           {trip.tipoPago === 'mano' && ' Esta salida es de pago en mano: no les aparece a las familias.'}
         </p>
@@ -87,6 +90,7 @@ export default async function SalidaDetallePage({ params }: { params: Promise<{ 
         fecha={trip.fecha}
         importe={trip.importe}
         tipoPago={trip.tipoPago}
+        pendientes={pendientesPago.length}
       />
 
       <TripSeguimiento

@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Trash2 } from 'lucide-react';
+import { plural } from '@/lib/evaluaciones';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
 import { Button } from '@/components/ui/button';
@@ -82,14 +83,14 @@ export function EliminarEvaluacion({
         descripcion={
           respuestas > 0 ? (
             <>
-              Se borran también sus <strong>{respuestas} respuestas</strong>, para siempre. Si solo quieres que no se
+              Se borran también {respuestas === 1 ? 'su' : 'sus'} <strong>{plural(respuestas, 'respuesta', 'respuestas')}</strong>, para siempre. Si solo quieres que no se
               responda más, ciérrala.
             </>
           ) : (
             'Todavía no tiene respuestas.'
           )
         }
-        boton={respuestas > 0 ? `Eliminar con ${respuestas} respuestas` : 'Eliminar'}
+        boton={respuestas > 0 ? `Eliminar con ${plural(respuestas, 'respuesta', 'respuestas')}` : 'Eliminar'}
         palabra={respuestas > 0 ? PALABRA : undefined}
       />
     </>

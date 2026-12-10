@@ -85,7 +85,7 @@ export default async function CompararPage({
               >
                 <GitCompare className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{v.nombre}</span>
+                  <span className="block text-sm font-medium break-words text-zinc-900 dark:text-zinc-100">{v.nombre}</span>
                   <span className="block text-xs text-zinc-500">{[...new Set(v.ediciones)].sort().join(' · ')}</span>
                 </span>
               </Link>
@@ -122,8 +122,8 @@ export default async function CompararPage({
             {ranking.map((r, i) => (
               <Link key={`${r.formId}-${r.activityId}`} href={`/gestion/evaluaciones/${r.formId}/resultados`} className="block">
                 <div className="flex items-center gap-3">
-                  <span className="w-4 shrink-0 text-xs tabular-nums text-zinc-500">{i + 1}</span>
-                  <span className="min-w-0 flex-1 truncate text-sm text-zinc-700 dark:text-zinc-200">
+                  <span className="w-5 shrink-0 text-xs tabular-nums text-zinc-500">{i + 1}</span>
+                  <span className="min-w-0 flex-1 text-sm break-words text-zinc-700 dark:text-zinc-200">
                     {r.nombre}
                     <span className="ml-1.5 text-xs text-zinc-500">
                       {categoriaLabel(r.categoria)} · {audienciaLabel(r.audiencia)}

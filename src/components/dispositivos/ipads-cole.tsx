@@ -35,13 +35,17 @@ import {
 import type { AparatoDis, LineaHistorial, PanelDispositivos } from '@/lib/dispositivos-server';
 import type { Acciones } from './panel';
 import { cuandoYQuien, normalizar, pedir } from './comun';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Selector } from '@/components/ui/selector';
 import { Textarea } from '@/components/ui/textarea';
 import { Segmentado } from '@/components/ui/segmentado';
 import { ConfirmarEnLinea } from '@/components/ui/confirmar';
 import { Vacio } from '@/components/ui/vacio';
+import { Casilla } from '@/components/ui/casilla';
+import { Aviso } from '@/components/ui/aviso';
+import { Estado, type TonoEstado } from '@/components/ui/estado';
+import { Filtro as Pastilla, Filtros } from '@/components/ui/filtro';
 
 type Filtro = 'todos' | 'almacen' | 'asignados' | 'prestados' | 'temporal' | 'reparacion' | 'sin_cargador' | 'baja';
 const FILTRO_LABEL: Record<Filtro, string> = {
@@ -64,19 +68,19 @@ function filtrosDe(c: CategoriaDis): Filtro[] {
   return ['todos', 'almacen', 'asignados', 'reparacion', 'sin_cargador', 'baja'];
 }
 
-const COLOR_CARGADOR: Record<EstadoCargador, string> = {
-  activo: 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
-  perdido: 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200',
-  baja: 'bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400',
+const TONO_CARGADOR: Record<EstadoCargador, TonoEstado> = {
+  activo: 'neutro',
+  perdido: 'aviso',
+  baja: 'neutro',
 };
 
 /** ¿Tiene un cargador que sirva? Sin cargador, perdido o de baja = no. */
 const conCargadorQueSirve = (a: AparatoDis) => a.cargador?.estado === 'activo';
 
-const COLOR_ESTADO: Record<EstadoAparato, string> = {
-  activo: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300',
-  reparacion: 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200',
-  baja: 'bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400',
+const TONO_ESTADO_APARATO: Record<EstadoAparato, TonoEstado> = {
+  activo: 'ok',
+  reparacion: 'aviso',
+  baja: 'neutro',
 };
 
 export function IpadsDelCole({ panel, acciones }: { panel: PanelDispositivos; acciones: Acciones }) {
@@ -133,20 +137,17 @@ export function IpadsDelCole({ panel, acciones }: { panel: PanelDispositivos; ac
   return (
     <div className="space-y-4">
       {sinDevolver.length > 0 && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200">
-          <p className="flex items-center gap-2 font-semibold">
-            <AlertTriangle className="h-4 w-4" /> Han dejado el cole con un iPad del cole sin devolver
-          </p>
+        <Aviso tono="error" icono={<AlertTriangle />} titulo="Han dejado el cole con un iPad del cole sin devolver">
           <ul className="mt-1.5 flex flex-wrap gap-2">
             {sinDevolver.map((a) => (
               <li key={a.id}>
-                <button type="button" onClick={() => setAbiertoId(a.id)} className="inline-flex min-h-10 cursor-pointer items-center underline">
+                <Button variant="outline" size="sm" partir onClick={() => setAbiertoId(a.id)}>
                   {a.codigo} · {a.titular!.nombre}
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
-        </div>
+        </Aviso>
       )}
 
       {/* Una pestañita por categoría, y el «+» para añadir otra (TEC, AL…) */}
@@ -165,9 +166,9 @@ export function IpadsDelCole({ panel, acciones }: { panel: PanelDispositivos; ac
             cuenta: panel.aparatos.filter((a) => a.uso === c.clave && a.estado !== 'baja').length,
           }))}
         />
-        <button type="button" className={buttonVariants({ variant: 'outline' })} onClick={() => setEditandoCategoria('nueva')}>
-          <Plus className="h-4 w-4" /> Categoría
-        </button>
+        <Button variant="outline" onClick={() => setEditandoCategoria('nueva')}>
+          <Plus /> Categoría
+        </Button>
       </div>
       {categoria && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -175,13 +176,9 @@ export function IpadsDelCole({ panel, acciones }: { panel: PanelDispositivos; ac
             <span className="font-semibold">{categoria.prefijo}</span> · {categoria.explica ? `${categoria.explica}. ` : ''}
             {TITULAR_EXPLICA[categoria.titular]}.
           </p>
-          <button
-            type="button"
-            onClick={() => setEditandoCategoria(categoria)}
-            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-sm text-zinc-600 underline-offset-2 hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100"
-          >
-            <Pencil className="h-3.5 w-3.5" /> Editar categoría
-          </button>
+          <Button variant="ghost" size="sm" onClick={() => setEditandoCategoria(categoria)}>
+            <Pencil /> Editar categoría
+          </Button>
         </div>
       )}
 
@@ -190,35 +187,23 @@ export function IpadsDelCole({ panel, acciones }: { panel: PanelDispositivos; ac
           <span className="sr-only">Buscar iPad</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <Input
-            type="search"
-            enterKeyHint="search"
-            autoCorrect="off"
+            type="search" buscar
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Código, nº de serie o persona…"
             className="pl-9"
           />
         </label>
-        <div className="flex flex-wrap gap-1.5">
+        <Filtros etiqueta="Mostrar" className="gap-1.5">
           {(categoria ? filtrosDe(categoria) : ['todos' as Filtro]).map((f) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => setFiltro(f)}
-              className={cn(
-                'h-10 cursor-pointer rounded-full border px-3.5 text-sm',
-                filtro === f
-                  ? 'border-zinc-900 bg-zinc-100 font-semibold dark:border-zinc-100 dark:bg-zinc-800'
-                  : 'border-zinc-300 bg-white text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300',
-              )}
-            >
-              {FILTRO_LABEL[f]} <span className="ml-1 font-semibold">{delUso.filter((a) => pasa(a, f)).length}</span>
-            </button>
+            <Pastilla key={f} activo={filtro === f} onClick={() => setFiltro(f)} cuenta={delUso.filter((a) => pasa(a, f)).length}>
+              {FILTRO_LABEL[f]}
+            </Pastilla>
           ))}
-        </div>
-        <button type="button" className={cn(buttonVariants(), 'ml-auto')} onClick={() => setAlta(true)} disabled={!categoria}>
-          <Plus className="h-4 w-4" /> Dar de alta
-        </button>
+        </Filtros>
+        <Button className="ml-auto" onClick={() => setAlta(true)} disabled={!categoria}>
+          <Plus /> Dar de alta
+        </Button>
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
@@ -239,7 +224,7 @@ export function IpadsDelCole({ panel, acciones }: { panel: PanelDispositivos; ac
                 haptic.tap();
                 setAbiertoId(a.id);
               }}
-              className="flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 border-b border-zinc-100 px-4 py-3 text-left last:border-b-0 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/50"
+              className="flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 border-b border-zinc-100 px-4 py-3 text-left outline-none last:border-b-0 hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset dark:border-zinc-800 dark:hover:bg-zinc-800/50"
             >
               <span className="min-w-14 shrink-0 text-lg font-bold text-zinc-900 dark:text-zinc-100">{a.codigo}</span>
               <span className="min-w-0 flex-1">
@@ -248,16 +233,10 @@ export function IpadsDelCole({ panel, acciones }: { panel: PanelDispositivos; ac
                 </span>
                 {a.notas && <span className="line-clamp-2 block text-xs break-words text-zinc-500">{a.notas}</span>}
               </span>
-              <span className={cn('rounded-md px-2 py-0.5 text-xs font-medium', COLOR_ESTADO[a.estado])}>{ESTADO_APARATO_LABEL[a.estado]}</span>
-              <span
-                className={cn(
-                  'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium',
-                  a.cargador ? COLOR_CARGADOR[a.cargador.estado] : 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200',
-                )}
-              >
-                <Plug className="h-3 w-3" />
+              <Estado tono={TONO_ESTADO_APARATO[a.estado]}>{ESTADO_APARATO_LABEL[a.estado]}</Estado>
+              <Estado tono={a.cargador ? TONO_CARGADOR[a.cargador.estado] : 'aviso'} icono={<Plug />}>
                 {a.cargador ? (a.cargador.estado === 'activo' ? 'Cargador' : `Cargador ${ESTADO_CARGADOR_LABEL[a.cargador.estado].toLowerCase()}`) : 'Sin cargador'}
-              </span>
+              </Estado>
               <span className="w-full text-sm break-words sm:w-64 sm:text-right">
                 {a.titular ? (
                   <span className={cn(!a.titular.activo && 'font-semibold text-red-700 dark:text-red-300')}>
@@ -334,9 +313,9 @@ function ProfesSinIpad({ panel, acciones }: { panel: PanelDispositivos; acciones
         <p className="font-semibold text-zinc-900 dark:text-zinc-100">
           {todos ? 'Profes sin iPad del cole' : 'Les toca (desde 5º EP) y no tienen iPad'} <span className="font-normal text-zinc-500">{lista.length}</span>
         </p>
-        <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-          <input type="checkbox" checked={todos} onChange={(e) => setTodos(e.target.checked)} className="h-4 w-4" /> Ver todo el claustro
-        </label>
+        <Casilla marcada={todos} onCambio={setTodos}>
+          Ver todo el claustro
+        </Casilla>
       </div>
       <p className="text-xs text-zinc-500">
         «Les toca»: clase o tutoría de 5º EP para arriba en Horarios, o la ESO marcada en su ficha de Profesorado.
@@ -405,16 +384,10 @@ function Archivadas({ categorias, acciones }: { categorias: CategoriaDis[]; acci
         <Archive className="h-4 w-4" /> Categorías archivadas:
       </span>
       {archivadas.map((c) => (
-        <button
-          key={c.clave}
-          type="button"
-          disabled={ocupado === c.clave}
-          onClick={() => void recuperar(c)}
-          className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3.5 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800"
-        >
-          {ocupado === c.clave ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArchiveRestore className="h-4 w-4" />}
+        <Button key={c.clave} variant="outline" size="sm" className="rounded-full" cargando={ocupado === c.clave} onClick={() => void recuperar(c)}>
+          <ArchiveRestore />
           {c.nombre} <span className="font-semibold">{c.prefijo}</span>
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -635,27 +608,16 @@ function AltaAparatos({ categoria, panel, acciones, onCerrar }: { categoria: Cat
               Cada uno se lleva el siguiente código libre. El código se puede cambiar después, uno a uno.
             </DialogDescription>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            {(
-              [
-                ['cantidad', 'Cuántos'],
-                ['series', 'Pegar nº de serie'],
-              ] as const
-            ).map(([m, t]) => (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={modo === m}
-                onClick={() => setModo(m)}
-                className={cn(
-                  'h-11 cursor-pointer rounded-xl border text-sm',
-                  modo === m ? 'border-zinc-900 bg-zinc-100 font-semibold dark:border-zinc-100 dark:bg-zinc-800' : 'border-zinc-300 dark:border-zinc-700',
-                )}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
+          <Segmentado
+            etiqueta="Cómo dar de alta"
+            lleno
+            valor={modo}
+            onChange={setModo}
+            opciones={[
+              { valor: 'cantidad', etiqueta: 'Cuántos' },
+              { valor: 'series', etiqueta: 'Pegar nº de serie' },
+            ]}
+          />
           {modo === 'cantidad' ? (
             <label className="block space-y-1.5">
               <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Cuántos</span>
@@ -699,10 +661,9 @@ function AltaAparatos({ categoria, panel, acciones, onCerrar }: { categoria: Cat
             </span>
             <Input value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Comprados en 2026, con funda…" />
           </label>
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-            <input type="checkbox" checked={conCargador} onChange={(e) => setConCargador(e.target.checked)} className="h-4 w-4" />
+          <Casilla marcada={conCargador} onCambio={setConCargador}>
             Cada iPad con su cargador (mismo código)
-          </label>
+          </Casilla>
           {n > 0 && (
             <p className="rounded-xl bg-zinc-50 px-3 py-2 text-sm text-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300">
               Se crean {n === 1 ? `el ${codigos[0]}` : `del ${codigos[0]} al ${codigos[codigos.length - 1]}`}.
@@ -865,9 +826,9 @@ function FichaAparato({
                     {a.titular.activo ? detalle : 'Ya no está en el cole: hay que recogerlo'}
                   </span>
                 </span>
-                <button type="button" className={buttonVariants({ variant: 'outline' })} disabled={ocupado} onClick={() => void hacer({ titular: null }, `${a.codigo} devuelto`)}>
-                  <Undo2 className="h-4 w-4" /> Devolver
-                </button>
+                <Button variant="outline" disabled={ocupado} onClick={() => void hacer({ titular: null }, `${a.codigo} devuelto`)}>
+                  <Undo2 /> Devolver
+                </Button>
               </div>
             ) : a.estado === 'baja' ? (
               <p className="text-sm text-zinc-500">De baja: no se le da a nadie.</p>
@@ -881,30 +842,27 @@ function FichaAparato({
                   ¿Cómo se le da a <span className="font-semibold">{elegido.nombre}</span>?
                 </p>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <button type="button" className={cn(buttonVariants({ variant: 'outline' }), 'h-auto flex-col items-start py-2.5 text-left')} disabled={ocupado} onClick={() => void darA(elegido.id, 'prestado')}>
+                  <Button variant="outline" partir className="flex-col items-start gap-0.5" disabled={ocupado} onClick={() => void darA(elegido.id, 'prestado')}>
                     <span className="font-semibold">Prestado para el curso</span>
                     <span className="text-xs font-normal text-zinc-500">Pasa a «Prestado» con el {a.codigo}</span>
-                  </button>
-                  <button type="button" className={cn(buttonVariants({ variant: 'outline' }), 'h-auto flex-col items-start py-2.5 text-left')} disabled={ocupado} onClick={() => void darA(elegido.id, 'temporal')}>
+                  </Button>
+                  <Button variant="outline" partir className="flex-col items-start gap-0.5" disabled={ocupado} onClick={() => void darA(elegido.id, 'temporal')}>
                     <span className="font-semibold">Mientras arreglan el suyo</span>
                     <span className="text-xs font-normal text-zinc-500">Sigue como está; solo se apunta que lo tiene</span>
-                  </button>
+                  </Button>
                 </div>
-                <button type="button" className="inline-flex min-h-10 cursor-pointer items-center text-xs text-zinc-500 underline" onClick={() => setElegido(null)}>
+                <Button variant="ghost" size="sm" onClick={() => setElegido(null)}>
                   Elegir a otra persona
-                </button>
+                </Button>
               </div>
             ) : (
               <label className="block space-y-1.5">
                 <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Dárselo a…</span>
                 <Input
-                  type="search"
-                  enterKeyHint="search"
-                  autoCorrect="off"
+                  type="search" buscar
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                   placeholder={titularTipo === 'ambos' ? 'Nombre del profe o del alumno' : titularTipo === 'profe' ? 'Nombre del profe' : 'Nombre del alumno'}
-                  autoComplete="off"
                 />
                 {candidatos.length > 0 && (
                   <ul className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-950">
@@ -920,7 +878,7 @@ function FichaAparato({
                                 ? setElegido({ id: c.id, nombre: c.nombre })
                                 : void darA(c.id, 'alumno')
                           }
-                          className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-left text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                          className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-left text-sm outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset disabled:cursor-default disabled:opacity-50 dark:hover:bg-zinc-800"
                         >
                           <span className="min-w-0 font-medium break-words">{c.nombre}</span>
                           <span className="min-w-0 text-right text-xs wrap-anywhere text-zinc-500">{c.detalle}</span>
@@ -958,22 +916,13 @@ function FichaAparato({
           </label>
           <fieldset className="space-y-1.5">
             <legend className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Estado</legend>
-            <div className="grid grid-cols-3 gap-2">
-              {ESTADOS_APARATO.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  aria-pressed={estado === s}
-                  onClick={() => setEstado(s)}
-                  className={cn(
-                    'h-11 cursor-pointer rounded-xl border text-sm',
-                    estado === s ? cn(COLOR_ESTADO[s], 'border-transparent font-semibold') : 'border-zinc-300 dark:border-zinc-700',
-                  )}
-                >
-                  {ESTADO_APARATO_LABEL[s]}
-                </button>
-              ))}
-            </div>
+            <Segmentado
+              etiqueta="Estado"
+              lleno
+              valor={estado}
+              onChange={setEstado}
+              opciones={ESTADOS_APARATO.map((s) => ({ valor: s, etiqueta: ESTADO_APARATO_LABEL[s] }))}
+            />
             {estado === 'baja' && a.titular && <span className="block text-xs text-amber-700 dark:text-amber-300">Al darlo de baja, se devuelve solo.</span>}
           </fieldset>
           <label className="block space-y-1.5">
@@ -984,10 +933,11 @@ function FichaAparato({
           {/* Su cargador */}
           <fieldset className="space-y-2 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/50">
             <legend className="sr-only">Cargador</legend>
-            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
-              <input type="checkbox" checked={tieneCargador} onChange={(e) => setTieneCargador(e.target.checked)} className="h-4 w-4" />
-              <Plug className="h-4 w-4" /> Tiene cargador
-            </label>
+            <Casilla marcada={tieneCargador} onCambio={setTieneCargador} className="font-medium">
+              <span className="inline-flex items-center gap-1.5">
+                <Plug aria-hidden className="h-4 w-4" /> Tiene cargador
+              </span>
+            </Casilla>
             {tieneCargador && (
               <div className="space-y-2">
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -995,22 +945,14 @@ function FichaAparato({
                     <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Lo que lleva escrito</span>
                     <Input className="uppercase" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={cargadorCodigo} onChange={(e) => setCargadorCodigo(e.target.value.toUpperCase())} />
                   </label>
-                  <div className="grid grid-cols-3 gap-2 self-end">
-                    {ESTADOS_CARGADOR.map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        aria-pressed={cargadorEstado === s}
-                        onClick={() => setCargadorEstado(s)}
-                        className={cn(
-                          'h-11 cursor-pointer rounded-xl border text-xs',
-                          cargadorEstado === s ? cn(COLOR_CARGADOR[s], 'border-transparent font-semibold') : 'border-zinc-300 dark:border-zinc-700',
-                        )}
-                      >
-                        {ESTADO_CARGADOR_LABEL[s]}
-                      </button>
-                    ))}
-                  </div>
+                  <Segmentado
+                    etiqueta="Estado del cargador"
+                    lleno
+                    className="self-end"
+                    valor={cargadorEstado}
+                    onChange={setCargadorEstado}
+                    opciones={ESTADOS_CARGADOR.map((s) => ({ valor: s, etiqueta: ESTADO_CARGADOR_LABEL[s] }))}
+                  />
                 </div>
                 <Input value={cargadorNotas} onChange={(e) => setCargadorNotas(e.target.value)} placeholder="Notas del cargador (cable roto, sin bloque…)" />
               </div>
@@ -1020,18 +962,18 @@ function FichaAparato({
           {confirmarBorrar ? (
             <div className="flex flex-wrap items-center gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-900 dark:bg-red-500/10 dark:text-red-200">
               <span className="flex-1">¿Borrar el {a.codigo}? Solo para un alta por error: si ya tiene historia, se da de baja.</span>
-              <button type="button" className={buttonVariants({ variant: 'outline' })} onClick={() => setConfirmarBorrar(false)}>
+              <Button variant="outline" onClick={() => setConfirmarBorrar(false)}>
                 Cancelar
-              </button>
-              <button type="button" className={buttonVariants({ variant: 'destructive' })} disabled={ocupado} onClick={() => void borrar()}>
+              </Button>
+              <Button variant="destructive-solid" cargando={ocupado} onClick={() => void borrar()}>
                 Borrar
-              </button>
+              </Button>
             </div>
           ) : (
             <div className="flex gap-2">
-              <button type="button" className={buttonVariants({ variant: 'outline' })} disabled={ocupado} onClick={() => setConfirmarBorrar(true)} aria-label="Borrar (alta por error)">
-                <Trash2 className="h-4 w-4" />
-              </button>
+              <Button variant="destructive" size="icon" disabled={ocupado} onClick={() => setConfirmarBorrar(true)} aria-label="Borrar (alta por error)">
+                <Trash2 />
+              </Button>
               <Button className="flex-1" cargando={ocupado} onClick={() => void guardar()}>
                 Guardar
               </Button>

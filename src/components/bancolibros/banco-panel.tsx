@@ -18,6 +18,7 @@ import { Rotulo } from '@/components/ui/rotulo';
 import { Tarjeta, TarjetaCabecera, claseTarjeta } from '@/components/ui/tarjeta';
 import { Vacio } from '@/components/ui/vacio';
 import { Etiqueta } from '@/components/ui/etiqueta';
+import { Skeleton, SkeletonCard } from '@/components/ui/skeleton';
 import { ConfirmarDialogo } from '@/components/ui/confirmar';
 
 interface ClaseOpt {
@@ -77,13 +78,15 @@ interface FilaLista {
 
 // Estado de conservación del libro, de mejor a peor: el color es el de los estados de la app
 // (azul nuevo, verde bien, ámbar regular, rojo mal) y el texto lo dice siempre.
-const ESTADOS: { valor: string; label: string; activo: string }[] = [
-  { valor: 'nuevo', label: 'Nuevo', activo: 'bg-blue-600 text-white' },
-  { valor: 'mb', label: 'MB', activo: 'bg-emerald-700 text-white' },
-  { valor: 'b', label: 'B', activo: 'bg-emerald-500 text-white dark:bg-emerald-600' },
-  { valor: 'r', label: 'R', activo: 'bg-amber-500 text-zinc-950' },
-  { valor: 'm', label: 'M', activo: 'bg-red-600 text-white' },
-  { valor: 'mojado', label: 'Moj', activo: 'bg-red-800 text-white' },
+// `label` es lo que cabe en el botón (las siglas de la ficha en papel); `nombre`, lo que se lee
+// con lector de pantalla y al dejar el ratón encima.
+const ESTADOS: { valor: string; label: string; nombre: string; activo: string }[] = [
+  { valor: 'nuevo', label: 'Nuevo', nombre: 'Nuevo', activo: 'bg-blue-600 text-white' },
+  { valor: 'mb', label: 'MB', nombre: 'Muy bien', activo: 'bg-emerald-700 text-white' },
+  { valor: 'b', label: 'B', nombre: 'Bien', activo: 'bg-emerald-500 text-white dark:bg-emerald-600' },
+  { valor: 'r', label: 'R', nombre: 'Regular', activo: 'bg-amber-500 text-zinc-950' },
+  { valor: 'm', label: 'M', nombre: 'Mal', activo: 'bg-red-600 text-white' },
+  { valor: 'mojado', label: 'Moj', nombre: 'Mojado', activo: 'bg-red-800 text-white' },
 ];
 
 /** Sí/no de una fila (entregado, borrado…): dice su estado con el texto y el tachado. */
@@ -103,6 +106,23 @@ function Toggle({ activo, onTap, label }: { activo: boolean; onTap: () => void; 
       {activo && <Check aria-hidden className="h-3.5 w-3.5" />}
       {label}
     </button>
+  );
+}
+
+/** Hueco de una lista que llega (alumnado, pasar lista): filas del mismo alto que las de verdad. */
+function FilasCargando({ n = 8, etiqueta }: { n?: number; etiqueta: string }) {
+  return (
+    <div role="status" aria-label={etiqueta}>
+      <ul aria-hidden className="divide-y divide-zinc-100 dark:divide-zinc-800">
+        {Array.from({ length: n }).map((_, i) => (
+          <li key={i} className="flex h-[3.25rem] items-center gap-2 px-3">
+            <Skeleton className="h-6 w-11 shrink-0 rounded-full" />
+            <Skeleton className="h-4 w-6 shrink-0" />
+            <Skeleton className="h-4 w-40 max-w-[50%]" />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -477,7 +497,7 @@ export function BancoPanel({
             <ul className="mt-2 space-y-0.5">
               {fueraDeCampania.map((a) => (
                 <li key={`${a.curso}|${a.letra ?? ''}|${a.nombre}`}>
-                  {a.nombre} · {a.curso}
+                  <span className="break-words">{a.nombre}</span> · {a.curso}
                   {a.letra ?? ''}
                 </li>
               ))}
@@ -492,7 +512,7 @@ export function BancoPanel({
         open={resumenAbierto}
         onToggle={(e) => setResumenAbierto((e.target as HTMLDetailsElement).open)}
       >
-        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-2xl px-4 py-2.5 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl px-4 py-2.5 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
           <BarChart3 aria-hidden className="h-4 w-4 shrink-0 text-zinc-400" />
           <span className="font-semibold text-zinc-800 dark:text-zinc-100">Resumen</span>
           <span className="text-zinc-500 tabular-nums dark:text-zinc-400">
@@ -593,7 +613,7 @@ export function BancoPanel({
 
           {/* ── Pestaña Alumnado ── */}
           {tab === 'alumnado' && (
-            <Tarjeta className="anim-up">
+            <Tarjeta>
               <div className="flex flex-wrap items-center gap-4 border-b border-zinc-100 px-4 py-2 text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
                 <span>
                   Lotes asignados: <strong className="text-zinc-800 tabular-nums dark:text-zinc-200">{lotesAsignados}/{enBanco}</strong>
@@ -620,9 +640,7 @@ export function BancoPanel({
                 </p>
               )}
               {alumnado === null ? (
-                <p className="flex items-center justify-center gap-2 p-8 text-sm text-zinc-500 dark:text-zinc-400">
-                  <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> Cargando…
-                </p>
+                <FilasCargando etiqueta="Cargando el alumnado" />
               ) : alumnado.length === 0 ? (
                 <p className="p-8 text-center text-sm text-zinc-500 dark:text-zinc-400">Esta clase no tiene alumnado.</p>
               ) : (
@@ -650,7 +668,7 @@ export function BancoPanel({
                       </span>
                       <span
                         className={cn(
-                          'min-w-0 flex-1 truncate text-sm font-medium',
+                          'min-w-32 flex-1 text-sm font-medium break-words',
                           a.banco ? 'text-zinc-900 dark:text-zinc-100' : 'text-zinc-500 dark:text-zinc-400',
                         )}
                       >
@@ -660,8 +678,10 @@ export function BancoPanel({
                         <>
                           <span className="flex items-center gap-1">
                             <Input
-                              type="number"
-                              min={1}
+                              inputMode="numeric"
+                              pattern="[0-9]*"
+                              enterKeyHint="done"
+                              autoComplete="off"
                               value={a.lote ?? ''}
                               placeholder="lote"
                               aria-label={`Lote de ${a.nombre}`}
@@ -669,15 +689,17 @@ export function BancoPanel({
                                 if (!loteAlEnfocar.current.has(a.eduStudentId)) loteAlEnfocar.current.set(a.eduStudentId, a.lote);
                               }}
                               onChange={(e) => {
-                                const v = e.target.value;
+                                const v = e.target.value.replace(/\D/g, '');
                                 setAlumnado((prev) => prev!.map((x) => (x.eduStudentId === a.eduStudentId ? { ...x, lote: v ? Number(v) : null } : x)));
                               }}
                               onBlur={(e) => {
-                                const v = e.target.value ? Number(e.target.value) : null;
+                                const limpio = e.target.value.replace(/\D/g, '');
+                                const v = limpio ? Number(limpio) : null;
                                 const antes = loteAlEnfocar.current.get(a.eduStudentId) ?? a.lote;
                                 loteAlEnfocar.current.delete(a.eduStudentId);
                                 if (v !== antes) void ponerLote(a, v);
                               }}
+                              onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
                               className="h-10 w-20 px-2 text-center tabular-nums"
                             />
                             {!a.lote && (
@@ -689,7 +711,7 @@ export function BancoPanel({
                                 aria-label={`Dar a ${a.nombre} el siguiente lote libre`}
                                 className="px-2.5"
                               >
-                                {ocupado !== a.eduStudentId && <Wand2 aria-hidden />}
+                                <Wand2 aria-hidden />
                                 Siguiente
                               </Button>
                             )}
@@ -697,8 +719,8 @@ export function BancoPanel({
                           {a.asignacionId && (
                             <span className="flex gap-1">
                               <Toggle activo={a.entregado} onTap={() => void toggleCheck(a, 'entregado')} label="Entregado" />
-                              <Toggle activo={a.docInicio} onTap={() => void toggleCheck(a, 'docInicio')} label="Doc ini" />
-                              <Toggle activo={a.docFin} onTap={() => void toggleCheck(a, 'docFin')} label="Doc fin" />
+                              <Toggle activo={a.docInicio} onTap={() => void toggleCheck(a, 'docInicio')} label="Doc. inicio" />
+                              <Toggle activo={a.docFin} onTap={() => void toggleCheck(a, 'docFin')} label="Doc. fin" />
                             </span>
                           )}
                         </>
@@ -712,7 +734,7 @@ export function BancoPanel({
 
           {/* ── Pestaña Libros ── */}
           {tab === 'libros' && (
-            <div className="anim-stagger grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               {puedeGestionarParticipantes && (
                 <details
                   className="rounded-2xl border border-dashed border-zinc-300 bg-white text-sm sm:col-span-2 dark:border-zinc-700 dark:bg-zinc-900"
@@ -747,7 +769,7 @@ export function BancoPanel({
                         {librosManuales.map((lm) => (
                           <li key={lm.id} className="flex items-center gap-2 text-sm">
                             <Toggle activo={lm.activo} onTap={() => void toggleActivoManual(lm)} label={lm.activo ? 'Activo' : 'Inactivo'} />
-                            <span className="text-zinc-700 dark:text-zinc-300">
+                            <span className="min-w-0 break-words text-zinc-700 dark:text-zinc-300">
                               {lm.asignatura ? `${lm.asignatura} · ` : ''}
                               {lm.nombre}
                             </span>
@@ -761,6 +783,7 @@ export function BancoPanel({
                         onChange={(e) => setNuevoManual((s) => ({ ...s, asignatura: e.target.value }))}
                         placeholder="Asignatura (opcional)"
                         aria-label="Asignatura (opcional)"
+                        enterKeyHint="next"
                         className="w-44"
                       />
                       <Input
@@ -768,6 +791,7 @@ export function BancoPanel({
                         onChange={(e) => setNuevoManual((s) => ({ ...s, nombre: e.target.value }))}
                         placeholder="Nombre del libro"
                         aria-label="Nombre del libro"
+                        enterKeyHint="done"
                         className="w-auto min-w-40 flex-1"
                       />
                       <Button
@@ -775,7 +799,7 @@ export function BancoPanel({
                         disabled={!nuevoManual.nombre.trim()}
                         onClick={() => void anadirLibroManual()}
                       >
-                        {!guardandoManual && <Plus aria-hidden />}
+                        <Plus aria-hidden />
                         Añadir libro
                       </Button>
                     </div>
@@ -783,9 +807,14 @@ export function BancoPanel({
                 </details>
               )}
               {libros === null ? (
-                <p className="flex items-center gap-2 p-6 text-sm text-zinc-500 dark:text-zinc-400">
-                  <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> Cargando…
-                </p>
+                Array.from({ length: 4 }).map((_, i) => (
+                  <SkeletonCard key={i} className="p-4">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="mt-1.5 h-3 w-48 max-w-full" />
+                    <Skeleton className="mt-3 h-1.5 w-full rounded-full" />
+                    <Skeleton className="mt-1.5 h-3 w-24" />
+                  </SkeletonCard>
+                ))
               ) : libros.length === 0 ? (
                 <Vacio titulo={`No hay libros del banco para ${clase.curso}`} className="sm:col-span-2">
                   No están en el catálogo de Licencias{puedeGestionarParticipantes ? ': añade uno a mano arriba.' : '.'}
@@ -801,8 +830,8 @@ export function BancoPanel({
                       'p-4 text-left transition-colors outline-none hover:border-zinc-300 focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:border-zinc-700',
                     )}
                   >
-                    <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">{b.asignatura ?? b.nombre}</span>
-                    <span className="mt-0.5 block truncate text-xs text-zinc-500 dark:text-zinc-400">
+                    <span className="block text-sm font-semibold break-words text-zinc-900 dark:text-zinc-100">{b.asignatura ?? b.nombre}</span>
+                    <span className="mt-0.5 block text-xs break-words text-zinc-500 dark:text-zinc-400">
                       {b.nombre} · {b.cod}
                     </span>
                     <Progreso hechos={b.valorados} total={b.total} etiqueta={`Valorados de ${b.nombre}`} className="mt-3" />
@@ -851,9 +880,7 @@ export function BancoPanel({
               </Button>
             </div>
             {filas === null ? (
-              <p className="flex items-center justify-center gap-2 p-8 text-sm text-zinc-500 dark:text-zinc-400">
-                <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> Cargando…
-              </p>
+              <FilasCargando etiqueta="Cargando la lista del libro" />
             ) : filas.length === 0 ? (
               <p className="p-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
                 Nadie tiene lote asignado en {clase.label} este curso. Asigna lotes en la vista Alumnado.
@@ -866,9 +893,9 @@ export function BancoPanel({
                       <span className="inline-flex h-7 w-9 shrink-0 items-center justify-center rounded-md bg-zinc-100 text-xs font-bold text-zinc-600 tabular-nums dark:bg-zinc-800 dark:text-zinc-300">
                         {f.numeroLista}
                       </span>
-                      <span className="min-w-0 flex-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                        <span className="block truncate">{f.alumno}</span>
-                        <span className="block text-xs font-normal text-zinc-500 dark:text-zinc-400">
+                      <span className="min-w-32 flex-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                        <span className="block break-words">{f.alumno}</span>
+                        <span className="block text-xs font-normal wrap-anywhere text-zinc-500 dark:text-zinc-400">
                           lote {f.lote}
                           {f.notas && notasAbiertas !== f.asignacionId ? ` · ${f.notas}` : ''}
                         </span>
@@ -879,6 +906,8 @@ export function BancoPanel({
                             key={e.valor}
                             type="button"
                             aria-pressed={f.estado === e.valor}
+                            aria-label={e.label === e.nombre ? undefined : `${e.label}: ${e.nombre}`}
+                            title={e.nombre}
                             onClick={() => void setRegistro(f, { estado: f.estado === e.valor ? null : e.valor })}
                             className={cn(
                               'h-10 min-w-10 rounded-xl px-2 text-xs font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
@@ -911,6 +940,7 @@ export function BancoPanel({
                         defaultValue={f.notas ?? ''}
                         placeholder="Nota (ej. «le faltan las páginas 12-14»)"
                         aria-label={`Nota de ${f.alumno}`}
+                        enterKeyHint="done"
                         onBlur={(e) => {
                           const v = e.target.value.trim() || null;
                           if (v !== f.notas) void setRegistro(f, { notas: v });

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { BookmarkPlus, CalendarClock, CheckCircle2, ChevronRight, GraduationCap, Link2, Loader2, RotateCw, Send, Trash2, TriangleAlert, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
-import { AUDIENCIAS, VARIABLES_CORREO, type Audiencia } from '@/lib/evaluaciones';
+import { AUDIENCIAS, VARIABLES_CORREO, plural, type Audiencia } from '@/lib/evaluaciones';
 import { PLANTILLAS_FABRICA } from '@/lib/evaluaciones-plantillas';
 import { TEMA_CLASSROOM, TEXTO_CLASSROOM_POR_DEFECTO, type TipoPublicacion } from '@/lib/evaluaciones-classroom';
 import { Segmentado } from '@/components/ui/segmentado';
@@ -14,6 +14,11 @@ import { COLEGIO } from '@/lib/colegio';
 import { ETAPA_LABEL, ETAPAS_VISIBLES as ETAPAS_CENTRO } from '@/lib/cursos';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { Casilla } from '@/components/ui/casilla';
+import { Campo } from '@/components/ui/campo';
+import { Estado, type TonoEstado } from '@/components/ui/estado';
+import { Filtro, Filtros } from '@/components/ui/filtro';
 
 interface Plantilla {
   id: string;
@@ -113,17 +118,17 @@ function atajos(ahora: number): { label: string; fecha: Date }[] {
   return out;
 }
 
-const ESTADO_ENVIO: Record<Envio['estado'], string> = {
-  programado: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
-  enviando: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
-  enviado: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
-  cancelado: 'bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300',
+const ESTADO_ENVIO: Record<Envio['estado'], TonoEstado> = {
+  programado: 'info',
+  enviando: 'info',
+  enviado: 'ok',
+  cancelado: 'neutro',
 };
 
 /** «230 de 250 correos · 20 con error». Los envíos antiguos no guardan `previstos` y `total` son los salidos. */
 function resumenCorreos(e: Envio): string {
   const parcial = e.previstos > 0 && (e.estado === 'enviando' || e.estado === 'cancelado');
-  const base = parcial ? `${e.total} de ${e.previstos} correo(s)` : `${e.total} correo(s)`;
+  const base = parcial ? `${e.total} de ${plural(e.previstos, 'correo', 'correos')}` : plural(e.total, 'correo', 'correos');
   return e.errores > 0 ? `${base} · ${e.errores} con error` : base;
 }
 
@@ -156,24 +161,24 @@ function EnvioEnMarcha({
     <div role="status" aria-live="polite" className="rounded-2xl bg-blue-50 p-4 ring-1 ring-blue-200 dark:bg-blue-500/10 dark:ring-blue-500/30">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Loader2 className="h-4 w-4 animate-spin text-blue-600 dark:text-blue-300" />
-        <p className="text-sm font-semibold text-blue-900 dark:text-blue-100">Enviando… {envio.total} de {envio.previstos}</p>
-        <span className="text-xs text-blue-700/80 dark:text-blue-200/70">
+        <p className="text-sm font-semibold text-blue-900 tabular-nums dark:text-blue-100">Enviando… {envio.total} de {envio.previstos}</p>
+        <span className="text-xs text-blue-700/80 tabular-nums dark:text-blue-200/70">
           {pct}%{restante && ` · faltan ${restante}`}
           {envio.errores > 0 && ` · ${envio.errores} con error`}
         </span>
         <div className="ml-auto flex gap-1">
           {sinSenales && (
-            <button type="button" disabled={ocupado} onClick={onSeguir} className="rounded-lg px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50 dark:text-blue-200 dark:hover:bg-blue-500/20">
+            <Button variant="suave" size="sm" disabled={ocupado} onClick={onSeguir}>
               Seguir ahora
-            </button>
+            </Button>
           )}
-          <button type="button" disabled={ocupado} onClick={onParar} className="rounded-lg px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:text-rose-300 dark:hover:bg-rose-500/10">
+          <Button variant="destructive" size="sm" disabled={ocupado} onClick={onParar}>
             Parar
-          </button>
+          </Button>
         </div>
       </div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-blue-100 dark:bg-blue-500/20" aria-hidden>
-        <div className="h-full rounded-full bg-blue-600 transition-[width] duration-700 dark:bg-blue-400" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-blue-600 transition-[width] duration-500 ease-fuerte motion-reduce:transition-none dark:bg-blue-400" style={{ width: `${pct}%` }} />
       </div>
       <p className="mt-2 text-xs text-blue-800/80 dark:text-blue-200/70">
         Sigue en el servidor: puedes cerrar esta ventana y el envío no se para.
@@ -204,6 +209,9 @@ export function EnviarPanel({
   const [soloPendientes, setSoloPendientes] = useState(true);
   const [etapas, setEtapas] = useState<string[]>([]);
   const [preview, setPreview] = useState<Preview | null>(null);
+  // Recontando tras cambiar el filtro: se queda la cifra anterior, atenuada, en vez de
+  // volver al spinner (y a «0 correos» en el botón) en cada toque.
+  const [contando, setContando] = useState(true);
   const [busy, setBusy] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
   const [testEmail, setTestEmail] = useState('');
@@ -263,13 +271,13 @@ export function EnviarPanel({
     !limiteFecha ||
     (!Number.isNaN(limiteFecha.getTime()) && limiteFecha.getTime() > (modo === 'programar' && cuandoFecha ? cuandoFecha.getTime() : ahora));
   const destinosListos =
-    (!usaCorreo || (preview?.total ?? 0) > 0) &&
+    (!usaCorreo || (!contando && (preview?.total ?? 0) > 0)) &&
     (!usaCr || (clasesConDestino > 0 && !!tituloCr.trim() && !!textoCr.trim() && limiteValido));
   const puedeEnviar = puedeEnviarBase && destinosListos;
-  // «12 correo(s) y 3 clase(s) de Classroom»: lo que va a salir, para el botón y la confirmación.
+  // «12 correos y 3 clases de Classroom»: lo que va a salir, para el botón y la confirmación.
   const resumenEnvio = [
-    usaCorreo ? `${preview?.total ?? 0} correo(s)` : null,
-    usaCr ? `${clasesConDestino} clase(s) de Classroom` : null,
+    usaCorreo ? plural(preview?.total ?? 0, 'correo', 'correos') : null,
+    usaCr ? `${plural(clasesConDestino, 'clase', 'clases')} de Classroom` : null,
   ]
     .filter(Boolean)
     .join(' y ');
@@ -326,7 +334,7 @@ export function EnviarPanel({
         haptic.success();
         toast.success(
           tipo === 'reintentar'
-            ? `Reintentando ${d.reintentados} correo(s)`
+            ? `Reintentando ${plural(d.reintentados, 'correo', 'correos')}`
             : tipo === 'seguir'
               ? 'Siguiendo con el envío'
               : d.parado
@@ -361,7 +369,7 @@ export function EnviarPanel({
 
   useEffect(() => {
     const handle = setTimeout(() => {
-      setPreview(null);
+      setContando(true);
       fetch('/api/evaluaciones/admin/enviar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -369,7 +377,8 @@ export function EnviarPanel({
       })
         .then((r) => r.json())
         .then((d) => setPreview(d.error ? null : d))
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => setContando(false));
     }, 200);
     return () => clearTimeout(handle);
   }, [formId, soloPendientes, etapas]);
@@ -531,7 +540,7 @@ export function EnviarPanel({
           const r = await publicarEnClassroom();
           setUltimoCr(r);
           const fallos = r.resultados.filter((x) => !x.ok).length + r.sinClase.length;
-          mensajeCr = `${r.publicadas} clase(s) en Classroom${fallos > 0 ? ` (${fallos} sin publicar, mira abajo)` : ''}`;
+          mensajeCr = `${plural(r.publicadas, 'clase', 'clases')} en Classroom${fallos > 0 ? ` (${fallos} sin publicar, mira abajo)` : ''}`;
           if (r.publicadas === 0) throw new Error('No se ha publicado en ninguna clase de Classroom: mira el detalle abajo');
         } catch (e) {
           // Si el correo ya salió, que no se pueda repetir con otro clic en «Sí, enviar».
@@ -616,7 +625,7 @@ export function EnviarPanel({
         )}
         {audiencia === 'alumnos' && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Por dónde</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Por dónde</span>
             <Segmentado etiqueta="Por dónde enviarla"
               valor={canal}
               onChange={(c) => {
@@ -646,44 +655,40 @@ export function EnviarPanel({
       <div className="rounded-2xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] ring-1 ring-zinc-200/70 p-4 dark:bg-zinc-900 dark:ring-zinc-800">
         <div className="flex items-center gap-2">
           <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-          <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+          <p
+            className={`text-sm font-medium text-zinc-800 transition-opacity duration-150 dark:text-zinc-200 ${contando && preview ? 'opacity-50' : ''}`}
+          >
             {preview === null ? (
               <Loader2 className="inline h-4 w-4 animate-spin text-zinc-400" />
             ) : (
               <>
-                {preview.total} destinatario(s)
-                {preview.yaRespondieron > 0 && <span className="text-zinc-500"> · {preview.yaRespondieron} ya han respondido</span>}
+                {plural(preview.total, 'destinatario', 'destinatarios')}
+                {preview.yaRespondieron > 0 && <span className="text-zinc-500"> · {preview.yaRespondieron} ya {preview.yaRespondieron === 1 ? 'ha' : 'han'} respondido</span>}
               </>
             )}
           </p>
         </div>
 
         {audiencia === 'alumnos' && (
-          <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
-            <input type="checkbox" checked={soloPendientes} onChange={(e) => setSoloPendientes(e.target.checked)} />
+          <Casilla className="mt-3 text-zinc-600 dark:text-zinc-300" marcada={soloPendientes} onCambio={setSoloPendientes}>
             Solo a quien todavía no ha respondido
-          </label>
+          </Casilla>
         )}
 
         {audiencia === 'profesores' && (
           <div className="mt-3">
-            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-400">Etapas (vacío = todo el claustro)</p>
-            <div className="flex flex-wrap gap-1.5">
+            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">Etapas (vacío = todo el claustro)</p>
+            <Filtros etiqueta="Etapas" className="gap-1.5">
               {ETAPAS.map((e) => (
-                <button
+                <Filtro
                   key={e.value}
-                  type="button"
+                  activo={etapas.includes(e.value)}
                   onClick={() => setEtapas((prev) => (prev.includes(e.value) ? prev.filter((x) => x !== e.value) : [...prev, e.value]))}
-                  className={`rounded-full px-3 py-1.5 text-sm font-medium ${
-                    etapas.includes(e.value)
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300'
-                  }`}
                 >
                   {e.label}
-                </button>
+                </Filtro>
               ))}
-            </div>
+            </Filtros>
             <p className="mt-2 text-xs text-zinc-500">
               En profesorado no se puede filtrar por &quot;quien falta&quot;: la evaluación es 100 % anónima y no se guarda quién responde.
             </p>
@@ -702,71 +707,71 @@ export function EnviarPanel({
 
       <div className="rounded-2xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] ring-1 ring-zinc-200/70 p-4 dark:bg-zinc-900 dark:ring-zinc-800">
         <div className="mb-3 flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Plantillas</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Plantillas</span>
           {deFabrica.map((p) => (
-            <button
+            <Button
               key={p.nombre}
-              type="button"
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 setSubject(p.subject);
                 setBody(p.body);
                 toast.success('Plantilla cargada');
               }}
-              className="rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300"
             >
               {p.nombre}
-            </button>
+            </Button>
           ))}
           {guardadas
             .filter((p) => p.audiencia === audiencia)
             .map((p) => (
-              <span key={p.id} className="inline-flex items-center overflow-hidden rounded-lg bg-blue-50 dark:bg-blue-500/10">
-                <button
-                  type="button"
+              <span key={p.id} className="inline-flex items-center overflow-hidden rounded-xl bg-blue-50 dark:bg-blue-500/15">
+                <Button
+                  variant="suave"
+                  size="sm"
+                  className="rounded-none"
                   onClick={() => {
                     setSubject(p.subject);
                     setBody(p.body);
                     toast.success('Plantilla cargada');
                   }}
-                  className="px-2.5 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100 dark:text-blue-300"
                 >
                   {p.nombre}
-                </button>
-                <button type="button" aria-label={`Borrar la plantilla ${p.nombre}`} onClick={() => void borrarPlantilla(p)} className="px-1.5 py-1.5 text-blue-400 hover:text-rose-600">
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                </Button>
+                <Button
+                  variant="suave"
+                  size="icon-sm"
+                  className="rounded-none hover:text-red-700 dark:hover:text-red-300"
+                  aria-label={`Borrar la plantilla ${p.nombre}`}
+                  onClick={() => void borrarPlantilla(p)}
+                >
+                  <Trash2 />
+                </Button>
               </span>
             ))}
-          <button
-            type="button"
-            onClick={() => void guardarPlantilla()}
-            className="ml-auto inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300"
-          >
-            <BookmarkPlus className="h-3.5 w-3.5" /> Guardar esta
-          </button>
+          <Button variant="outline" size="sm" className="ml-auto" onClick={() => void guardarPlantilla()}>
+            <BookmarkPlus /> Guardar esta
+          </Button>
         </div>
 
-        <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Asunto</label>
-        <Input value={subject} onChange={(e) => setSubject(e.target.value)} />
+        <Campo etiqueta="Asunto" id="envio-asunto">
+          <Input id="envio-asunto" value={subject} onChange={(e) => setSubject(e.target.value)} />
+        </Campo>
 
-        <label className="mb-1 mt-3 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Mensaje</label>
-        <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={10} className="font-mono text-sm" />
+        <Campo etiqueta="Mensaje" id="envio-mensaje" className="mt-3">
+          <Textarea id="envio-mensaje" value={body} onChange={(e) => setBody(e.target.value)} rows={10} className="font-mono text-sm" />
+        </Campo>
 
         <div className="mt-2 flex flex-wrap gap-1.5">
           {VARIABLES_CORREO.map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => setBody((b) => `${b}{${v}}`)}
-              className="rounded-md bg-zinc-100 px-2 py-1 font-mono text-xs text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400"
-            >
+            <Button key={v} variant="secondary" size="sm" className="font-mono text-xs" onClick={() => setBody((b) => `${b}{${v}}`)}>
               {`{${v}}`}
-            </button>
+            </Button>
           ))}
         </div>
 
         <div className="mt-4 rounded-xl bg-zinc-50 p-4 dark:bg-zinc-800/50">
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-400">Vista previa</p>
+          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">Vista previa</p>
           <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">{rellenar(subject)}</p>
           <p className="mt-1.5 whitespace-pre-wrap text-sm text-zinc-600 dark:text-zinc-300">{rellenar(body)}</p>
           <div className="mt-3">
@@ -799,29 +804,32 @@ export function EnviarPanel({
               : 'Sale en el tablón de la clase, sin fecha límite ni seguimiento. Más discreto, pero se pierde entre otros mensajes.'}
           </p>
 
-          <label className="mb-1 mt-3 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Título</label>
-          <Input value={tituloCr} onChange={(e) => setTituloCr(e.target.value)} />
-          <label className="mb-1 mt-3 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Texto</label>
-          <Textarea value={textoCr} onChange={(e) => setTextoCr(e.target.value)} rows={5} className="text-sm" />
+          <Campo etiqueta="Título" id="cr-titulo" className="mt-3">
+            <Input id="cr-titulo" value={tituloCr} onChange={(e) => setTituloCr(e.target.value)} />
+          </Campo>
+          <Campo etiqueta="Texto" id="cr-texto" className="mt-3">
+            <Textarea id="cr-texto" value={textoCr} onChange={(e) => setTextoCr(e.target.value)} rows={5} className="text-sm" />
+          </Campo>
           <p className="mt-1 text-xs text-zinc-500">
             El enlace va solo, como adjunto. Variables: <code>{'{titulo}'}</code> <code>{'{curso}'}</code> <code>{'{curso_escolar}'}</code>
           </p>
 
           {tipoCr === 'tarea' && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Fecha límite</label>
+              <label htmlFor="cr-limite" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Fecha límite</label>
               <Input
+                id="cr-limite"
                 type="datetime-local"
                 value={limite}
                 onChange={(e) => setLimite(e.target.value)}
                 className="w-auto"
               />
               {limite && (
-                <button type="button" onClick={() => setLimite('')} className="text-xs text-zinc-500 underline">
+                <Button variant="ghost" size="sm" onClick={() => setLimite('')}>
                   sin fecha
-                </button>
+                </Button>
               )}
-              {!limiteValido && <span className="text-xs text-rose-600 dark:text-rose-400">Tiene que ser posterior al momento de publicar.</span>}
+              {!limiteValido && <span className="text-xs text-red-600 dark:text-red-400">Tiene que ser posterior al momento de publicar.</span>}
             </div>
           )}
 
@@ -831,7 +839,7 @@ export function EnviarPanel({
             <summary className="flex cursor-pointer list-none items-center gap-1.5 text-xs text-zinc-500 [&::-webkit-details-marker]:hidden">
               <ChevronRight className="h-3.5 w-3.5 transition-transform group-open:rotate-90" />
               {empError ? (
-                <span className="text-rose-700 dark:text-rose-300">No se pudo consultar Classroom</span>
+                <span className="text-red-700 dark:text-red-300">No se pudo consultar Classroom</span>
               ) : emp === null ? (
                 <span className="inline-flex items-center gap-1.5">
                   <Loader2 className="h-3 w-3 animate-spin" /> Buscando las tutorías…
@@ -849,12 +857,12 @@ export function EnviarPanel({
             </summary>
             <div className="mt-2 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/50">
               {empError ? (
-                <p className="flex items-start gap-2 text-xs text-rose-700 dark:text-rose-300">
-                  <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" /> {empError}
+                <p className="flex items-start gap-2 text-xs text-red-700 dark:text-red-300">
+                  <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" /> <span className="min-w-0 wrap-anywhere">{empError}</span>
                 </p>
               ) : emp === null ? null : (
                 <>
-                  <p className="mb-1.5 text-xs text-zinc-400">
+                  <p className="mb-1.5 text-xs wrap-anywhere text-zinc-500">
                     Se publica como {emp.buzon}, solo en las clases donde es profe. Si una no sale, pega aquí el enlace de su tutoría (se
                     recuerda para todo el curso).
                   </p>
@@ -867,7 +875,7 @@ export function EnviarPanel({
                           ) : (
                             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                           )}
-                          <span className="min-w-0 flex-1 text-zinc-700 dark:text-zinc-200">
+                          <span className="min-w-0 flex-1 wrap-anywhere text-zinc-700 dark:text-zinc-200">
                             <strong>{m.etiqueta}</strong>{' '}
                             {m.destino ? (
                               <span className="text-zinc-500">
@@ -886,8 +894,10 @@ export function EnviarPanel({
                             )}
                           </span>
                           {(m.destino ? m.origen === 'manual' : true) && (
-                            <button
-                              type="button"
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="-my-2"
                               disabled={busyCr}
                               onClick={() => {
                                 if (m.destino && m.origen === 'manual') void gestionarDestino({ accion: 'olvidar', curso: m.curso, letra: m.letra });
@@ -896,10 +906,9 @@ export function EnviarPanel({
                                   setEnlaceManual('');
                                 }
                               }}
-                              className="shrink-0 text-xs text-zinc-500 underline disabled:opacity-50"
                             >
                               {m.destino && m.origen === 'manual' ? 'quitar' : 'pegar enlace'}
-                            </button>
+                            </Button>
                           )}
                         </div>
                         {editando === m.etiqueta && (
@@ -911,19 +920,15 @@ export function EnviarPanel({
                             }}
                           >
                             <Input
+                              aria-label={`Enlace de la tutoría de ${m.etiqueta}`}
                               value={enlaceManual}
                               onChange={(e) => setEnlaceManual(e.target.value)}
                               placeholder="https://classroom.google.com/c/…"
-                              className="text-xs"
                               autoFocus
                             />
-                            <button
-                              type="submit"
-                              disabled={busyCr || !enlaceManual.trim()}
-                              className="shrink-0 rounded-lg bg-zinc-800 px-3 text-xs font-medium text-white disabled:opacity-50 dark:bg-zinc-200 dark:text-zinc-900"
-                            >
+                            <Button type="submit" variant="outline" cargando={busyCr} disabled={!enlaceManual.trim()}>
                               Fijar
-                            </button>
+                            </Button>
                           </form>
                         )}
                       </li>
@@ -941,13 +946,19 @@ export function EnviarPanel({
                 {ultimoCr.resultados
                   .filter((r) => !r.ok || r.aviso)
                   .map((r) => (
-                    <li key={r.etiqueta}>
-                      ⚠️ <strong>{r.etiqueta}</strong> {r.ok ? r.aviso : r.error}
+                    <li key={r.etiqueta} className="flex items-start gap-1.5 wrap-anywhere">
+                      <TriangleAlert aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                      <span className="min-w-0">
+                        <strong>{r.etiqueta}</strong> {r.ok ? r.aviso : r.error}
+                      </span>
                     </li>
                   ))}
                 {ultimoCr.sinClase.map((s) => (
-                  <li key={s.etiqueta}>
-                    ⚠️ <strong>{s.etiqueta}</strong> sin tutoría encontrada: no se publicó
+                  <li key={s.etiqueta} className="flex items-start gap-1.5">
+                    <TriangleAlert aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                    <span className="min-w-0">
+                      <strong>{s.etiqueta}</strong> sin tutoría encontrada: no se publicó
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -957,38 +968,32 @@ export function EnviarPanel({
           {posts.length > 0 && (
             <div className="mt-3 border-t border-zinc-100 pt-3 dark:border-zinc-800">
               <div className="mb-1.5 flex items-center gap-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Publicado en Classroom</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Publicado en Classroom</p>
                 {posts.some((p) => p.retirable) &&
                   (confirmRetirar === 'todas' ? (
                     <span className="ml-auto flex items-center gap-2 text-xs">
                       <span className="text-zinc-600 dark:text-zinc-300">¿Retirar todas?</span>
-                      <button type="button" disabled={busyCr} onClick={() => void retirar(null)} className="font-semibold text-rose-700 underline dark:text-rose-300">
+                      <Button variant="destructive-solid" size="sm" cargando={busyCr} onClick={() => void retirar(null)}>
                         Sí
-                      </button>
-                      <button type="button" onClick={() => setConfirmRetirar(null)} className="text-zinc-500 underline">
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={() => setConfirmRetirar(null)}>
                         No
-                      </button>
+                      </Button>
                     </span>
                   ) : (
-                    <button type="button" onClick={() => setConfirmRetirar('todas')} className="ml-auto text-xs text-zinc-500 underline">
+                    <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setConfirmRetirar('todas')}>
                       Retirar todas
-                    </button>
+                    </Button>
                   ))}
               </div>
               <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
                 {posts.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 py-1.5 text-xs">
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        p.retiradoAt
-                          ? 'bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300'
-                          : p.programadoPara && new Date(p.programadoPara).getTime() > ahora
-                            ? 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300'
-                            : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
-                      }`}
+                    <Estado
+                      tono={p.retiradoAt ? 'neutro' : p.programadoPara && new Date(p.programadoPara).getTime() > ahora ? 'info' : 'ok'}
                     >
                       {p.retiradoAt ? 'retirada' : p.programadoPara && new Date(p.programadoPara).getTime() > ahora ? 'programada' : 'publicada'}
-                    </span>
+                    </Estado>
                     <strong className="text-zinc-800 dark:text-zinc-200">{p.etiqueta}</strong>
                     <span className="text-zinc-500">
                       {p.tipo} · {fmtFecha(p.programadoPara ?? p.createdAt)}
@@ -1001,17 +1006,17 @@ export function EnviarPanel({
                     {p.retirable &&
                       (confirmRetirar === p.id ? (
                         <span className="ml-auto flex items-center gap-2">
-                          <button type="button" disabled={busyCr} onClick={() => void retirar([p.id])} className="font-semibold text-rose-700 underline dark:text-rose-300">
+                          <Button variant="destructive-solid" size="sm" cargando={busyCr} onClick={() => void retirar([p.id])}>
                             Sí, retirar
-                          </button>
-                          <button type="button" onClick={() => setConfirmRetirar(null)} className="text-zinc-500 underline">
+                          </Button>
+                          <Button variant="ghost" size="sm" onClick={() => setConfirmRetirar(null)}>
                             No
-                          </button>
+                          </Button>
                         </span>
                       ) : (
-                        <button type="button" onClick={() => setConfirmRetirar(p.id)} className="ml-auto text-zinc-500 underline">
+                        <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setConfirmRetirar(p.id)}>
                           Retirar
-                        </button>
+                        </Button>
                       ))}
                   </li>
                 ))}
@@ -1025,21 +1030,18 @@ export function EnviarPanel({
         {usaCorreo && (
         <div className="flex flex-wrap items-end gap-2">
           <div className="min-w-[200px] flex-1">
-            <label className="mb-1 block text-xs font-medium text-zinc-500">Enviar una prueba a</label>
+            <label htmlFor="envio-prueba" className="mb-1 block text-xs font-medium text-zinc-500">Enviar una prueba a</label>
             <Input
+              id="envio-prueba"
+              type="email"
               value={testEmail}
               onChange={(e) => setTestEmail(e.target.value)}
               placeholder={`tu@${COLEGIO.dominio}`}
             />
           </div>
-          <button
-            type="button"
-            disabled={busy || !subject.trim() || !body.trim()}
-            onClick={() => void accion('test')}
-            className="rounded-xl border border-zinc-200 px-4 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
-          >
+          <Button variant="outline" disabled={busy || !subject.trim() || !body.trim()} onClick={() => void accion('test')}>
             Probar
-          </button>
+          </Button>
         </div>
         )}
 
@@ -1062,7 +1064,7 @@ export function EnviarPanel({
           {/* Programar: la hora la guarda Resend y lo dispara él. Aquí no queda nada
              corriendo: por eso no hay cron, y por eso se puede cerrar la pestaña. */}
           {modo === 'programar' && (
-            <div className="anim-up space-y-2.5 rounded-xl bg-violet-50/60 p-3 dark:bg-violet-500/5">
+            <div className="anim-up space-y-2.5 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/50">
               <div className="flex flex-wrap items-center gap-2">
                 <Input
                   type="datetime-local"
@@ -1073,27 +1075,19 @@ export function EnviarPanel({
                   className="w-auto"
                 />
                 {atajos(ahora).map((a) => (
-                  <button
-                    key={a.label}
-                    type="button"
-                    onClick={() => setCuando(aLocal(a.fecha))}
-                    className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-violet-700 ring-1 ring-violet-200 hover:bg-violet-100 dark:bg-zinc-900 dark:text-violet-300 dark:ring-violet-500/30"
-                  >
+                  <Button key={a.label} type="button" variant="outline" size="sm" onClick={() => setCuando(aLocal(a.fecha))}>
                     {a.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
               {cuando && !cuandoValido && (
-                <p className="text-xs text-rose-600 dark:text-rose-400">Elige una hora futura, como mucho a 30 días vista.</p>
+                <p className="text-xs text-red-600 dark:text-red-400">Elige una hora futura, como mucho a 30 días vista.</p>
               )}
               {estado === 'borrador' && (
-                <label className="flex cursor-pointer items-start gap-2 text-xs text-zinc-600 dark:text-zinc-300">
-                  <input type="checkbox" className="mt-0.5" checked={abrirSola} onChange={(e) => setAbrirSola(e.target.checked)} />
-                  <span>
-                    <strong>Abrirla sola a esa hora.</strong> Sigue en borrador hasta entonces, así que nadie puede responder
-                    antes de tiempo.
-                  </span>
-                </label>
+                <Casilla className="text-zinc-600 dark:text-zinc-300" marcada={abrirSola} onCambio={setAbrirSola}>
+                  <strong>Abrirla sola a esa hora.</strong> Sigue en borrador hasta entonces, así que nadie puede responder
+                  antes de tiempo.
+                </Casilla>
               )}
               <p className="text-xs text-zinc-500">
                 {usaCorreo &&
@@ -1121,84 +1115,75 @@ export function EnviarPanel({
                 {usaCr && modo === 'ahora' && ' Lo de Classroom no se puede retirar desde aquí.'}
               </p>
               <div className="flex gap-2">
-                <button
+                <Button
                   type="button"
-                  disabled={busy}
+                  size="lg"
+                  cargando={busy}
                   onClick={() => void accion(modo === 'programar' ? 'programar' : 'enviar')}
-                  className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold text-white disabled:opacity-50 ${
-                    modo === 'programar' ? 'bg-violet-600 hover:bg-violet-700' : 'bg-rose-600 hover:bg-rose-700'
-                  }`}
+                  className="flex-1"
                 >
-                  {busy ? (
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                  ) : modo === 'programar' ? (
-                    <CalendarClock className="h-5 w-5" />
-                  ) : (
-                    <Send className="h-5 w-5" />
-                  )}
+                  {modo === 'programar' ? <CalendarClock /> : <Send />}
                   {modo === 'programar' ? 'Sí, programar' : 'Sí, enviar ahora'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmando(false)}
-                  className="rounded-xl border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
-                >
+                </Button>
+                <Button type="button" variant="outline" size="lg" onClick={() => setConfirmando(false)}>
                   Cancelar
-                </button>
+                </Button>
               </div>
             </div>
           ) : (
-            <button
+            <Button
               type="button"
+              size="lg"
+              partir
               disabled={busy || !puedeEnviar}
               onClick={() => setConfirmando(true)}
-              className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold text-white disabled:opacity-50 ${
-                modo === 'programar' ? 'bg-violet-600 hover:bg-violet-700' : 'bg-blue-600 hover:bg-blue-700'
-              }`}
+              className="w-full justify-center text-center"
             >
-              {modo === 'programar' ? <CalendarClock className="h-5 w-5" /> : <Send className="h-5 w-5" />}
+              {modo === 'programar' ? <CalendarClock /> : <Send />}
               {modo === 'programar'
                 ? `Programar ${resumenEnvio}${cuandoValido && cuandoFecha ? ` · ${fmtFecha(cuandoFecha.toISOString())}` : ''}`
                 : `Enviar ${resumenEnvio}`}
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
       {envios.length > 0 && (
         <div className="rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] ring-1 ring-zinc-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">Envíos</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">Envíos</p>
           <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {envios.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
-                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${ESTADO_ENVIO[e.estado]}`}>{e.estado}</span>
+                <Estado tono={ESTADO_ENVIO[e.estado]}>{e.estado}</Estado>
                 <span className="font-medium text-zinc-800 dark:text-zinc-200">
                   {fmtFecha(e.programadoPara ?? e.createdAt)}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-zinc-500">
+                <span className="min-w-0 flex-[1_1_12rem] break-words text-zinc-500">
                   {resumenCorreos(e)} · {e.asunto}
                 </span>
                 {e.estado === 'enviado' && e.errores > 0 && e.previstos > 0 && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="suave"
+                    size="sm"
+                    cargando={cancelando === e.id}
                     disabled={cancelando !== null}
                     onClick={() => void accionEnvio(e.id, 'reintentar')}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-50 dark:text-blue-300 dark:hover:bg-blue-500/10"
                   >
-                    {cancelando === e.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCw className="h-3.5 w-3.5" />}
-                    Reintentar los {e.errores} fallidos
-                  </button>
+                    <RotateCw />
+                    {e.errores === 1 ? 'Reintentar el fallido' : `Reintentar los ${e.errores} fallidos`}
+                  </Button>
                 )}
                 {e.estado === 'programado' && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    cargando={cancelando === e.id}
                     disabled={cancelando !== null}
                     onClick={() => void accionEnvio(e.id, 'cancelar')}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:text-rose-300 dark:hover:bg-rose-500/10"
                   >
-                    {cancelando === e.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
+                    <X />
                     Cancelar envío
-                  </button>
+                  </Button>
                 )}
               </li>
             ))}
