@@ -79,6 +79,7 @@ export function TripSeguimiento({ alumnos: inicial, tripId, tipoPago = 'transfer
         ),
       );
       haptic.tap();
+      router.refresh(); // las cifras de arriba de la página vienen del servidor
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'No se pudo guardar');
       haptic.warning();
@@ -102,6 +103,7 @@ export function TripSeguimiento({ alumnos: inicial, tripId, tipoPago = 'transfer
         prev.map((x) => (x.eduStudentId === a.eduStudentId ? { ...x, estado: 'no_va', signupId: data.signupId ?? x.signupId } : x)),
       );
       haptic.tap();
+      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'No se pudo guardar');
       haptic.warning();
@@ -131,6 +133,7 @@ export function TripSeguimiento({ alumnos: inicial, tripId, tipoPago = 'transfer
       });
       if (!res.ok) throw new Error((await res.json()).error);
       haptic.tap();
+      router.refresh();
     } catch (e) {
       setAlumnos(previo);
       toast.error(e instanceof Error ? e.message : 'No se pudo guardar');
