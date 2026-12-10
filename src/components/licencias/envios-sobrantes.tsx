@@ -16,6 +16,12 @@ import { Package, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
 import { useConfirmar } from '@/components/ui/confirmar';
+import { Button } from '@/components/ui/button';
+import { Casilla, CasillaFila } from '@/components/ui/casilla';
+import { Etiqueta } from '@/components/ui/etiqueta';
+import { Selector } from '@/components/ui/selector';
+import { Vacio } from '@/components/ui/vacio';
+import { plural } from '@/lib/texto';
 import { claveLibro } from '@/lib/licencias-exports';
 import { cursoLabel } from '@/lib/licencias';
 import { ordenNatural, puedeColocarse, type LicenciaFila } from '@/lib/licencias-envios';
@@ -129,43 +135,33 @@ export function EnviosSobrantes({ filas, onCambio }: Props) {
 
   if (sobrantes.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-zinc-200 p-6 text-center text-sm text-zinc-500 dark:border-zinc-700">
-        No hay licencias sobrantes. Cuando al pegar códigos sobren, se guardan aquí con su libro para poder
-        colocarlas más adelante.
-      </p>
+      <Vacio icono={<Package />} titulo="No hay licencias sobrantes">
+        Cuando al pegar códigos sobren, se guardan aquí con su libro para poder colocarlas más adelante.
+      </Vacio>
     );
   }
 
   return (
     <div className="space-y-4">
       <p className="text-sm text-zinc-600 dark:text-zinc-300">
-        <Package className="mr-1 inline h-4 w-4 text-blue-600" />
-        {sobrantes.length} {sobrantes.length === 1 ? 'licencia guardada' : 'licencias guardadas'} sin dueño, de las dos pestañas. Se pueden colocar en cualquier
+        <Package aria-hidden className="mr-1 inline h-4 w-4 text-zinc-400" />
+        {plural(sobrantes.length, 'licencia guardada', 'licencias guardadas')} sin dueño, de las dos pestañas. Se pueden colocar en cualquier
         alumno pendiente <strong>de ese mismo libro</strong>, sea de pago o del banco — una gratis que sobra vale
         para uno de pago, porque el código es el mismo producto.
       </p>
 
       {marcados.size > 0 && (
-        <div className="sticky top-2 z-10 flex flex-wrap items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm shadow-sm dark:border-red-500/30 dark:bg-red-500/10">
-          <span className="font-medium text-red-900 dark:text-red-200">
-            {marcados.size} {marcados.size === 1 ? 'sobrante marcado' : 'sobrantes marcados'}
+        <div className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-2xl border border-zinc-200 bg-white px-4 py-2 text-sm shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <span className="font-medium text-zinc-900 tabular-nums dark:text-zinc-100">
+            {plural(marcados.size, 'sobrante marcado', 'sobrantes marcados')}
           </span>
-          <button
-            type="button"
-            onClick={() => borrar([...marcados])}
-            disabled={ocupado === 'borrando'}
-            className="flex items-center gap-1.5 rounded-xl bg-red-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40"
-          >
-            <Trash2 className="h-4 w-4" />
+          <Button variant="destructive" size="sm" onClick={() => borrar([...marcados])} cargando={ocupado === 'borrando'}>
+            <Trash2 aria-hidden />
             Borrar del almacén
-          </button>
-          <button
-            type="button"
-            onClick={() => setMarcados(new Set())}
-            className="ml-auto text-xs text-red-700 underline dark:text-red-300"
-          >
+          </Button>
+          <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setMarcados(new Set())}>
             Quitar la selección
-          </button>
+          </Button>
         </div>
       )}
 
@@ -173,22 +169,23 @@ export function EnviosSobrantes({ filas, onCambio }: Props) {
         const huecos = huecosPorLibro.get(clave) ?? [];
         const idsDelLibro = grupo.items.map((i) => i.id);
         const todosMarcados = idsDelLibro.every((id) => marcados.has(id));
+        const algunoMarcado = idsDelLibro.some((id) => marcados.has(id));
         return (
           <div key={clave} className="overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-800">
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-50 px-4 py-2 dark:bg-zinc-800/50">
-              <label className="flex items-center gap-2 text-sm font-medium text-zinc-800 dark:text-zinc-100">
-                <input
-                  type="checkbox"
-                  checked={todosMarcados}
-                  onChange={(e) => alternarLibro(idsDelLibro, e.target.checked)}
-                  title="Marcar todos los sobrantes de este libro"
-                />
-                {grupo.asignatura} · {cursoLabel(grupo.curso)}
+            <div className="flex flex-wrap items-center justify-between gap-x-3 bg-zinc-50 px-4 py-1 dark:bg-zinc-800/50">
+              <Casilla
+                className="items-center font-medium text-zinc-800 dark:text-zinc-100"
+                marcada={todosMarcados}
+                mixta={algunoMarcado && !todosMarcados}
+                onCambio={(marcar) => alternarLibro(idsDelLibro, marcar)}
+                etiqueta={`Marcar todos los sobrantes de ${grupo.asignatura} · ${cursoLabel(grupo.curso)}`}
+              >
+                {grupo.asignatura} · {cursoLabel(grupo.curso)}{' '}
                 <span className="font-normal text-zinc-500">{grupo.cod}</span>
-              </label>
-              <p className="text-xs text-zinc-500">
-                {grupo.items.length} {grupo.items.length === 1 ? 'sobrante' : 'sobrantes'} · {huecos.length}{' '}
-                {huecos.length === 1 ? 'alumno pendiente' : 'alumnos pendientes'}
+              </Casilla>
+              <p className="text-xs text-zinc-500 tabular-nums">
+                {plural(grupo.items.length, 'sobrante', 'sobrantes')} ·{' '}
+                {plural(huecos.length, 'alumno pendiente', 'alumnos pendientes')}
               </p>
             </div>
             <table className="w-full text-sm">
@@ -197,23 +194,16 @@ export function EnviosSobrantes({ filas, onCambio }: Props) {
                   <tr key={s.id} className="border-t dark:border-zinc-800">
                     <td className="px-4 py-2 font-mono text-[13px] wrap-anywhere">
                       {s.codigo}
-                      <span
-                        className={`ml-2 rounded px-1.5 py-0.5 text-xs font-medium ${
-                          s.tipo === 'banco'
-                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'
-                            : 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300'
-                        }`}
-                      >
-                        {s.tipo === 'banco' ? 'gratis' : 'de pago'}
-                      </span>
+                      <Etiqueta className="ml-2 font-sans">{s.tipo === 'banco' ? 'gratis' : 'de pago'}</Etiqueta>
                     </td>
                     <td className="px-2 py-2 text-xs text-zinc-500">{s.nota ?? ''}</td>
                     <td className="px-2 py-2 text-right">
-                      <select
+                      <Selector
                         defaultValue=""
+                        aria-label={`Colocar el código ${s.codigo} en un alumno`}
                         disabled={ocupado === s.id || huecos.length === 0}
                         onChange={(e) => colocar(s.id, e.target.value)}
-                        className="max-w-56 rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-900"
+                        className="ml-auto max-w-64"
                       >
                         <option value="">
                           {huecos.length ? 'Colocar en…' : 'Nadie pendiente de este libro'}
@@ -226,14 +216,14 @@ export function EnviosSobrantes({ filas, onCambio }: Props) {
                               {h.letra ?? ''} · {h.tipo === 'banco' ? 'banco' : 'pago'}
                             </option>
                           ))}
-                      </select>
+                      </Selector>
                     </td>
                     <td className="w-10 px-3 py-2 text-right">
-                      <input
-                        type="checkbox"
-                        checked={marcados.has(s.id)}
-                        onChange={() => alternar(s.id)}
-                        title="Marcar para borrar en bloque"
+                      <CasillaFila
+                        className="m-0"
+                        marcada={marcados.has(s.id)}
+                        onCambio={() => alternar(s.id)}
+                        etiqueta={`Marcar ${s.codigo} para borrar en bloque`}
                       />
                     </td>
                   </tr>

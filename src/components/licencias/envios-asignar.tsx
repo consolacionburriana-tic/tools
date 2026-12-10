@@ -5,16 +5,21 @@
 // pegar, mirar la vista previa, confirmar.
 
 import { useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ArrowRight, FileSpreadsheet, Loader2, X } from 'lucide-react';
+import { ArrowRight, FileSpreadsheet } from 'lucide-react';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Aviso } from '@/components/ui/aviso';
+import { Button } from '@/components/ui/button';
+import { Casilla, CasillaFila } from '@/components/ui/casilla';
+import { Estado } from '@/components/ui/estado';
+import { Segmentado } from '@/components/ui/segmentado';
+import { Textarea } from '@/components/ui/textarea';
 import { haptic } from '@/lib/haptics';
+import { plural as pl } from '@/lib/texto';
 import { analizarPegado, codigosDeColumna, duplicadosEn, emparejar } from '@/lib/licencias-codigos';
 import { claveLibro } from '@/lib/licencias-exports';
 import { cursoLabel } from '@/lib/licencias';
 import { librosDistintos, type LicenciaFila, type TipoLicencia } from '@/lib/licencias-envios';
-
-const pl = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
 interface Props {
   abierto: boolean;
@@ -149,35 +154,26 @@ export function EnviosAsignar({ abierto, onCerrar, tipo, candidatas, onHecho }: 
         </p>
 
         {mezcla && (
-          <label className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span className="min-w-0">
-              <strong>Ojo: el filtro mezcla {libros.length} libros distintos.</strong> Los códigos de una editorial
-              son de un libro concreto; repartirlos entre varios le da a alguien la licencia de otra asignatura.
-              Lo suyo es filtrar por libro y curso antes de pegar.
-              <span className="mt-2 flex items-center gap-2">
-                <input type="checkbox" checked={mezclaOk} onChange={(e) => setMezclaOk(e.target.checked)} />
-                Sé lo que hago, repartir igualmente
-              </span>
-            </span>
-          </label>
+          <Aviso tono="aviso" titulo={`Ojo: el filtro mezcla ${libros.length} libros distintos.`}>
+            Los códigos de una editorial son de un libro concreto; repartirlos entre varios le da a alguien la
+            licencia de otra asignatura. Lo suyo es filtrar por libro y curso antes de pegar.
+            <Casilla className="mt-1 pb-0 font-medium text-amber-950 dark:text-amber-100" marcada={mezclaOk} onCambio={setMezclaOk}>
+              Sé lo que hago, repartir igualmente
+            </Casilla>
+          </Aviso>
         )}
 
         <div className="grid gap-4 lg:grid-cols-2">
           {/* Izquierda: de dónde salen los códigos */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="codigos-pegados" className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
                 Pega aquí la columna de códigos
               </label>
-              <button
-                type="button"
-                onClick={() => inputFichero.current?.click()}
-                className="flex items-center gap-1.5 rounded-lg border border-zinc-200 px-2 py-1 text-xs text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
-              >
-                {leyendo ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileSpreadsheet className="h-3.5 w-3.5" />}
+              <Button variant="outline" size="sm" cargando={leyendo} onClick={() => inputFichero.current?.click()}>
+                <FileSpreadsheet aria-hidden />
                 …o suelta el Excel
-              </button>
+              </Button>
               <input
                 ref={inputFichero}
                 type="file"
@@ -189,7 +185,8 @@ export function EnviosAsignar({ abierto, onCerrar, tipo, candidatas, onHecho }: 
                 }}
               />
             </div>
-            <textarea
+            <Textarea
+              id="codigos-pegados"
               value={texto}
               onChange={(e) => {
                 setTexto(e.target.value);
@@ -197,58 +194,48 @@ export function EnviosAsignar({ abierto, onCerrar, tipo, candidatas, onHecho }: 
               }}
               rows={14}
               spellCheck={false}
+              autoCapitalize="none"
+              autoCorrect="off"
               placeholder={'XQXN1YG7\nTK3QN5D7\nNBMLR7L7\n…'}
-              className="w-full rounded-xl border border-zinc-200 bg-white p-3 font-mono text-[13px] text-zinc-800 outline-none focus:border-blue-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+              className="max-h-[60dvh] min-h-72 font-mono"
             />
 
             {analisis.columnas[0] && analisis.columnas[0].length > 1 && (
-              <div className="rounded-xl border border-zinc-200 p-2 text-xs dark:border-zinc-700">
-                <p className="mb-1.5 text-zinc-500">Has pegado varias columnas. ¿Cuál es la del código?</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {analisis.columnas[0].map((_, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => setColumna(i)}
-                      className={`rounded-lg px-2 py-1 font-mono ${
-                        i === columnaUsada
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
-                      }`}
-                    >
-                      {analisis.columnas[0][i]?.slice(0, 14) || `col ${i + 1}`}
-                    </button>
-                  ))}
-                </div>
+              <div className="space-y-1.5">
+                <p className="text-sm text-zinc-500">Has pegado varias columnas. ¿Cuál es la del código?</p>
+                <Segmentado
+                  etiqueta="Columna del código"
+                  valor={String(columnaUsada)}
+                  onChange={(v) => setColumna(Number(v))}
+                  opciones={analisis.columnas[0].map((celda, i) => ({
+                    valor: String(i),
+                    etiqueta: <span className="font-mono">{celda?.slice(0, 14) || `col ${i + 1}`}</span>,
+                  }))}
+                />
               </div>
             )}
 
             {duplicados.length > 0 && (
-              <p className="flex items-start gap-1.5 rounded-xl bg-red-50 p-2 text-xs text-red-700 dark:bg-red-500/10 dark:text-red-300">
-                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span>
-                  Hay códigos repetidos en lo que has pegado ({duplicados.map((d) => d.codigo).join(', ')}). Casi
-                  siempre es una selección de más en Excel: revísalo antes de guardar.
-                </span>
-              </p>
+              <Aviso tono="error" titulo="Hay códigos repetidos en lo que has pegado">
+                <span className="block font-mono wrap-anywhere">{duplicados.map((d) => d.codigo).join(', ')}</span>
+                Casi siempre es una selección de más en Excel: revísalo antes de guardar.
+              </Aviso>
             )}
           </div>
 
           {/* Derecha: a quién le toca cada uno */}
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="rounded-lg bg-emerald-50 px-2 py-1 font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
-                {resultado.parejas.length} casadas
-              </span>
+              <Estado tono="ok">{pl(resultado.parejas.length, 'casada', 'casadas')}</Estado>
               {resultado.sinCodigo.length > 0 && (
-                <span className="rounded-lg bg-amber-50 px-2 py-1 font-medium text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
-                  faltan {resultado.sinCodigo.length}
-                </span>
+                <Estado tono="aviso">
+                  {resultado.sinCodigo.length === 1 ? 'falta 1' : `faltan ${resultado.sinCodigo.length}`}
+                </Estado>
               )}
               {resultado.sobrantes.length > 0 && (
-                <span className="rounded-lg bg-blue-50 px-2 py-1 font-medium text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
-                  sobran {resultado.sobrantes.length}
-                </span>
+                <Estado tono="info">
+                  {resultado.sobrantes.length === 1 ? 'sobra 1' : `sobran ${resultado.sobrantes.length}`}
+                </Estado>
               )}
             </div>
 
@@ -260,11 +247,11 @@ export function EnviosAsignar({ abierto, onCerrar, tipo, candidatas, onHecho }: 
                     const fuera = excluidos.has(c.id);
                     return (
                       <tr key={c.id} className="border-b last:border-0 dark:border-zinc-800">
-                        <td className="w-8 px-2 py-1.5">
-                          <input
-                            type="checkbox"
-                            checked={!fuera}
-                            onChange={() =>
+                        <td className="w-10 py-1 pr-1 pl-3">
+                          <CasillaFila
+                            marcada={!fuera}
+                            etiqueta={`Repartir un código a ${c.alumno}`}
+                            onCambio={() =>
                               setExcluidos((prev) => {
                                 const s = new Set(prev);
                                 if (s.has(c.id)) s.delete(c.id);
@@ -300,58 +287,39 @@ export function EnviosAsignar({ abierto, onCerrar, tipo, candidatas, onHecho }: 
             </div>
 
             {resultado.sobrantes.length > 0 && (
-              <label className="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-300">
-                <input
-                  type="checkbox"
-                  checked={guardarSobrantes && Boolean(libroUnico)}
-                  disabled={!libroUnico}
-                  onChange={(e) => setGuardarSobrantes(e.target.checked)}
-                  className="mt-0.5"
-                />
-                <span>
-                  Guardar los {resultado.sobrantes.length} que sobran en <strong>Sobrantes</strong>
-                  {libroUnico ? ` (${huecos[0].asignatura} · ${cursoLabel(libroUnico.curso)})` : ''}
-                  {!libroUnico && ' — hace falta filtrar por un solo libro para saber de cuál son'}
-                </span>
-              </label>
+              <Casilla
+                className="text-zinc-600 dark:text-zinc-300"
+                marcada={guardarSobrantes && Boolean(libroUnico)}
+                disabled={!libroUnico}
+                onCambio={setGuardarSobrantes}
+              >
+                {resultado.sobrantes.length === 1 ? 'Guardar el que sobra' : `Guardar los ${resultado.sobrantes.length} que sobran`}{' '}
+                en <strong>Sobrantes</strong>
+                {libroUnico ? ` (${huecos[0].asignatura} · ${cursoLabel(libroUnico.curso)})` : ''}
+                {!libroUnico && ' — hace falta filtrar por un solo libro para saber de cuál son'}
+              </Casilla>
             )}
 
             {resultado.sinCodigo.length > 0 && (
-              <label className="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-300">
-                <input
-                  type="checkbox"
-                  checked={descartarResto}
-                  onChange={(e) => setDescartarResto(e.target.checked)}
-                  className="mt-0.5"
-                />
-                <span>
-                  Marcar los {resultado.sinCodigo.length} que se quedan sin código como{' '}
-                  <strong>«no le toca»</strong>, para que dejen de contar como que faltan (se puede deshacer)
-                </span>
-              </label>
+              <Casilla className="text-zinc-600 dark:text-zinc-300" marcada={descartarResto} onCambio={setDescartarResto}>
+                {resultado.sinCodigo.length === 1
+                  ? 'Marcar al que se queda sin código como'
+                  : `Marcar a los ${resultado.sinCodigo.length} que se quedan sin código como`}{' '}
+                <strong>«no le toca»</strong>, para que {resultado.sinCodigo.length === 1 ? 'deje' : 'dejen'} de contar
+                como que faltan (se puede deshacer)
+              </Casilla>
             )}
           </div>
         </div>
 
-        <div className="-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-zinc-50 p-4 sm:flex-row sm:justify-end dark:border-zinc-800 dark:bg-zinc-900/60">
-          <button
-            type="button"
-            onClick={onCerrar}
-            className="rounded-xl border border-zinc-200 px-4 py-2 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
-          >
-            <X className="mr-1 inline h-4 w-4" />
+        <DialogFooter>
+          <Button variant="outline" onClick={onCerrar}>
             Cancelar
-          </button>
-          <button
-            type="button"
-            onClick={asignar}
-            disabled={!puedeGuardar}
-            className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-40"
-          >
-            {guardando ? <Loader2 className="mr-1 inline h-4 w-4 animate-spin" /> : null}
+          </Button>
+          <Button onClick={asignar} cargando={guardando} disabled={!puedeGuardar}>
             Asignar {pl(resultado.parejas.length, 'código', 'códigos')}
-          </button>
-        </div>
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
