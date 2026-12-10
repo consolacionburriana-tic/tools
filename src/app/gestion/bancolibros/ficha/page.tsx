@@ -68,14 +68,14 @@ export default async function FichaPage({
       <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white p-6 text-zinc-900 dark:border-zinc-800 print:overflow-visible print:rounded-none print:border-0 print:p-0">
         {/* ── Hoja 1: registro de valoración ── */}
         <div className="mb-4 flex items-end justify-between border-b-2 border-zinc-800 pb-3">
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">
               Banco de libros · curso {academicYearActual()}
             </p>
             <h1 className="text-xl font-black">Registro de valoración de los libros</h1>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logobur.png" alt="" className="h-12 w-auto" />
+          <img src="/logobur.png" alt="" className="h-12 w-auto shrink-0" />
         </div>
 
         <div className="mb-4 grid grid-cols-3 gap-3 text-sm">
@@ -125,14 +125,14 @@ export default async function FichaPage({
         {/* ── Hoja 2: miembros del banco ── */}
         <section className="mt-8 break-before-page">
           <div className="mb-4 flex items-end justify-between border-b-2 border-zinc-800 pb-3">
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">
                 Banco de libros · curso {academicYearActual()}
               </p>
               <h2 className="text-xl font-black">Miembros del banco — {claseLabel}</h2>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logobur.png" alt="" className="h-12 w-auto" />
+            <img src="/logobur.png" alt="" className="h-12 w-auto shrink-0" />
           </div>
           <table className="w-full border-collapse">
             <thead>
@@ -153,7 +153,8 @@ export default async function FichaPage({
             </tbody>
           </table>
           <p className="mt-2 text-xs text-zinc-500">
-            {miembros.length} miembros del banco de {alumnado.length} alumnos de la clase.
+            {miembros.length} {miembros.length === 1 ? 'miembro' : 'miembros'} del banco de {alumnado.length}{' '}
+            {alumnado.length === 1 ? 'alumno' : 'alumnos'} de la clase.
           </p>
         </section>
       </div>

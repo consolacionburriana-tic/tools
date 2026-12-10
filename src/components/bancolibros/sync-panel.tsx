@@ -2,6 +2,9 @@
 
 import { BookOpen } from 'lucide-react';
 import { SyncCard, usePreviewApply } from '@/components/sync/plan-view';
+import { Etiqueta } from '@/components/ui/etiqueta';
+
+const pl = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
 export function BancoSyncPanel() {
   const librosSync = usePreviewApply('/api/bancolibros/admin/sync/libros');
@@ -12,7 +15,7 @@ export function BancoSyncPanel() {
       title="Excel BBDD Libros → Catálogo del banco"
       description={
         <>
-          Lee el mismo Excel <code className="rounded bg-zinc-100 px-1 dark:bg-zinc-800">BBDD Libros</code> que usa
+          Lee el mismo Excel <Etiqueta mono>BBDD Libros</Etiqueta> que usa
           Licencias y da de alta/actualiza los libros marcados <strong>Banco de Libros = Sí</strong> en el catálogo de
           este módulo, curso a curso.
         </>
@@ -27,9 +30,9 @@ export function BancoSyncPanel() {
       applyLabel="Confirmar y aplicar"
       resultSummary={(r) => (
         <>
-          <p>{r.upserted ?? 0} libro(s) leídos/actualizados desde el Excel.</p>
-          {(r.deactivated ?? 0) > 0 && <p>{r.deactivated} libro(s) desactivados (ya no estaban en el Excel o ya los cubre Licencias).</p>}
-          {(r.outOfScope ?? 0) > 0 && <p>{r.outOfScope} fila(s) ignoradas (ya las enseña el catálogo de Licencias).</p>}
+          <p>{pl(r.upserted ?? 0, 'libro leído o actualizado', 'libros leídos o actualizados')} desde el Excel.</p>
+          {(r.deactivated ?? 0) > 0 && <p>{pl(r.deactivated ?? 0, 'libro desactivado', 'libros desactivados')} (ya no estaban en el Excel o ya los cubre Licencias).</p>}
+          {(r.outOfScope ?? 0) > 0 && <p>{pl(r.outOfScope ?? 0, 'fila ignorada', 'filas ignoradas')} (ya las enseña el catálogo de Licencias).</p>}
         </>
       )}
       sync={librosSync}

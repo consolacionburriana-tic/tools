@@ -477,7 +477,7 @@ export function BancoPanel({
             <ul className="mt-2 space-y-0.5">
               {fueraDeCampania.map((a) => (
                 <li key={`${a.curso}|${a.letra ?? ''}|${a.nombre}`}>
-                  {a.nombre} · {a.curso}
+                  <span className="break-words">{a.nombre}</span> · {a.curso}
                   {a.letra ?? ''}
                 </li>
               ))}
@@ -492,7 +492,7 @@ export function BancoPanel({
         open={resumenAbierto}
         onToggle={(e) => setResumenAbierto((e.target as HTMLDetailsElement).open)}
       >
-        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-2xl px-4 py-2.5 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl px-4 py-2.5 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
           <BarChart3 aria-hidden className="h-4 w-4 shrink-0 text-zinc-400" />
           <span className="font-semibold text-zinc-800 dark:text-zinc-100">Resumen</span>
           <span className="text-zinc-500 tabular-nums dark:text-zinc-400">
@@ -650,7 +650,7 @@ export function BancoPanel({
                       </span>
                       <span
                         className={cn(
-                          'min-w-0 flex-1 truncate text-sm font-medium',
+                          'min-w-32 flex-1 text-sm font-medium break-words',
                           a.banco ? 'text-zinc-900 dark:text-zinc-100' : 'text-zinc-500 dark:text-zinc-400',
                         )}
                       >
@@ -747,7 +747,7 @@ export function BancoPanel({
                         {librosManuales.map((lm) => (
                           <li key={lm.id} className="flex items-center gap-2 text-sm">
                             <Toggle activo={lm.activo} onTap={() => void toggleActivoManual(lm)} label={lm.activo ? 'Activo' : 'Inactivo'} />
-                            <span className="text-zinc-700 dark:text-zinc-300">
+                            <span className="min-w-0 break-words text-zinc-700 dark:text-zinc-300">
                               {lm.asignatura ? `${lm.asignatura} · ` : ''}
                               {lm.nombre}
                             </span>
@@ -801,8 +801,8 @@ export function BancoPanel({
                       'p-4 text-left transition-colors outline-none hover:border-zinc-300 focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:border-zinc-700',
                     )}
                   >
-                    <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">{b.asignatura ?? b.nombre}</span>
-                    <span className="mt-0.5 block truncate text-xs text-zinc-500 dark:text-zinc-400">
+                    <span className="block text-sm font-semibold break-words text-zinc-900 dark:text-zinc-100">{b.asignatura ?? b.nombre}</span>
+                    <span className="mt-0.5 block text-xs break-words text-zinc-500 dark:text-zinc-400">
                       {b.nombre} · {b.cod}
                     </span>
                     <Progreso hechos={b.valorados} total={b.total} etiqueta={`Valorados de ${b.nombre}`} className="mt-3" />
@@ -866,9 +866,9 @@ export function BancoPanel({
                       <span className="inline-flex h-7 w-9 shrink-0 items-center justify-center rounded-md bg-zinc-100 text-xs font-bold text-zinc-600 tabular-nums dark:bg-zinc-800 dark:text-zinc-300">
                         {f.numeroLista}
                       </span>
-                      <span className="min-w-0 flex-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                        <span className="block truncate">{f.alumno}</span>
-                        <span className="block text-xs font-normal text-zinc-500 dark:text-zinc-400">
+                      <span className="min-w-32 flex-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                        <span className="block break-words">{f.alumno}</span>
+                        <span className="block text-xs font-normal wrap-anywhere text-zinc-500 dark:text-zinc-400">
                           lote {f.lote}
                           {f.notas && notasAbiertas !== f.asignacionId ? ` · ${f.notas}` : ''}
                         </span>
