@@ -311,9 +311,7 @@ function AltaAlumno({ onCreado }: { onCreado: (s: AbcStudentPanel) => void }) {
               value={query}
               onChange={(e) => { setQuery(e.target.value); if (e.target.value.trim().length < 3) setResultados([]); }}
               placeholder="Nombre, apellidos o NIA…"
-              type="search"
-              autoCorrect="off"
-              enterKeyHint="search"
+              type="search" buscar
               autoFocus
               aria-label="Buscar alumno"
               className="pl-9"

@@ -190,9 +190,7 @@ export function IpadsDelCole({ panel, acciones }: { panel: PanelDispositivos; ac
           <span className="sr-only">Buscar iPad</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <Input
-            type="search"
-            enterKeyHint="search"
-            autoCorrect="off"
+            type="search" buscar
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Código, nº de serie o persona…"
@@ -898,13 +896,10 @@ function FichaAparato({
               <label className="block space-y-1.5">
                 <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Dárselo a…</span>
                 <Input
-                  type="search"
-                  enterKeyHint="search"
-                  autoCorrect="off"
+                  type="search" buscar
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                   placeholder={titularTipo === 'ambos' ? 'Nombre del profe o del alumno' : titularTipo === 'profe' ? 'Nombre del profe' : 'Nombre del alumno'}
-                  autoComplete="off"
                 />
                 {candidatos.length > 0 && (
                   <ul className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-950">

@@ -1066,8 +1066,7 @@ function VistaComentarios({
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <Input
               type="search"
-              aria-label="Buscar en los comentarios"
-              enterKeyHint="search"
+              aria-label="Buscar en los comentarios" buscar
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Buscar en los comentarios… (salidas, juegos, tiempo…)"

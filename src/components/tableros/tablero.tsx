@@ -340,11 +340,7 @@ export function VistaTablero({ inicial, tarjetaInicial }: { inicial: DatosTabler
             <Input
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              placeholder="Buscar en el tablero…"
-              enterKeyHint="search"
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck={false}
+              placeholder="Buscar en el tablero…" buscar
               aria-label="Buscar en el tablero"
               className="pl-9"
             />

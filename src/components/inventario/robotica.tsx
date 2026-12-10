@@ -144,7 +144,7 @@ export function Robotica({ inv, kitInicial }: { inv: Inventario; kitInicial: str
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative w-full sm:w-72">
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-500" />
-          <Input type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Material, código o kit (L3)…" aria-label="Buscar material o kit" className="pl-9" />
+          <Input type="search" buscar value={q} onChange={(e) => setQ(e.target.value)} placeholder="Material, código o kit (L3)…" aria-label="Buscar material o kit" className="pl-9" />
         </div>
         <Filtros etiqueta="Mostrar">
           <Filtro activo={filtro === 'pedido'} onClick={() => setFiltro('pedido')} cuenta={pedidos.length}>

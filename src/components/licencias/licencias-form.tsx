@@ -403,11 +403,8 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                     value={identificador}
                     onChange={(e) => setIdentificador(e.target.value)}
                     placeholder="12345678A"
-                    autoComplete="off"
+                    buscar
                     autoCapitalize="characters"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    enterKeyHint="search"
                     className="h-12 px-4 tracking-wide"
                   />
                   <p className="mt-2 text-xs text-zinc-500">

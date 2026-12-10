@@ -151,11 +151,7 @@ export function TableroTareas({ iniciales }: { iniciales: Tarea[] }) {
             <Input
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              placeholder="Buscar…"
-              enterKeyHint="search"
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck={false}
+              placeholder="Buscar…" buscar
               aria-label="Buscar"
               className="pl-9"
             />

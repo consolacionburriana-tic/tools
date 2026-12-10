@@ -130,8 +130,7 @@ export function Aulas({ inv }: { inv: Inventario }) {
         <div className="relative w-full sm:w-80">
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-500" />
           <Input
-            type="search"
-            enterKeyHint="search"
+            type="search" buscar
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Aula, clase, tutor, sala, marca, nota…"
