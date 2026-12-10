@@ -20,6 +20,7 @@ import type { FichaAusencia as DatosFicha, ProfeSelector } from '@/lib/sustituci
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Filtro, Filtros } from '@/components/ui/filtro';
+import { Segmentado } from '@/components/ui/segmentado';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FichaAusencia } from './ficha';
 import { FormularioAusencia, type InicialAusencia } from './formulario';
@@ -336,14 +337,15 @@ export function Calendario({
             </Button>
           )}
           {vistaConRejilla(vista) && (
-            <div role="group" aria-label="Cómo verlo" className="inline-flex rounded-xl border border-zinc-200 p-0.5 dark:border-zinc-700">
-              <Button variant={modo === 'rejilla' ? 'secondary' : 'ghost'} size="icon-sm" aria-pressed={modo === 'rejilla'} aria-label="Rejilla de la etapa" title="Rejilla de la etapa" onClick={() => cambiarModo('rejilla')}>
-                <LayoutGrid aria-hidden />
-              </Button>
-              <Button variant={modo === 'calendario' ? 'secondary' : 'ghost'} size="icon-sm" aria-pressed={modo === 'calendario'} aria-label="Calendario por horas" title="Calendario por horas" onClick={() => cambiarModo('calendario')}>
-                <CalendarClock aria-hidden />
-              </Button>
-            </div>
+            <Segmentado
+              etiqueta="Cómo verlo"
+              valor={modo}
+              onChange={cambiarModo}
+              opciones={[
+                { valor: 'rejilla', icono: <LayoutGrid aria-hidden />, etiqueta: <span className="sr-only">Rejilla de la etapa</span> },
+                { valor: 'calendario', icono: <CalendarClock aria-hidden />, etiqueta: <span className="sr-only">Calendario por horas</span> },
+              ]}
+            />
           )}
           <Button
             variant={color === 'curso' ? 'secondary' : 'ghost'}
@@ -649,7 +651,7 @@ function Casilla({
                 onClick={() => onBloque(b)}
                 aria-label={texto}
                 title={texto}
-                className={cn('pointer-events-auto rounded-lg border px-1.5 py-1 text-left text-xs leading-tight shadow-sm outline-none hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50', colorDeBloque(b, color), b.grupoDeSalida && 'opacity-70')}
+                className={cn('pointer-events-auto min-h-10 rounded-lg border px-1.5 py-1 text-left text-xs leading-tight shadow-sm outline-none hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50', colorDeBloque(b, color), b.grupoDeSalida && 'opacity-70')}
               >
                 <span className="flex items-center gap-1 font-semibold">
                   <Icono aria-hidden className={cn('size-3.5 shrink-0', COLOR_ICONO[b.estado])} />
