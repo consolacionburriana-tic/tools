@@ -160,7 +160,13 @@ export function TripSeguimiento({ alumnos: inicial, tripId, tipoPago = 'transfer
       </div>
 
       {visibles.length === 0 ? (
-        <p className="p-6 text-center text-sm text-zinc-500 dark:text-zinc-400">Nadie en este estado.</p>
+        <p className="p-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
+          {filtro === 'pendientes'
+            ? 'No queda nadie pendiente.'
+            : filtro === 'entregados'
+              ? `Todavía no ${enMano ? 'ha pagado' : 'ha entregado'} nadie.`
+              : 'Van todos.'}
+        </p>
       ) : (
         <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
           {visibles.map((a) => {

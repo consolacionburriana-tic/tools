@@ -549,24 +549,32 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                 </Aviso>
               ) : null}
 
-              <label
-                htmlFor="justificante"
-                className="mt-5 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-zinc-300 px-4 py-7 text-center hover:border-blue-400 hover:bg-blue-50/50 dark:border-zinc-700 dark:hover:border-blue-500 dark:hover:bg-blue-500/5"
-              >
-                <FileUp aria-hidden className={cn('h-7 w-7', file ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400')} />
-                <span className="max-w-full text-sm font-medium wrap-anywhere text-zinc-900 dark:text-zinc-100">
-                  {file ? file.name : trip.estado === 'subido' ? 'Sustituir justificante' : 'Foto o PDF del justificante de pago'}
-                </span>
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">jpg, png, heic o pdf · máx. {CONFIGURACION.archivos.maxMB} MB</span>
-              </label>
+              {/* El input va antes (y es `peer`) para que la caja enseñe el foco del teclado. */}
               <input
                 ref={fileRef}
                 id="justificante"
                 type="file"
                 accept="image/jpeg,image/png,image/heic,image/heif,application/pdf"
-                className="sr-only"
+                className="peer sr-only"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               />
+              <label
+                htmlFor="justificante"
+                className={cn(
+                  'mt-5 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 px-4 py-7 text-center transition-colors peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 hover:border-blue-400 hover:bg-blue-50/50 active:bg-blue-50 dark:hover:border-blue-500 dark:hover:bg-blue-500/5 dark:active:bg-blue-500/10',
+                  file
+                    ? 'border-solid border-emerald-300 bg-emerald-50/40 dark:border-emerald-500/40 dark:bg-emerald-500/5'
+                    : 'border-dashed border-zinc-300 dark:border-zinc-700',
+                )}
+              >
+                <FileUp aria-hidden className={cn('h-7 w-7', file ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400')} />
+                <span className="max-w-full text-sm font-medium wrap-anywhere text-zinc-900 dark:text-zinc-100">
+                  {file ? file.name : trip.estado === 'subido' ? 'Sustituir justificante' : 'Foto o PDF del justificante de pago'}
+                </span>
+                <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                  {file ? 'Toca para elegir otro' : `jpg, png, heic o pdf · máx. ${CONFIGURACION.archivos.maxMB} MB`}
+                </span>
+              </label>
 
               <Campo
                 className="mt-4"
@@ -596,7 +604,7 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                 disabled={!file}
                 onClick={() => void subir()}
               >
-                {!enviando && <Check aria-hidden />}
+                <Check aria-hidden />
                 Enviar justificante
               </Button>
             </div>

@@ -130,7 +130,7 @@ function TripCard({ trip: t }: { trip: TripConStats }) {
               <Users aria-hidden className="h-4 w-4 shrink-0" />
               {(t.clases ?? []).map((c) => claseLabel(c)).join(', ')}
             </span>
-            {t.responsables.length > 0 && <span>Resp.: {t.responsables.map((r) => r.nombre).join(', ')}</span>}
+            {t.responsables.length > 0 && <span className="min-w-0 break-words">Responsables: {t.responsables.map((r) => r.nombre).join(', ')}</span>}
           </p>
         </div>
         <NavPending className="shrink-0" />

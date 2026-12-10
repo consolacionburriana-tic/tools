@@ -369,7 +369,7 @@ export function TripForm({ clases, profes, inicial }: TripFormProps) {
       )}
 
       <Button type="button" size="lg" className="w-full" cargando={guardando} onClick={() => void guardar()}>
-        {!guardando && <Check aria-hidden />}
+        <Check aria-hidden />
         {inicial ? 'Guardar cambios' : porClase && seleccion.size > 1 ? `Crear ${seleccion.size} salidas` : 'Crear salida'}
       </Button>
     </Tarjeta>
