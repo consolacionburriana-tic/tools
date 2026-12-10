@@ -42,6 +42,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Segmentado } from '@/components/ui/segmentado';
 import { ConfirmarEnLinea } from '@/components/ui/confirmar';
 import { Vacio } from '@/components/ui/vacio';
+import { Casilla } from '@/components/ui/casilla';
 
 type Filtro = 'todos' | 'almacen' | 'asignados' | 'prestados' | 'temporal' | 'reparacion' | 'sin_cargador' | 'baja';
 const FILTRO_LABEL: Record<Filtro, string> = {
@@ -332,9 +333,9 @@ function ProfesSinIpad({ panel, acciones }: { panel: PanelDispositivos; acciones
         <p className="font-semibold text-zinc-900 dark:text-zinc-100">
           {todos ? 'Profes sin iPad del cole' : 'Les toca (desde 5º EP) y no tienen iPad'} <span className="font-normal text-zinc-500">{lista.length}</span>
         </p>
-        <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-          <input type="checkbox" checked={todos} onChange={(e) => setTodos(e.target.checked)} className="h-4 w-4" /> Ver todo el claustro
-        </label>
+        <Casilla marcada={todos} onCambio={setTodos}>
+          Ver todo el claustro
+        </Casilla>
       </div>
       <p className="text-xs text-zinc-500">
         «Les toca»: clase o tutoría de 5º EP para arriba en Horarios, o la ESO marcada en su ficha de Profesorado.
@@ -697,10 +698,9 @@ function AltaAparatos({ categoria, panel, acciones, onCerrar }: { categoria: Cat
             </span>
             <Input value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Comprados en 2026, con funda…" />
           </label>
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-            <input type="checkbox" checked={conCargador} onChange={(e) => setConCargador(e.target.checked)} className="h-4 w-4" />
+          <Casilla marcada={conCargador} onCambio={setConCargador}>
             Cada iPad con su cargador (mismo código)
-          </label>
+          </Casilla>
           {n > 0 && (
             <p className="rounded-xl bg-zinc-50 px-3 py-2 text-sm text-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300">
               Se crean {n === 1 ? `el ${codigos[0]}` : `del ${codigos[0]} al ${codigos[codigos.length - 1]}`}.
@@ -979,10 +979,11 @@ function FichaAparato({
           {/* Su cargador */}
           <fieldset className="space-y-2 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/50">
             <legend className="sr-only">Cargador</legend>
-            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
-              <input type="checkbox" checked={tieneCargador} onChange={(e) => setTieneCargador(e.target.checked)} className="h-4 w-4" />
-              <Plug className="h-4 w-4" /> Tiene cargador
-            </label>
+            <Casilla marcada={tieneCargador} onCambio={setTieneCargador} className="font-medium">
+              <span className="inline-flex items-center gap-1.5">
+                <Plug aria-hidden className="h-4 w-4" /> Tiene cargador
+              </span>
+            </Casilla>
             {tieneCargador && (
               <div className="space-y-2">
                 <div className="grid gap-2 sm:grid-cols-2">

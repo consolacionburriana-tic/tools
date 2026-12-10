@@ -23,6 +23,7 @@ import { Input } from '@/components/ui/input';
 import { Rotulo } from '@/components/ui/rotulo';
 import { Segmentado } from '@/components/ui/segmentado';
 import { Selector } from '@/components/ui/selector';
+import { Casilla } from '@/components/ui/casilla';
 
 type Formato = 'pdf' | 'xlsx' | 'csv';
 type Ambito = 'actual' | 'todas' | 'elegir';
@@ -310,10 +311,9 @@ export function Informes({
           </label>
         </section>
         {clasesDelInforme.length > 1 && (
-          <label className="flex min-h-10 items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
-            <input type="checkbox" checked={paginaPorClase} onChange={(e) => setPaginaPorClase(e.target.checked)} className="h-4 w-4" />
+          <Casilla marcada={paginaPorClase} onCambio={setPaginaPorClase}>
             En el PDF, un folio por clase con sus tutores (para entregar a cada tutor)
-          </label>
+          </Casilla>
         )}
 
         {/* ── 4. Formato ── */}
