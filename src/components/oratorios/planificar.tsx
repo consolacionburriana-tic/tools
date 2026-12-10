@@ -657,7 +657,7 @@ function FilaFranja({
                       e.abrir(s.id);
                     }}
                     title={`Otro tipo: ${t?.nombre ?? ''} · ${s.profes.map((p) => p.nombre).join(', ')}${ajena ? ` · lo lleva ${s.responsableNombre ?? s.responsableEmail}` : ''}`}
-                    className="flex w-full items-center gap-x-1 rounded-md bg-zinc-100 px-1 py-0.5 text-left text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
+                    className="flex w-full items-center gap-x-1 rounded-md bg-zinc-100 px-1 py-0.5 text-left text-zinc-500 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-zinc-800 dark:text-zinc-400"
                   >
                     <span aria-hidden className="grayscale">{t?.emoji}</span>
                     <span className="truncate">{nombreClases(s)}</span>
@@ -675,7 +675,7 @@ function FilaFranja({
                   }}
                   title={`${t?.nombre ?? ''} · ${s.profes.map((p) => p.nombre).join(', ')}${ajena ? ` · lo lleva ${s.responsableNombre ?? s.responsableEmail}` : ''}${s.catalogoId ? ` · ${e.catalogo.find((c) => c.id === s.catalogoId)?.nombre ?? ''}` : ''}`}
                   className={cn(
-                    'flex w-full flex-wrap items-center gap-x-1 rounded-md border px-1 py-0.5 text-left font-medium',
+                    'flex w-full flex-wrap items-center gap-x-1 rounded-md border px-1 py-0.5 text-left font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
                     s.estado === 'borrador'
                       ? 'border-dashed border-zinc-400 bg-white/80 text-zinc-700 dark:border-zinc-500 dark:bg-zinc-900/80 dark:text-zinc-200'
                       : 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200',
@@ -780,7 +780,7 @@ function DialogoHueco({
                   onClose();
                   e.abrir(s.id);
                 }}
-                className="flex min-h-10 w-full items-center gap-2 rounded-lg bg-zinc-100 px-2 py-1.5 text-left text-sm dark:bg-zinc-800"
+                className="flex min-h-10 w-full items-center gap-2 rounded-lg bg-zinc-100 px-2 py-1.5 text-left text-sm outline-none hover:bg-zinc-200 focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-zinc-800 dark:hover:bg-zinc-700"
               >
                 <span aria-hidden>{e.tipos.find((t) => t.id === s.tipoId)?.emoji}</span>
                 <b>{etiquetaClases(s)}</b> S{s.numero}
@@ -799,7 +799,7 @@ function DialogoHueco({
                 onClick={() => (juntando ? setMarcadas((m) => (m.includes(c.clave) ? m.filter((x) => x !== c.clave) : [...m, c.clave])) : onElegir([c]))}
                 aria-pressed={juntando ? marcadas.includes(c.clave) : undefined}
                 className={cn(
-                  'flex w-full flex-col gap-1 rounded-xl border px-3 py-2 text-left transition-colors disabled:opacity-50',
+                  'flex min-h-11 w-full flex-col gap-1 rounded-xl border px-3 py-2 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50',
                   i === 0 && c.necesita > 0 && !c.avisos.some((a) => a.nivel === 'rojo')
                     ? 'border-blue-300 bg-blue-50 hover:bg-blue-100 dark:border-blue-500/40 dark:bg-blue-500/10'
                     : 'border-zinc-200 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800',
