@@ -25,7 +25,7 @@ import { EnCurso } from '@/components/ui/progreso';
 import { Selector } from '@/components/ui/selector';
 import { Tarjeta, TarjetaCabecera, TarjetaCuerpo } from '@/components/ui/tarjeta';
 import { Vacio } from '@/components/ui/vacio';
-import { Casilla, CasillaFila } from './casilla';
+import { Casilla, CasillaFila } from '@/components/ui/casilla';
 
 type Pestana = GrupoCalendario | 'borrados';
 const PESTANAS: Pestana[] = ['anteriores', 'huerfano', 'este', 'otro', 'limbo', 'borrados'];

@@ -17,7 +17,7 @@ import { Aviso } from '@/components/ui/aviso';
 import { BarraAcciones } from '@/components/ui/barra-acciones';
 import { Button } from '@/components/ui/button';
 import { Tarjeta, TarjetaCabecera, TarjetaCuerpo } from '@/components/ui/tarjeta';
-import { Casilla } from './casilla';
+import { Casilla } from '@/components/ui/casilla';
 import { plural } from '@/lib/texto';
 
 interface ListaGenerada {

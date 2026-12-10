@@ -49,7 +49,7 @@ import { EnCurso, Progreso } from '@/components/ui/progreso';
 import { Rotulo } from '@/components/ui/rotulo';
 import { Estado } from '@/components/ui/estado';
 import { Tarjeta, TarjetaCabecera, TarjetaCuerpo } from '@/components/ui/tarjeta';
-import { Casilla } from './casilla';
+import { Casilla } from '@/components/ui/casilla';
 import { plural } from '@/lib/texto';
 
 interface DocumentoPrevisto {

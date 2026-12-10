@@ -33,7 +33,7 @@ import { EnCurso } from '@/components/ui/progreso';
 import { Selector } from '@/components/ui/selector';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { Vacio } from '@/components/ui/vacio';
-import { Casilla, CasillaFila } from './casilla';
+import { Casilla, CasillaFila } from '@/components/ui/casilla';
 
 type FiltroEstado = 'todas' | 'ARCHIVED' | 'ACTIVE' | 'otras';
 const FILTROS_ESTADO: [FiltroEstado, string][] = [
