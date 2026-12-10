@@ -25,3 +25,10 @@ arrancada con sesión ni datos para medir con el script.
 - [x] Nouvinguts, Alumnado, Profes, Cuaderno
 - [x] Calendarios, Oratorios, Números, Educamos, Autoasm, Cuentas
 - [x] Ajustes, Usuarios, Diseño (+ sync y admin)
+
+## Pasadas globales (después de los módulos)
+- [x] Piezas nuevas o ampliadas en ui/: Button `partir`, Input `buscar`, Etiqueta con title, Casilla (con `mixta`), Segmentado con `aviso` y que lleva la elegida a la vista; `plural()` en lib/texto
+- [x] Todas las casillas sueltas → Casilla; Licencias · Envíos, informe de editoriales y Quién falta con piezas comunes
+- [x] «Hoy» en hora de Madrid en Puntualidad y Horarios; min-h-dvh en portada y loading
+- [x] Guardia del diseño: reglas nuevas de `vh` y `scale(0)`
+- [ ] Controles a mano que quedan: Evaluaciones, Dispositivos, Inventario, Horarios, Sustituciones, Usuarios, Oratorios
