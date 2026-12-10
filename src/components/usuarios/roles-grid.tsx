@@ -377,19 +377,19 @@ export function RolesGrid({
                   </div>
                   <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
                     <span className="inline-flex items-center gap-1">
-                      <span className="inline-block h-2 w-2 rounded-sm bg-blue-600" /> del rol
+                      <span aria-hidden className="inline-block h-2 w-2 rounded-sm bg-blue-600" /> del rol
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <span className="inline-block h-2 w-2 rounded-sm bg-indigo-600" /> de un grupo
+                      <span aria-hidden className="inline-block h-2 w-2 rounded-sm bg-indigo-600" /> de un grupo
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <span className="inline-block h-2 w-2 rounded-sm bg-emerald-600" /> dado a mano
+                      <span aria-hidden className="inline-block h-2 w-2 rounded-sm bg-emerald-600" /> dado a mano
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <span className="inline-block h-2 w-2 rounded-sm bg-rose-400" /> quitado a mano
+                      <span aria-hidden className="inline-block h-2 w-2 rounded-sm bg-rose-400" /> quitado a mano
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <ShieldAlert className="h-3 w-3" /> con cuidado
+                      <ShieldAlert aria-hidden className="h-3 w-3" /> con cuidado
                     </span>
                   </p>
                 </div>

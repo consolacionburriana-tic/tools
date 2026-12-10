@@ -8,6 +8,7 @@ import { inventarioCentro, inventarioEntorno, type OrigenAjuste } from '@/lib/aj
 import { AjustesIAForm } from '@/components/ajustes/ia-form';
 import { huellaClaveIA } from '@/lib/evaluaciones-ia-server';
 import { Rotulo } from '@/components/ui/rotulo';
+import { CONFIGURACION } from '@/lib/configuracion';
 import { Estado, type TonoEstado } from '@/components/ui/estado';
 import { Tarjeta, TarjetaEnlace } from '@/components/ui/tarjeta';
 
@@ -58,7 +59,7 @@ export default async function AjustesPage() {
           <JefaturasForm inicial={jefes} candidatos={candidatos} />
           {metaJefaturas.updatedAt && (
             <p className="text-xs wrap-anywhere text-zinc-500 dark:text-zinc-400">
-              Último cambio: {metaJefaturas.updatedAt.toLocaleString('es-ES', { timeZone: 'Europe/Madrid' })}
+              Último cambio: {metaJefaturas.updatedAt.toLocaleString('es-ES', { timeZone: CONFIGURACION.calendario.zonaHoraria })}
               {metaJefaturas.updatedByEmail && ` · ${metaJefaturas.updatedByEmail}`}
             </p>
           )}
@@ -137,7 +138,7 @@ export default async function AjustesPage() {
           <AjustesIAForm inicial={{ activado: ia.activado, modelo: ia.modelo, contexto: ia.contexto }} hayClave={hayClaveIA()} huella={huellaClaveIA()} />
           {ia.updatedAt && (
             <p className="text-xs wrap-anywhere text-zinc-500 dark:text-zinc-400">
-              Último cambio: {ia.updatedAt.toLocaleString('es-ES', { timeZone: 'Europe/Madrid' })}
+              Último cambio: {ia.updatedAt.toLocaleString('es-ES', { timeZone: CONFIGURACION.calendario.zonaHoraria })}
               {ia.updatedByEmail && ` · ${ia.updatedByEmail}`}
             </p>
           )}
