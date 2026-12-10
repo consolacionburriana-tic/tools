@@ -5,7 +5,7 @@ import { Skeleton, SkeletonPage } from '@/components/ui/skeleton';
 // que no se parece a esta pantalla centrada.
 export default function Loading() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 dark:bg-zinc-950">
+    <div className="flex min-h-dvh items-center justify-center bg-zinc-50 px-4 dark:bg-zinc-950">
       <SkeletonPage label="Cargando el acceso…">
         <div className="w-full max-w-sm">
           <div className="mb-6 flex flex-col items-center">

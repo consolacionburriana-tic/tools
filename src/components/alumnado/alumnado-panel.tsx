@@ -514,7 +514,7 @@ export function AlumnadoPanel({
               className="rounded-none border-0 px-3 py-8"
             />
           ) : (
-            <ul className="max-h-[calc(100vh-16rem)] divide-y divide-zinc-100 overflow-y-auto dark:divide-zinc-800">
+            <ul className="max-h-[calc(100dvh-16rem)] divide-y divide-zinc-100 overflow-y-auto dark:divide-zinc-800">
               {visibles.map((a) => (
                 <li key={a.id}>
                   <button

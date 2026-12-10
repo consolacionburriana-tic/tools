@@ -5,7 +5,7 @@ import { Skeleton, SkeletonCard, SkeletonPage } from '@/components/ui/skeleton';
 // responde al instante en vez de quedarse en la página anterior.
 export default function Loading() {
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+    <div className="min-h-dvh bg-zinc-50 dark:bg-zinc-950">
       <div className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
