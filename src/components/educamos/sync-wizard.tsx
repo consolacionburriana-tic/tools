@@ -364,9 +364,10 @@ export function SyncWizard() {
                     <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm dark:border-red-500/30 dark:bg-red-500/10">
                       <span className="font-medium text-red-800 dark:text-red-200">¿Probable mismatch! ¿Qué mantengo?</span>
                       {(['bbdd', 'excel'] as const).map((v) => (
-                        <label key={v} className="flex cursor-pointer items-center gap-1.5 text-red-900 dark:text-red-100">
+                        <label key={v} className="flex min-h-10 cursor-pointer items-center gap-2 text-red-900 dark:text-red-100">
                           <input
                             type="radio"
+                            className="size-5 shrink-0 accent-blue-600"
                             name={`conflicto-${c.studentId}`}
                             checked={conflictos[c.studentId] === v}
                             onChange={() => setConflictos((prev) => ({ ...prev, [c.studentId]: v }))}
@@ -392,12 +393,13 @@ export function SyncWizard() {
             <p className="mb-2 text-xs text-zinc-500">
               Activos en la BBDD (de los cursos del fichero) que no vienen en el export. Marca a quién desactivar; nunca se borra nada.
             </p>
-            <ul className="space-y-1.5 text-sm">
+            <ul className="space-y-0.5 text-sm">
               {plan.desaparecidos.map((d) => (
                 <li key={d.studentId}>
-                  <label className="flex cursor-pointer items-center gap-2 text-zinc-800 dark:text-zinc-200">
+                  <label className="flex min-h-10 cursor-pointer flex-wrap items-center gap-x-2 text-zinc-800 dark:text-zinc-200">
                     <input
                       type="checkbox"
+                      className="size-5 shrink-0 accent-blue-600"
                       checked={desactivar.has(d.studentId)}
                       onChange={(e) =>
                         setDesactivar((prev) => {
