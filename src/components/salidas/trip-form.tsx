@@ -17,6 +17,7 @@ import { Tarjeta } from '@/components/ui/tarjeta';
 import { Textarea } from '@/components/ui/textarea';
 import { etapaDeCurso } from '@/lib/cursos';
 import { agruparProfes, claseTutorAKey, type ProfeItem } from '@/lib/profes';
+import { Casilla } from '@/components/ui/casilla';
 
 export interface ClaseOption {
   curso: string;
@@ -288,23 +289,19 @@ export function TripForm({ clases, profes, inicial }: TripFormProps) {
       </div>
 
       {!inicial && seleccion.size > 1 && (
-        <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-700">
-          <input
-            type="checkbox"
-            checked={porClase}
-            onChange={(e) => setPorClase(e.target.checked)}
-            className="mt-0.5 size-5 shrink-0 accent-blue-600"
-          />
-          <span>
-            <span className="block text-sm font-medium text-zinc-800 dark:text-zinc-200">
-              Crear una salida por clase ({seleccion.size} salidas)
-            </span>
-            <span className="block text-sm text-zinc-500 dark:text-zinc-400">
+        <Casilla
+          marcada={porClase}
+          onCambio={setPorClase}
+          className="rounded-xl border border-zinc-200 p-3 font-medium dark:border-zinc-700"
+          detalle={
+            <span className="font-normal">
               Para convivencias de inicio de curso y similares: cada clase tiene su fichita con su lugar y sus
               responsables, y a cada tutor le llega solo lo suyo.
             </span>
-          </span>
-        </label>
+          }
+        >
+          Crear una salida por clase ({seleccion.size} salidas)
+        </Casilla>
       )}
 
       {!inicial && porClase && seleccion.size > 1 && (

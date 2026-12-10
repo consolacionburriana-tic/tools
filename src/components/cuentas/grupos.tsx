@@ -40,6 +40,7 @@ import { Vacio } from '@/components/ui/vacio';
 import { haceTiempo, post } from './comun';
 import { plural } from '@/lib/texto';
 import { SelectorUo } from './dialogos';
+import { Casilla } from '@/components/ui/casilla';
 
 const API = '/api/cuentas/admin/grupos';
 
@@ -558,20 +559,13 @@ function EditorReglas({
           )}
 
           {grupo && (
-            <label className="flex min-h-10 cursor-pointer items-start gap-3 py-2.5 text-sm text-zinc-700 dark:text-zinc-300">
-              <input
-                type="checkbox"
-                checked={gestionado}
-                onChange={(e) => setGestionado(e.target.checked)}
-                className="mt-0.5 size-4 shrink-0 accent-blue-600"
-              />
-              <span>
-                Mantener este grupo desde aquí
-                <span className="mt-0.5 block text-xs text-zinc-500 dark:text-zinc-400">
-                  Si lo quitas, se queda como está en Google y deja de revisarse.
-                </span>
-              </span>
-            </label>
+            <Casilla
+              marcada={gestionado}
+              onCambio={setGestionado}
+              detalle="Si lo quitas, se queda como está en Google y deja de revisarse."
+            >
+              Mantener este grupo desde aquí
+            </Casilla>
           )}
 
           <section aria-labelledby="quien-esta" className="space-y-2">

@@ -18,6 +18,7 @@ import { Etiqueta } from '@/components/ui/etiqueta';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tarjeta, TarjetaCabecera } from '@/components/ui/tarjeta';
 import { post } from './comun';
+import { Casilla } from '@/components/ui/casilla';
 
 const API = '/api/cuentas/admin/coberturas-baja';
 
@@ -148,16 +149,19 @@ function DialogoGrupos({ coberturaId, onCerrar }: { coberturaId: string; onCerra
                 const r = resultados?.find((x) => x.grupo === g.email);
                 return (
                   <li key={g.email} className={cn('px-3 py-2', g.bloqueado && 'opacity-80')}>
-                    <label className={cn('flex min-h-10 items-start gap-3 py-1', !g.bloqueado && 'cursor-pointer')}>
-                      <input
-                        type="checkbox"
-                        disabled={Boolean(g.bloqueado) || enviando || Boolean(resultados)}
-                        checked={marcados.has(g.email)}
-                        onChange={(e) => alternar(g.email, e.target.checked)}
-                        className="mt-1 size-4 shrink-0 accent-blue-600"
-                        aria-label={`Meter a ${datos.sustituto.nombre} en ${g.nombre ?? g.email}`}
-                      />
-                      <span className="min-w-0 flex-1">
+                    <Casilla
+                      className="py-1 has-disabled:opacity-100"
+                      disabled={Boolean(g.bloqueado) || enviando || Boolean(resultados)}
+                      marcada={marcados.has(g.email)}
+                      onCambio={(marcada) => alternar(g.email, marcada)}
+                      etiqueta={`Meter a ${datos.sustituto.nombre} en ${g.nombre ?? g.email}`}
+                      detalle={
+                        <>
+                          <span className="block font-mono text-xs wrap-anywhere">{g.email}</span>
+                          {g.bloqueado && <span className="mt-0.5 block text-xs">{g.bloqueado}</span>}
+                        </>
+                      }
+                    >
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <span className="font-medium text-zinc-900 dark:text-zinc-100">{g.nombre ?? g.email}</span>
                           {g.gestionado && <Etiqueta>Con reglas</Etiqueta>}
@@ -167,10 +171,7 @@ function DialogoGrupos({ coberturaId, onCerrar }: { coberturaId: string; onCerra
                             </span>
                           )}
                         </span>
-                        <span className="block font-mono text-xs wrap-anywhere text-zinc-500 dark:text-zinc-400">{g.email}</span>
-                        {g.bloqueado && <span className="mt-0.5 block text-xs text-zinc-500 dark:text-zinc-400">{g.bloqueado}</span>}
-                      </span>
-                    </label>
+                    </Casilla>
                   </li>
                 );
               })}

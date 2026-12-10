@@ -7,6 +7,7 @@ import { MODELOS_IA, costeIA, type AjustesIA } from '@/lib/ajustes';
 import { Aviso } from '@/components/ui/aviso';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { Casilla } from '@/components/ui/casilla';
 
 /** Lo que cuesta un análisis típico de evaluación (~10.000 tokens de entrada, ~2.000 de salida). */
 function costeTipico(modelo: string): string {
@@ -84,18 +85,14 @@ export function AjustesIAForm({
         <span className="opacity-80">La clave es un secreto: nunca se guarda en la base de datos ni se enseña aquí.</span>
       </Aviso>
 
-      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4">
-        <span>
-          <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">Análisis con IA activado</span>
-          <span className="block text-xs text-zinc-500 dark:text-zinc-400">Apagado, el botón «Analizar con IA» no sale en ningún sitio.</span>
-        </span>
-        <input
-          type="checkbox"
-          checked={ajustes.activado}
-          onChange={(e) => setAjustes({ ...ajustes, activado: e.target.checked })}
-          className="h-5 w-5 accent-blue-600"
-        />
-      </label>
+      <Casilla
+        className="font-semibold text-zinc-900 dark:text-zinc-100"
+        marcada={ajustes.activado}
+        onCambio={(activado) => setAjustes({ ...ajustes, activado })}
+        detalle={<span className="font-normal">Apagado, el botón «Analizar con IA» no sale en ningún sitio.</span>}
+      >
+        Análisis con IA activado
+      </Casilla>
 
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">Modelo</legend>

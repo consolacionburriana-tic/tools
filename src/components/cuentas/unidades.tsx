@@ -21,6 +21,7 @@ import { claseCampo, Input } from '@/components/ui/input';
 import { Tarjeta, TarjetaCabecera, TarjetaCuerpo } from '@/components/ui/tarjeta';
 import { post } from './comun';
 import { SelectorUo } from './dialogos';
+import { Casilla } from '@/components/ui/casilla';
 
 const API = '/api/cuentas/admin';
 
@@ -229,22 +230,14 @@ export function Unidades({
               onQuitar={() => setBorrador({ ...borrador, archivoProfes: null })}
             />
           </div>
-          <label className={cn('flex min-h-10 items-start gap-3 py-2 text-sm text-zinc-700 dark:text-zinc-300', puedeGestionar && 'cursor-pointer')}>
-            <input
-              type="checkbox"
-              disabled={!puedeGestionar}
-              checked={borrador.archivoPorCurso}
-              onChange={(e) => setBorrador({ ...borrador, archivoPorCurso: e.target.checked })}
-              className="mt-0.5 size-4 shrink-0 accent-blue-600"
-            />
-            <span>
-              Una subunidad por curso dentro del archivo
-              <span className="mt-0.5 block text-xs text-zinc-500 dark:text-zinc-400">
-                «Promoción 2025-26» para los de 4º de ESO y «Bajas 2026-27» para el resto. Así, el día que se borren las de hace
-                años, están juntas. Se crean solas.
-              </span>
-            </span>
-          </label>
+          <Casilla
+            disabled={!puedeGestionar}
+            marcada={borrador.archivoPorCurso}
+            onCambio={(marcada) => setBorrador({ ...borrador, archivoPorCurso: marcada })}
+            detalle="«Promoción 2025-26» para los de 4º de ESO y «Bajas 2026-27» para el resto. Así, el día que se borren las de hace años, están juntas. Se crean solas."
+          >
+            Una subunidad por curso dentro del archivo
+          </Casilla>
           <div className="grid gap-3 sm:grid-cols-3">
             <Meses
               id="meses-graduados"

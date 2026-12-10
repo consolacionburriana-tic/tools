@@ -15,6 +15,7 @@ import { ETAPA_LABEL, ETAPAS_VISIBLES as ETAPAS_CENTRO } from '@/lib/cursos';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
+import { Casilla } from '@/components/ui/casilla';
 
 interface Plantilla {
   id: string;
@@ -666,10 +667,9 @@ export function EnviarPanel({
         </div>
 
         {audiencia === 'alumnos' && (
-          <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 text-sm text-zinc-600 dark:text-zinc-300">
-            <input type="checkbox" className="size-5 shrink-0 accent-blue-600" checked={soloPendientes} onChange={(e) => setSoloPendientes(e.target.checked)} />
+          <Casilla className="mt-3 text-zinc-600 dark:text-zinc-300" marcada={soloPendientes} onCambio={setSoloPendientes}>
             Solo a quien todavía no ha respondido
-          </label>
+          </Casilla>
         )}
 
         {audiencia === 'profesores' && (
@@ -1096,13 +1096,10 @@ export function EnviarPanel({
                 <p className="text-xs text-rose-600 dark:text-rose-400">Elige una hora futura, como mucho a 30 días vista.</p>
               )}
               {estado === 'borrador' && (
-                <label className="flex min-h-11 cursor-pointer items-start gap-3 py-1 text-sm text-zinc-600 dark:text-zinc-300">
-                  <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-blue-600" checked={abrirSola} onChange={(e) => setAbrirSola(e.target.checked)} />
-                  <span>
-                    <strong>Abrirla sola a esa hora.</strong> Sigue en borrador hasta entonces, así que nadie puede responder
-                    antes de tiempo.
-                  </span>
-                </label>
+                <Casilla className="text-zinc-600 dark:text-zinc-300" marcada={abrirSola} onCambio={setAbrirSola}>
+                  <strong>Abrirla sola a esa hora.</strong> Sigue en borrador hasta entonces, así que nadie puede responder
+                  antes de tiempo.
+                </Casilla>
               )}
               <p className="text-xs text-zinc-500">
                 {usaCorreo &&

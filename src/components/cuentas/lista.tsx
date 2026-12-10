@@ -49,6 +49,7 @@ import { Tarjeta } from '@/components/ui/tarjeta';
 import { Vacio } from '@/components/ui/vacio';
 import { avisarResultado, enTandas, EstadoCuenta, fecha, haceTiempo, post } from './comun';
 import { ContrasenaNueva, CrearCorreos, MarcarCuenta, MoverA } from './dialogos';
+import { Casilla, CasillaFila } from '@/components/ui/casilla';
 
 const API = '/api/cuentas/admin';
 
@@ -190,7 +191,6 @@ export function ListaCuentas({
     setSeleccion(n);
   }
   function alternarTodas() {
-    haptic.tap();
     const todas = seleccionables.length > 0 && seleccionables.every((f) => seleccion.has(f.clave));
     const n = new Set(seleccion);
     for (const f of seleccionables) {
@@ -385,17 +385,14 @@ export function ListaCuentas({
         <Tarjeta as="section" aria-label="Cuentas" className="overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-zinc-100 px-2 py-1 text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-300">
             {puedeGestionar && seleccionables.length > 0 ? (
-              <label className="flex min-h-10 cursor-pointer items-center">
-                <span className="flex size-10 shrink-0 items-center justify-center">
-                  <input
-                    type="checkbox"
-                    className="size-4 accent-blue-600"
-                    checked={seleccionables.every((f) => seleccion.has(f.clave))}
-                    onChange={alternarTodas}
-                  />
-                </span>
+              <Casilla
+                className="items-center px-2.5 text-zinc-600 dark:text-zinc-300"
+                marcada={seleccionables.every((f) => seleccion.has(f.clave))}
+                mixta={seleccionables.some((f) => seleccion.has(f.clave)) && !seleccionables.every((f) => seleccion.has(f.clave))}
+                onCambio={alternarTodas}
+              >
                 Seleccionar {seleccionables.length === 1 ? 'la que tiene algo que hacer' : `las ${seleccionables.length} que tienen algo que hacer`}
-              </label>
+              </Casilla>
             ) : (
               <span className="px-2 py-2.5 tabular-nums">{visibles.length} en la lista</span>
             )}
@@ -575,7 +572,7 @@ export function ListaCuentas({
           void enBloque(dialogo.filas, 'Reactivando…', `${API}/reactivar`, (t) => ({ ids: t.map((f) => f.cuenta!.id), aSuSitio }), 'reactivadas');
         }}
       >
-        <Casilla marcada={aSuSitio} onCambiar={setASuSitio}>
+        <Casilla marcada={aSuSitio} onCambio={setASuSitio}>
           Devolverlas a la unidad de su clase (o de su etapa, si es profe)
         </Casilla>
       </ConfirmarDialogo>
@@ -594,29 +591,6 @@ function textoEstado(f: FilaCuenta): string | undefined {
   if (f.estado === 'marcada' && f.marca) return MARCA_LABEL[f.marca.tipo];
   if (f.estado === 'marcada' && f.cuenta?.admin) return 'Administrador';
   return undefined;
-}
-
-/** Una casilla con su texto: toda la fila se toca (40 px como mínimo). */
-function Casilla({
-  marcada,
-  onCambiar,
-  ayuda,
-  children,
-}: {
-  marcada: boolean;
-  onCambiar: (v: boolean) => void;
-  ayuda?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className="flex min-h-10 cursor-pointer items-start gap-3 py-2.5 text-sm text-zinc-700 dark:text-zinc-300">
-      <input type="checkbox" checked={marcada} onChange={(e) => onCambiar(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-blue-600" />
-      <span>
-        {children}
-        {ayuda && <span className="mt-1 block text-xs text-zinc-500 dark:text-zinc-400">{ayuda}</span>}
-      </span>
-    </label>
-  );
 }
 
 function ResumenSuspender({
@@ -651,8 +625,8 @@ function ResumenSuspender({
       )}
       <Casilla
         marcada={archivar}
-        onCambiar={setArchivar}
-        ayuda={
+        onCambio={setArchivar}
+        detalle={
           archivar &&
           [...destinos.entries()].map(([d, n]) => (
             <span key={d} className="block">
@@ -693,16 +667,7 @@ function Fila({
       )}
       <li className={cn('flex items-center gap-1 px-2', marcada && 'bg-blue-50/70 dark:bg-blue-500/10')}>
         {puedeGestionar && (
-          <label className={cn('flex size-10 shrink-0 items-center justify-center', seleccionable && 'cursor-pointer')}>
-            <input
-              type="checkbox"
-              className="size-4 accent-blue-600"
-              checked={marcada}
-              disabled={!seleccionable}
-              onChange={onAlternar}
-              aria-label={`Seleccionar ${f.nombre}`}
-            />
-          </label>
+          <CasillaFila className="m-0" marcada={marcada} disabled={!seleccionable} onCambio={onAlternar} etiqueta={`Seleccionar ${f.nombre}`} />
         )}
         <button
           type="button"

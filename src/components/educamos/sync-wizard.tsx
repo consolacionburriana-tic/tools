@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Aviso } from '@/components/ui/aviso';
 import { Estado } from '@/components/ui/estado';
 import { Segmentado } from '@/components/ui/segmentado';
+import { Casilla } from '@/components/ui/casilla';
 
 // Tipos espejo (subset) del SyncPlan que devuelve /api/educamos/admin/sync/preview
 interface DiffCampo {
@@ -393,27 +394,27 @@ export function SyncWizard() {
             <ul className="space-y-0.5 text-sm">
               {plan.desaparecidos.map((d) => (
                 <li key={d.studentId}>
-                  <label className="flex min-h-10 cursor-pointer flex-wrap items-center gap-x-2 text-zinc-800 dark:text-zinc-200">
-                    <input
-                      type="checkbox"
-                      className="size-5 shrink-0 accent-blue-600"
-                      checked={desactivar.has(d.studentId)}
-                      onChange={(e) =>
-                        setDesactivar((prev) => {
-                          const s = new Set(prev);
-                          if (e.target.checked) s.add(d.studentId);
-                          else s.delete(d.studentId);
-                          return s;
-                        })
-                      }
-                    />
-                    {d.nombreActual}
-                    <span className="text-xs text-zinc-500">
-                      {d.curso}
-                      {d.letra && d.letra !== 'PDC' ? ` ${d.letra}` : ''}
+                  <Casilla
+                    className="py-1.5"
+                    marcada={desactivar.has(d.studentId)}
+                    onCambio={(marcada) =>
+                      setDesactivar((prev) => {
+                        const s = new Set(prev);
+                        if (marcada) s.add(d.studentId);
+                        else s.delete(d.studentId);
+                        return s;
+                      })
+                    }
+                  >
+                    <span className="flex flex-wrap items-center gap-x-2">
+                      {d.nombreActual}
+                      <span className="text-xs text-zinc-500">
+                        {d.curso}
+                        {d.letra && d.letra !== 'PDC' ? ` ${d.letra}` : ''}
+                      </span>
+                      {d.codigo && <code className="text-xs text-zinc-500 dark:text-zinc-400">{d.codigo}</code>}
                     </span>
-                    {d.codigo && <code className="text-xs text-zinc-500 dark:text-zinc-400">{d.codigo}</code>}
-                  </label>
+                  </Casilla>
                 </li>
               ))}
             </ul>

@@ -21,6 +21,7 @@ import { Estado } from '@/components/ui/estado';
 import { Input } from '@/components/ui/input';
 import { Selector } from '@/components/ui/selector';
 import { Tarjeta, TarjetaCabecera, TarjetaCuerpo } from '@/components/ui/tarjeta';
+import { Casilla } from '@/components/ui/casilla';
 
 interface Previa {
   bloquesTotales: number;
@@ -248,24 +249,21 @@ export function Importador() {
               />
               <div className="space-y-1 p-2">
                 {previa.reunionesEtapa.map((r) => (
-                  <label key={r.etapa} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-2 text-sm text-zinc-800 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-800/60">
-                    <input
-                      type="checkbox"
-                      className="size-5 shrink-0 accent-blue-600"
-                      checked={!sinReunion.has(r.etapa)}
-                      onChange={(e) =>
-                        setSinReunion((prev) => {
-                          const n = new Set(prev);
-                          if (e.target.checked) n.delete(r.etapa);
-                          else n.add(r.etapa);
-                          return n;
-                        })
-                      }
-                    />
-                    <span>
-                      <strong>{r.etapa}</strong> · {r.dias.map((d) => DIAS[d - 1]).join(' y ')} de {r.horaInicio} a {r.horaFin}
-                    </span>
-                  </label>
+                  <Casilla
+                    key={r.etapa}
+                    className="rounded-xl px-2 hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
+                    marcada={!sinReunion.has(r.etapa)}
+                    onCambio={(marcada) =>
+                      setSinReunion((prev) => {
+                        const n = new Set(prev);
+                        if (marcada) n.delete(r.etapa);
+                        else n.add(r.etapa);
+                        return n;
+                      })
+                    }
+                  >
+                    <strong>{r.etapa}</strong> · {r.dias.map((d) => DIAS[d - 1]).join(' y ')} de {r.horaInicio} a {r.horaFin}
+                  </Casilla>
                 ))}
               </div>
             </Tarjeta>

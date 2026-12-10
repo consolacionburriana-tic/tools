@@ -25,6 +25,7 @@ import { Etiqueta } from '@/components/ui/etiqueta';
 import { claseCampo, Input } from '@/components/ui/input';
 import { EnCurso } from '@/components/ui/progreso';
 import { BotonCopiar, descargarCsv, enTandas, post } from './comun';
+import { CasillaFila } from '@/components/ui/casilla';
 
 const API = '/api/cuentas/admin';
 
@@ -365,15 +366,12 @@ export function CrearCorreos({
             {borradores.map((b, i) => (
               <li key={b.fila.clave} className="space-y-2 px-3 py-3">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <label className="-my-1 -ml-2 flex size-10 shrink-0 cursor-pointer items-center justify-center">
-                    <input
-                      type="checkbox"
-                      checked={b.incluir}
-                      onChange={(e) => cambiar(i, { incluir: e.target.checked })}
-                      className="size-4 accent-blue-600"
-                      aria-label={`Crear el correo de ${b.fila.nombre}`}
-                    />
-                  </label>
+                  <CasillaFila
+                    className="-my-1 mr-0 -ml-2"
+                    marcada={b.incluir}
+                    onCambio={() => cambiar(i, { incluir: !b.incluir })}
+                    etiqueta={`Crear el correo de ${b.fila.nombre}`}
+                  />
                   <span className={cn('font-medium text-zinc-900 dark:text-zinc-100', !b.incluir && 'opacity-60')}>{b.fila.nombre}</span>
                   <Etiqueta>{b.fila.clase ?? 'Profe'}</Etiqueta>
                   {errores[i] && <span className="text-xs font-medium text-red-700 dark:text-red-400">{errores[i]!.texto}</span>}
