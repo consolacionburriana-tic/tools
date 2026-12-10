@@ -23,5 +23,5 @@ arrancada con sesión ni datos para medir con el script.
 - [x] Inventario y Dispositivos
 - [x] Banco de libros
 - [ ] Nouvinguts, Alumnado, Profes, Cuaderno
-- [ ] Calendarios, Oratorios, Números, Educamos, Autoasm, Cuentas (hechos Oratorios y Números; Calendarios a medias)
-- [ ] Ajustes, Usuarios, Diseño
+- [x] Calendarios, Oratorios, Números, Educamos, Autoasm, Cuentas
+- [x] Ajustes, Usuarios, Diseño (+ sync y admin)
