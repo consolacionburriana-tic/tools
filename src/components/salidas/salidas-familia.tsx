@@ -24,6 +24,7 @@ import { Campo } from '@/components/ui/campo';
 import { Estado } from '@/components/ui/estado';
 import { Filtro, Filtros } from '@/components/ui/filtro';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import { claseTarjeta } from '@/components/ui/tarjeta';
 import { stepAnim } from '@/lib/motion';
 import { COLEGIO } from '@/lib/colegio';
@@ -454,9 +455,11 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                 <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">{claseDe(hijo)}</span>
               </h2>
               {trips === null ? (
-                <p role="status" className="mt-4 flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
-                  <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> Cargando…
-                </p>
+                // Mismo alto que una fila de salida: al llegar la lista no empuja nada.
+                <div role="status" className="mt-4 space-y-2">
+                  <span className="sr-only">Cargando las salidas…</span>
+                  <Skeleton className="h-[4.5rem] w-full rounded-xl" />
+                </div>
               ) : trips.length === 0 ? (
                 <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
                   Ahora mismo no hay ninguna salida activa para su clase. Si crees que debería haberla, contacta con el

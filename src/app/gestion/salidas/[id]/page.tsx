@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CalendarDays, Download, LinkIcon, Pencil, Users } from 'lucide-react';
-import { claseLabel, getTripSeguimiento } from '@/lib/salidas-server';
+import { claseLabel, getPendientesPago, getTripSeguimiento } from '@/lib/salidas-server';
 import { importeEuros } from '@/lib/salidas';
 import { appBaseUrl } from '@/lib/constants';
 import { buttonVariants } from '@/components/ui/button';
@@ -20,7 +20,9 @@ export const metadata = { title: 'Salida · Gestión' };
 
 export default async function SalidaDetallePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const detalle = await getTripSeguimiento(id);
+  // Las familias a las que iría el recordatorio se cuentan aquí y no en el panel: si no, el
+  // panel salía con «…» y luego desaparecía (si no hay nadie), y el seguimiento daba un salto.
+  const [detalle, pendientesPago] = await Promise.all([getTripSeguimiento(id), getPendientesPago(id)]);
   if (!detalle) notFound();
   const { trip, responsables, alumnos } = detalle;
   const abierta = trip.estado === 'abierta';
@@ -88,6 +90,7 @@ export default async function SalidaDetallePage({ params }: { params: Promise<{ 
         fecha={trip.fecha}
         importe={trip.importe}
         tipoPago={trip.tipoPago}
+        pendientes={pendientesPago.length}
       />
 
       <TripSeguimiento

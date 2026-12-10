@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ChevronDown, Mail, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
@@ -20,12 +20,13 @@ interface Props {
   fecha: string | null;
   importe: string | null;
   tipoPago: string;
+  /** Familias con correo a las que les falta el justificante, contadas en el servidor. */
+  pendientes: number;
 }
 
 // Recordatorio de pago manual a las familias pendientes (excluye a los que no van).
-export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago }: Props) {
+export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago, pendientes: count }: Props) {
   const [abierto, setAbierto] = useState(false);
-  const [count, setCount] = useState<number | null>(null);
   const [subject, setSubject] = useState(`Pago pendiente · ${nombre}`);
   const [body, setBody] = useState(
     tipoPago === 'mano'
@@ -35,17 +36,6 @@ export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago }: 
   const [testEmail, setTestEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
-
-  useEffect(() => {
-    fetch('/api/salidas/admin/recordatorio', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tripId, accion: 'count' }),
-    })
-      .then((r) => r.json())
-      .then((d) => setCount(d.count ?? 0))
-      .catch(() => setCount(0));
-  }, [tripId]);
 
   async function enviar(accion: 'test' | 'send') {
     setBusy(true);
@@ -83,7 +73,7 @@ export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago }: 
         <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-zinc-800 dark:text-zinc-200">
           <Mail aria-hidden className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
           Recordar el pago a las familias pendientes
-          <Estado tono="aviso">{count === null ? '…' : plural(count, 'pendiente', 'pendientes')}</Estado>
+          <Estado tono="aviso">{plural(count, 'pendiente', 'pendientes')}</Estado>
         </span>
         <ChevronDown
           aria-hidden
@@ -145,16 +135,16 @@ export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago }: 
             disabled={!subject.trim() || !body.trim()}
           >
             <Send aria-hidden />
-            Enviar a {plural(count ?? 0, 'familia', 'familias')}
+            Enviar a {plural(count, 'familia', 'familias')}
           </Button>
           <ConfirmarDialogo
             abierto={confirming}
             onCerrar={() => setConfirming(false)}
             onConfirmar={() => enviar('send')}
             peligro={false}
-            titulo={`¿Enviar el recordatorio a ${plural(count ?? 0, 'familia', 'familias')}?`}
+            titulo={`¿Enviar el recordatorio a ${plural(count, 'familia', 'familias')}?`}
             descripcion="Les llega ahora mismo por correo y no se puede deshacer."
-            boton={`Enviar a ${plural(count ?? 0, 'familia', 'familias')}`}
+            boton={`Enviar a ${plural(count, 'familia', 'familias')}`}
           />
         </div>
       )}

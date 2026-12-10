@@ -229,7 +229,12 @@ export function TripSeguimiento({ alumnos: inicial, tripId, tipoPago = 'transfer
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  {girando && <Loader2 aria-label="Guardando" className="h-4 w-4 animate-spin text-zinc-400" />}
+                  {/* Siempre en su sitio: si apareciera al guardar, empujaría los botones de la fila. */}
+                  <Loader2
+                    aria-hidden={!girando}
+                    aria-label={girando ? 'Guardando' : undefined}
+                    className={cn('h-4 w-4 text-zinc-500', girando ? 'animate-spin' : 'invisible')}
+                  />
                   {a.manual && a.signupId && (
                     <Button
                       type="button"
