@@ -313,7 +313,7 @@ export function CrearCorreos({
                       </td>
                       <td className="px-3 py-2 font-mono text-xs text-zinc-700 dark:text-zinc-300">{r.email}</td>
                       <td className="px-3 py-2 font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                        {r.ok ? r.contrasena : <span className="font-sans text-xs font-normal text-red-700 dark:text-red-400">{r.error}</span>}
+                        {r.ok ? r.contrasena : <span className="font-sans text-xs font-normal wrap-anywhere text-red-700 dark:text-red-400">{r.error}</span>}
                       </td>
                     </tr>
                   );

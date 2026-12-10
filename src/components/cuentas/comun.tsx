@@ -112,8 +112,12 @@ export function BotonCopiar({ texto, etiqueta = 'Copiar', className }: { texto: 
         setTimeout(() => setHecho(false), 1500);
       }}
     >
-      {hecho ? <Check className="text-emerald-600 dark:text-emerald-400" /> : <Copy />}
-      {hecho ? 'Copiado' : etiqueta}
+      {hecho ? <Check aria-hidden className="text-emerald-600 dark:text-emerald-400" /> : <Copy aria-hidden />}
+      {/* Las dos etiquetas ocupan la misma celda: el botón no cambia de ancho al decir «Copiado». */}
+      <span className="inline-grid">
+        <span className={hecho ? 'invisible col-start-1 row-start-1' : 'col-start-1 row-start-1'}>{etiqueta}</span>
+        <span className={hecho ? 'col-start-1 row-start-1' : 'invisible col-start-1 row-start-1'}>Copiado</span>
+      </span>
     </Button>
   );
 }

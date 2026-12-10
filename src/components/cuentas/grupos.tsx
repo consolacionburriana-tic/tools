@@ -148,7 +148,7 @@ export function Grupos({
                       ? `Aplicado ${haceTiempo(g.ultimaSyncAt)} por ${g.ultimaSyncPor} (+${g.ultimaSync?.anadidos ?? 0} −${g.ultimaSync?.quitados ?? 0})`
                       : 'Todavía no se ha aplicado desde aquí'}
                 </p>
-                {p && 'error' in p && <p className="text-sm text-red-700 dark:text-red-400">{p.error}</p>}
+                {p && 'error' in p && <p className="text-sm wrap-anywhere text-red-700 dark:text-red-400">{p.error}</p>}
                 {p && !('error' in p) && (
                   <p>
                     {p.plan.anadir.length + p.plan.quitar.length === 0 ? (
