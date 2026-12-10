@@ -52,6 +52,7 @@ import { ConfirmarEnLinea } from '@/components/ui/confirmar';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Contador, OpcionesAulas, cuando, etiquetaAula, useAccion, useIndice, type FilaAula } from './comun';
 import { ListaArreglos } from './arreglos';
+import { toast } from 'sonner';
 
 type FiltroRob = 'pedido' | 'falta' | 'incidencias' | 'todo';
 
@@ -373,7 +374,21 @@ function DetalleModelo({
                   variant="ghost"
                   size="icon-sm"
                   aria-label={`Quitar ${r.titulo}`}
-                  onClick={() => correr(() => borrarRecurso(r.id), 'Recurso quitado')}
+                  onClick={async () => {
+                    const hecho = await correr(() => borrarRecurso(r.id));
+                    if (hecho === false) return;
+                    // Sin confirmación previa: el toast deja deshacerlo (lo vuelve a crear igual).
+                    toast.success(`«${r.titulo}» quitado`, {
+                      action: {
+                        label: 'Deshacer',
+                        onClick: () =>
+                          void correr(
+                            () => guardarRecurso({ modeloId: m.id, titulo: r.titulo, url: r.url, notas: r.notas ?? null }),
+                            'Recurso recuperado',
+                          ),
+                      },
+                    });
+                  }}
                 >
                   <Trash2 />
                 </Button>

@@ -267,10 +267,11 @@ function QueToca({ n }: { n: NouvingutVista }) {
   if (n.resumen.listo) return <Estado tono="ok">Listo para cerrar</Estado>;
   const aviso = n.resumen.primerAviso;
   if (aviso) {
+    const texto = aviso.clave === 'licencias' ? `Licencias: ${aviso.texto.charAt(0).toLowerCase()}${aviso.texto.slice(1)}` : aviso.texto;
     return (
       <Estado tono="aviso" icono={<TriangleAlert />} className="max-w-full min-w-0 shrink">
-        <span className="truncate">
-          {aviso.clave === 'licencias' ? `Licencias: ${aviso.texto.charAt(0).toLowerCase()}${aviso.texto.slice(1)}` : aviso.texto}
+        <span className="truncate" title={texto}>
+          {texto}
         </span>
         {n.resumen.avisos > 1 && <span className="shrink-0 opacity-70">+{n.resumen.avisos - 1}</span>}
       </Estado>
