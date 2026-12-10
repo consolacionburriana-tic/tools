@@ -184,11 +184,14 @@ Solo estas pueden salirse de las reglas, y solo en lo que se dice:
 - `<header>` propio en una página o un layout de `/gestion`: es `PaginaModulo`.
 - `text-[10px]`, `text-[11px]` y demás tamaños a mano para texto.
 - Acciones con `opacity-0 group-hover:opacity-100`.
+- Alturas en `vh` o `h-screen` (en el móvil cuentan la barra del navegador y la página salta):
+  `dvh`.
+- Algo que aparece desde `scale(0)`: desde 0,5-0,9 y con opacidad.
 - Un color de módulo en un botón; verde, ámbar o rojo como adorno.
 - Emojis como iconos o para decir un estado.
 - Una raya de color en el borde izquierdo de una tarjeta para decir qué es.
 
-`pnpm diseno:guardia` cuenta las cinco primeras por fichero: falla si un fichero tiene más que
+`pnpm diseno:guardia` cuenta las siete primeras por fichero: falla si un fichero tiene más que
 las que ya tenía (la lista de lo que queda por limpiar está en
 `scripts/guardia-diseno.excepciones.json`, y solo puede bajar).
 
