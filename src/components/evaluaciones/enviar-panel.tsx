@@ -16,6 +16,9 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Casilla } from '@/components/ui/casilla';
+import { Campo } from '@/components/ui/campo';
+import { Estado, type TonoEstado } from '@/components/ui/estado';
+import { Filtro, Filtros } from '@/components/ui/filtro';
 
 interface Plantilla {
   id: string;
@@ -115,11 +118,11 @@ function atajos(ahora: number): { label: string; fecha: Date }[] {
   return out;
 }
 
-const ESTADO_ENVIO: Record<Envio['estado'], string> = {
-  programado: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
-  enviando: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
-  enviado: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
-  cancelado: 'bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300',
+const ESTADO_ENVIO: Record<Envio['estado'], TonoEstado> = {
+  programado: 'info',
+  enviando: 'info',
+  enviado: 'ok',
+  cancelado: 'neutro',
 };
 
 /** «230 de 250 correos · 20 con error». Los envíos antiguos no guardan `previstos` y `total` son los salidos. */
@@ -165,13 +168,13 @@ function EnvioEnMarcha({
         </span>
         <div className="ml-auto flex gap-1">
           {sinSenales && (
-            <button type="button" disabled={ocupado} onClick={onSeguir} className="inline-flex min-h-10 items-center rounded-lg px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50 dark:text-blue-200 dark:hover:bg-blue-500/20">
+            <Button variant="suave" size="sm" disabled={ocupado} onClick={onSeguir}>
               Seguir ahora
-            </button>
+            </Button>
           )}
-          <button type="button" disabled={ocupado} onClick={onParar} className="inline-flex min-h-10 items-center rounded-lg px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:text-rose-300 dark:hover:bg-rose-500/10">
+          <Button variant="destructive" size="sm" disabled={ocupado} onClick={onParar}>
             Parar
-          </button>
+          </Button>
         </div>
       </div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-blue-100 dark:bg-blue-500/20" aria-hidden>
@@ -675,23 +678,17 @@ export function EnviarPanel({
         {audiencia === 'profesores' && (
           <div className="mt-3">
             <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">Etapas (vacío = todo el claustro)</p>
-            <div className="flex flex-wrap gap-1.5">
+            <Filtros etiqueta="Etapas" className="gap-1.5">
               {ETAPAS.map((e) => (
-                <button
+                <Filtro
                   key={e.value}
-                  type="button"
-                  aria-pressed={etapas.includes(e.value)}
+                  activo={etapas.includes(e.value)}
                   onClick={() => setEtapas((prev) => (prev.includes(e.value) ? prev.filter((x) => x !== e.value) : [...prev, e.value]))}
-                  className={`inline-flex min-h-10 items-center rounded-full px-3 py-1.5 text-sm font-medium ${
-                    etapas.includes(e.value)
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300'
-                  }`}
                 >
                   {e.label}
-                </button>
+                </Filtro>
               ))}
-            </div>
+            </Filtros>
             <p className="mt-2 text-xs text-zinc-500">
               En profesorado no se puede filtrar por &quot;quien falta&quot;: la evaluación es 100 % anónima y no se guarda quién responde.
             </p>
@@ -712,64 +709,64 @@ export function EnviarPanel({
         <div className="mb-3 flex flex-wrap items-center gap-1.5">
           <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Plantillas</span>
           {deFabrica.map((p) => (
-            <button
+            <Button
               key={p.nombre}
-              type="button"
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 setSubject(p.subject);
                 setBody(p.body);
                 toast.success('Plantilla cargada');
               }}
-              className="inline-flex min-h-10 items-center rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300"
             >
               {p.nombre}
-            </button>
+            </Button>
           ))}
           {guardadas
             .filter((p) => p.audiencia === audiencia)
             .map((p) => (
-              <span key={p.id} className="inline-flex items-center overflow-hidden rounded-lg bg-blue-50 dark:bg-blue-500/10">
-                <button
-                  type="button"
+              <span key={p.id} className="inline-flex items-center overflow-hidden rounded-xl bg-blue-50 dark:bg-blue-500/15">
+                <Button
+                  variant="suave"
+                  size="sm"
+                  className="rounded-none"
                   onClick={() => {
                     setSubject(p.subject);
                     setBody(p.body);
                     toast.success('Plantilla cargada');
                   }}
-                  className="inline-flex min-h-10 items-center px-2.5 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100 dark:text-blue-300"
                 >
                   {p.nombre}
-                </button>
-                <button type="button" aria-label={`Borrar la plantilla ${p.nombre}`} onClick={() => void borrarPlantilla(p)} className="grid size-10 place-items-center text-blue-600 hover:text-rose-600">
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                </Button>
+                <Button
+                  variant="suave"
+                  size="icon-sm"
+                  className="rounded-none hover:text-red-700 dark:hover:text-red-300"
+                  aria-label={`Borrar la plantilla ${p.nombre}`}
+                  onClick={() => void borrarPlantilla(p)}
+                >
+                  <Trash2 />
+                </Button>
               </span>
             ))}
-          <button
-            type="button"
-            onClick={() => void guardarPlantilla()}
-            className="min-h-10 ml-auto inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300"
-          >
-            <BookmarkPlus className="h-3.5 w-3.5" /> Guardar esta
-          </button>
+          <Button variant="outline" size="sm" className="ml-auto" onClick={() => void guardarPlantilla()}>
+            <BookmarkPlus /> Guardar esta
+          </Button>
         </div>
 
-        <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Asunto</label>
-        <Input value={subject} onChange={(e) => setSubject(e.target.value)} />
+        <Campo etiqueta="Asunto" id="envio-asunto">
+          <Input id="envio-asunto" value={subject} onChange={(e) => setSubject(e.target.value)} />
+        </Campo>
 
-        <label className="mb-1 mt-3 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Mensaje</label>
-        <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={10} className="font-mono text-sm" />
+        <Campo etiqueta="Mensaje" id="envio-mensaje" className="mt-3">
+          <Textarea id="envio-mensaje" value={body} onChange={(e) => setBody(e.target.value)} rows={10} className="font-mono text-sm" />
+        </Campo>
 
         <div className="mt-2 flex flex-wrap gap-1.5">
           {VARIABLES_CORREO.map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => setBody((b) => `${b}{${v}}`)}
-              className="inline-flex min-h-10 items-center rounded-md bg-zinc-100 px-2 py-1 font-mono text-xs text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400"
-            >
+            <Button key={v} variant="secondary" size="sm" className="font-mono text-xs" onClick={() => setBody((b) => `${b}{${v}}`)}>
               {`{${v}}`}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -807,29 +804,32 @@ export function EnviarPanel({
               : 'Sale en el tablón de la clase, sin fecha límite ni seguimiento. Más discreto, pero se pierde entre otros mensajes.'}
           </p>
 
-          <label className="mb-1 mt-3 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Título</label>
-          <Input value={tituloCr} onChange={(e) => setTituloCr(e.target.value)} />
-          <label className="mb-1 mt-3 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Texto</label>
-          <Textarea value={textoCr} onChange={(e) => setTextoCr(e.target.value)} rows={5} className="text-sm" />
+          <Campo etiqueta="Título" id="cr-titulo" className="mt-3">
+            <Input id="cr-titulo" value={tituloCr} onChange={(e) => setTituloCr(e.target.value)} />
+          </Campo>
+          <Campo etiqueta="Texto" id="cr-texto" className="mt-3">
+            <Textarea id="cr-texto" value={textoCr} onChange={(e) => setTextoCr(e.target.value)} rows={5} className="text-sm" />
+          </Campo>
           <p className="mt-1 text-xs text-zinc-500">
             El enlace va solo, como adjunto. Variables: <code>{'{titulo}'}</code> <code>{'{curso}'}</code> <code>{'{curso_escolar}'}</code>
           </p>
 
           {tipoCr === 'tarea' && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Fecha límite</label>
+              <label htmlFor="cr-limite" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Fecha límite</label>
               <Input
+                id="cr-limite"
                 type="datetime-local"
                 value={limite}
                 onChange={(e) => setLimite(e.target.value)}
                 className="w-auto"
               />
               {limite && (
-                <button type="button" onClick={() => setLimite('')} className="inline-flex min-h-10 items-center text-xs text-zinc-500 underline">
+                <Button variant="ghost" size="sm" onClick={() => setLimite('')}>
                   sin fecha
-                </button>
+                </Button>
               )}
-              {!limiteValido && <span className="text-xs text-rose-600 dark:text-rose-400">Tiene que ser posterior al momento de publicar.</span>}
+              {!limiteValido && <span className="text-xs text-red-600 dark:text-red-400">Tiene que ser posterior al momento de publicar.</span>}
             </div>
           )}
 
@@ -839,7 +839,7 @@ export function EnviarPanel({
             <summary className="flex cursor-pointer list-none items-center gap-1.5 text-xs text-zinc-500 [&::-webkit-details-marker]:hidden">
               <ChevronRight className="h-3.5 w-3.5 transition-transform group-open:rotate-90" />
               {empError ? (
-                <span className="text-rose-700 dark:text-rose-300">No se pudo consultar Classroom</span>
+                <span className="text-red-700 dark:text-red-300">No se pudo consultar Classroom</span>
               ) : emp === null ? (
                 <span className="inline-flex items-center gap-1.5">
                   <Loader2 className="h-3 w-3 animate-spin" /> Buscando las tutorías…
@@ -857,7 +857,7 @@ export function EnviarPanel({
             </summary>
             <div className="mt-2 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/50">
               {empError ? (
-                <p className="flex items-start gap-2 text-xs text-rose-700 dark:text-rose-300">
+                <p className="flex items-start gap-2 text-xs text-red-700 dark:text-red-300">
                   <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" /> <span className="min-w-0 wrap-anywhere">{empError}</span>
                 </p>
               ) : emp === null ? null : (
@@ -894,8 +894,10 @@ export function EnviarPanel({
                             )}
                           </span>
                           {(m.destino ? m.origen === 'manual' : true) && (
-                            <button
-                              type="button"
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="-my-2"
                               disabled={busyCr}
                               onClick={() => {
                                 if (m.destino && m.origen === 'manual') void gestionarDestino({ accion: 'olvidar', curso: m.curso, letra: m.letra });
@@ -904,10 +906,9 @@ export function EnviarPanel({
                                   setEnlaceManual('');
                                 }
                               }}
-                              className="shrink-0 text-xs text-zinc-500 underline disabled:opacity-50"
                             >
                               {m.destino && m.origen === 'manual' ? 'quitar' : 'pegar enlace'}
-                            </button>
+                            </Button>
                           )}
                         </div>
                         {editando === m.etiqueta && (
@@ -919,19 +920,15 @@ export function EnviarPanel({
                             }}
                           >
                             <Input
+                              aria-label={`Enlace de la tutoría de ${m.etiqueta}`}
                               value={enlaceManual}
                               onChange={(e) => setEnlaceManual(e.target.value)}
                               placeholder="https://classroom.google.com/c/…"
-                              className="text-xs"
                               autoFocus
                             />
-                            <button
-                              type="submit"
-                              disabled={busyCr || !enlaceManual.trim()}
-                              className="shrink-0 rounded-lg bg-zinc-800 px-3 text-xs font-medium text-white disabled:opacity-50 dark:bg-zinc-200 dark:text-zinc-900"
-                            >
+                            <Button type="submit" variant="outline" cargando={busyCr} disabled={!enlaceManual.trim()}>
                               Fijar
-                            </button>
+                            </Button>
                           </form>
                         )}
                       </li>
@@ -976,33 +973,27 @@ export function EnviarPanel({
                   (confirmRetirar === 'todas' ? (
                     <span className="ml-auto flex items-center gap-2 text-xs">
                       <span className="text-zinc-600 dark:text-zinc-300">¿Retirar todas?</span>
-                      <button type="button" disabled={busyCr} onClick={() => void retirar(null)} className="inline-flex min-h-10 items-center font-semibold text-rose-700 underline dark:text-rose-300">
+                      <Button variant="destructive-solid" size="sm" cargando={busyCr} onClick={() => void retirar(null)}>
                         Sí
-                      </button>
-                      <button type="button" onClick={() => setConfirmRetirar(null)} className="inline-flex min-h-10 items-center text-zinc-500 underline">
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={() => setConfirmRetirar(null)}>
                         No
-                      </button>
+                      </Button>
                     </span>
                   ) : (
-                    <button type="button" onClick={() => setConfirmRetirar('todas')} className="inline-flex min-h-10 items-center ml-auto text-xs text-zinc-500 underline">
+                    <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setConfirmRetirar('todas')}>
                       Retirar todas
-                    </button>
+                    </Button>
                   ))}
               </div>
               <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
                 {posts.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 py-1.5 text-xs">
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        p.retiradoAt
-                          ? 'bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300'
-                          : p.programadoPara && new Date(p.programadoPara).getTime() > ahora
-                            ? 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300'
-                            : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
-                      }`}
+                    <Estado
+                      tono={p.retiradoAt ? 'neutro' : p.programadoPara && new Date(p.programadoPara).getTime() > ahora ? 'info' : 'ok'}
                     >
                       {p.retiradoAt ? 'retirada' : p.programadoPara && new Date(p.programadoPara).getTime() > ahora ? 'programada' : 'publicada'}
-                    </span>
+                    </Estado>
                     <strong className="text-zinc-800 dark:text-zinc-200">{p.etiqueta}</strong>
                     <span className="text-zinc-500">
                       {p.tipo} · {fmtFecha(p.programadoPara ?? p.createdAt)}
@@ -1015,17 +1006,17 @@ export function EnviarPanel({
                     {p.retirable &&
                       (confirmRetirar === p.id ? (
                         <span className="ml-auto flex items-center gap-2">
-                          <button type="button" disabled={busyCr} onClick={() => void retirar([p.id])} className="inline-flex min-h-10 items-center font-semibold text-rose-700 underline dark:text-rose-300">
+                          <Button variant="destructive-solid" size="sm" cargando={busyCr} onClick={() => void retirar([p.id])}>
                             Sí, retirar
-                          </button>
-                          <button type="button" onClick={() => setConfirmRetirar(null)} className="inline-flex min-h-10 items-center text-zinc-500 underline">
+                          </Button>
+                          <Button variant="ghost" size="sm" onClick={() => setConfirmRetirar(null)}>
                             No
-                          </button>
+                          </Button>
                         </span>
                       ) : (
-                        <button type="button" onClick={() => setConfirmRetirar(p.id)} className="inline-flex min-h-10 items-center ml-auto text-zinc-500 underline">
+                        <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setConfirmRetirar(p.id)}>
                           Retirar
-                        </button>
+                        </Button>
                       ))}
                   </li>
                 ))}
@@ -1039,21 +1030,18 @@ export function EnviarPanel({
         {usaCorreo && (
         <div className="flex flex-wrap items-end gap-2">
           <div className="min-w-[200px] flex-1">
-            <label className="mb-1 block text-xs font-medium text-zinc-500">Enviar una prueba a</label>
+            <label htmlFor="envio-prueba" className="mb-1 block text-xs font-medium text-zinc-500">Enviar una prueba a</label>
             <Input
+              id="envio-prueba"
+              type="email"
               value={testEmail}
               onChange={(e) => setTestEmail(e.target.value)}
               placeholder={`tu@${COLEGIO.dominio}`}
             />
           </div>
-          <button
-            type="button"
-            disabled={busy || !subject.trim() || !body.trim()}
-            onClick={() => void accion('test')}
-            className="rounded-xl border border-zinc-200 px-4 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
-          >
+          <Button variant="outline" disabled={busy || !subject.trim() || !body.trim()} onClick={() => void accion('test')}>
             Probar
-          </button>
+          </Button>
         </div>
         )}
 
@@ -1076,7 +1064,7 @@ export function EnviarPanel({
           {/* Programar: la hora la guarda Resend y lo dispara él. Aquí no queda nada
              corriendo: por eso no hay cron, y por eso se puede cerrar la pestaña. */}
           {modo === 'programar' && (
-            <div className="anim-up space-y-2.5 rounded-xl bg-violet-50/60 p-3 dark:bg-violet-500/5">
+            <div className="anim-up space-y-2.5 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/50">
               <div className="flex flex-wrap items-center gap-2">
                 <Input
                   type="datetime-local"
@@ -1093,7 +1081,7 @@ export function EnviarPanel({
                 ))}
               </div>
               {cuando && !cuandoValido && (
-                <p className="text-xs text-rose-600 dark:text-rose-400">Elige una hora futura, como mucho a 30 días vista.</p>
+                <p className="text-xs text-red-600 dark:text-red-400">Elige una hora futura, como mucho a 30 días vista.</p>
               )}
               {estado === 'borrador' && (
                 <Casilla className="text-zinc-600 dark:text-zinc-300" marcada={abrirSola} onCambio={setAbrirSola}>
@@ -1166,7 +1154,7 @@ export function EnviarPanel({
           <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {envios.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
-                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${ESTADO_ENVIO[e.estado]}`}>{e.estado}</span>
+                <Estado tono={ESTADO_ENVIO[e.estado]}>{e.estado}</Estado>
                 <span className="font-medium text-zinc-800 dark:text-zinc-200">
                   {fmtFecha(e.programadoPara ?? e.createdAt)}
                 </span>
@@ -1174,26 +1162,28 @@ export function EnviarPanel({
                   {resumenCorreos(e)} · {e.asunto}
                 </span>
                 {e.estado === 'enviado' && e.errores > 0 && e.previstos > 0 && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="suave"
+                    size="sm"
+                    cargando={cancelando === e.id}
                     disabled={cancelando !== null}
                     onClick={() => void accionEnvio(e.id, 'reintentar')}
-                    className="min-h-10 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-50 dark:text-blue-300 dark:hover:bg-blue-500/10"
                   >
-                    {cancelando === e.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCw className="h-3.5 w-3.5" />}
-                    Reintentar los {e.errores} fallidos
-                  </button>
+                    <RotateCw />
+                    {e.errores === 1 ? 'Reintentar el fallido' : `Reintentar los ${e.errores} fallidos`}
+                  </Button>
                 )}
                 {e.estado === 'programado' && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    cargando={cancelando === e.id}
                     disabled={cancelando !== null}
                     onClick={() => void accionEnvio(e.id, 'cancelar')}
-                    className="min-h-10 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:text-rose-300 dark:hover:bg-rose-500/10"
                   >
-                    {cancelando === e.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
+                    <X />
                     Cancelar envío
-                  </button>
+                  </Button>
                 )}
               </li>
             ))}

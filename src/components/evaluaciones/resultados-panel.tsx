@@ -20,6 +20,9 @@ import { LetraBadge } from '@/components/evaluaciones/color-picker';
 import { PanelIA, type EstadoIA, type InsightCliente } from '@/components/evaluaciones/resultados-ia';
 import { Rotulo } from '@/components/evaluaciones/ui';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Filtro, Filtros } from '@/components/ui/filtro';
+import { Vacio } from '@/components/ui/vacio';
 import { Segmentado } from '@/components/ui/segmentado';
 import { claseTarjeta as PANEL } from '@/components/ui/tarjeta';
 import {
@@ -65,9 +68,8 @@ const TONO_FICHA: Record<string, string> = {
   sin: 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300',
 };
 
-const CHIP = 'inline-flex min-h-10 items-center rounded-full px-3 py-1.5 text-sm font-medium transition-colors';
-const CHIP_ON = 'bg-blue-600 text-white';
-const CHIP_OFF = 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700';
+/** El punto de color de un filtro de etapa o de clase, según cómo valoran. */
+const PUNTO_TONO = { bien: 'ok', regular: 'aviso', flojo: 'error', sin: undefined } as const;
 
 function etapaLabel(e: string): string {
   return esEtapa(e) ? ETAPA_LABEL[e] : e;
@@ -218,8 +220,9 @@ function BotonEstrella({ c }: { c: Parameters<Destacables['alternar']>[0] }) {
       type="button"
       onClick={() => alternar(c)}
       title={on ? 'Quitar de destacados' : 'Destacar este comentario'}
+      aria-label="Destacar este comentario"
       aria-pressed={on}
-      className={`-m-2 grid size-10 shrink-0 place-items-center rounded-lg transition-colors ${
+      className={`-m-2 grid size-10 shrink-0 place-items-center rounded-lg transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
         on
           ? 'text-amber-500 hover:bg-amber-100 dark:hover:bg-amber-500/20'
           : 'text-zinc-300 hover:bg-zinc-200/70 hover:text-amber-500 dark:text-zinc-600 dark:hover:bg-zinc-700'
@@ -264,14 +267,10 @@ function PanelDestacados({ lista }: { lista: ComentarioDestacado[] }) {
         ))}
       </div>
       {lista.length > MAX_DESTACADOS_A_LA_VISTA && (
-        <button
-          type="button"
-          onClick={() => setTodos((t) => !t)}
-          className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-amber-800 hover:underline dark:text-amber-300"
-        >
-          {todos ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+        <Button variant="ghost" size="sm" className="mt-2" onClick={() => setTodos((t) => !t)}>
+          {todos ? <ChevronUp /> : <ChevronDown />}
           {todos ? 'Ver menos' : `Ver los ${lista.length}`}
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -450,30 +449,22 @@ export function ResultadosPanel({
             {mostrarFiltroEtapa && (
               <div>
                 <Rotulo className="mb-2">Etapa</Rotulo>
-                <div className="flex flex-wrap gap-1.5">
-                  <Link href={hrefEtapa(null)} className={`${CHIP} ${!etapaActiva && !claseActiva ? CHIP_ON : CHIP_OFF}`}>
+                <Filtros etiqueta="Etapa" className="gap-1.5">
+                  <Filtro href={hrefEtapa(null)} activo={!etapaActiva && !claseActiva}>
                     Todas
-                  </Link>
-                  {resultados.etapas.map((e) => {
-                    const activa = etapaActiva === e.etapa;
-                    return (
-                      <Link
-                        key={e.etapa}
-                        href={hrefEtapa(e.etapa)}
-                        className={`inline-flex items-center gap-1.5 ${CHIP} ${activa ? CHIP_ON : CHIP_OFF}`}
-                      >
-                        {etapaLabel(e.etapa)}
-                        <span className={`text-xs ${activa ? 'text-blue-100' : 'text-zinc-500'}`}>{e.respuestas}</span>
-                        {e.mediaPct !== null && (
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${TONO_BARRA[tonoDe(e.mediaPct)]}`}
-                            title={`${Math.round(e.mediaPct)}/100`}
-                          />
-                        )}
-                      </Link>
-                    );
-                  })}
-                </div>
+                  </Filtro>
+                  {resultados.etapas.map((e) => (
+                    <Filtro
+                      key={e.etapa}
+                      href={hrefEtapa(e.etapa)}
+                      activo={etapaActiva === e.etapa}
+                      tono={e.mediaPct === null ? undefined : PUNTO_TONO[tonoDe(e.mediaPct)]}
+                      cuenta={e.respuestas}
+                    >
+                      {etapaLabel(e.etapa)}
+                    </Filtro>
+                  ))}
+                </Filtros>
               </div>
             )}
 
@@ -482,36 +473,31 @@ export function ResultadosPanel({
                 <Rotulo className="mb-2 flex items-center gap-1.5">
                   <Users className="h-3.5 w-3.5" /> Clase
                 </Rotulo>
-                <div className="flex flex-wrap gap-1.5">
+                <Filtros etiqueta="Clase" className="gap-1.5">
                   {!mostrarFiltroEtapa && (
-                    <Link href={base} className={`${CHIP} ${!claseActiva ? CHIP_ON : CHIP_OFF}`}>
+                    <Filtro href={base} activo={!claseActiva}>
                       Todas
-                    </Link>
+                    </Filtro>
                   )}
                   {clasesVisibles.map((c) => {
                     const clave = `${c.curso}|${c.letra ?? ''}`;
                     const activa = claseActiva === clave;
                     return (
-                      <Link
+                      <Filtro
                         key={clave}
                         href={activa ? hrefEtapa(etapaActiva) : hrefClase(clave)}
-                        className={`inline-flex items-center gap-1.5 ${CHIP} ${activa ? CHIP_ON : CHIP_OFF}`}
+                        activo={activa}
+                        tono={c.mediaPct === null ? undefined : PUNTO_TONO[tonoDe(c.mediaPct)]}
                       >
                         {claseLabel(c)}
-                        <span className={`text-xs ${activa ? 'text-blue-100' : 'text-zinc-500'}`}>
+                        <span className="font-mono text-xs tabular-nums opacity-70">
                           {c.respuestas}
                           {c.objetivo > 0 && `/${c.objetivo}`}
                         </span>
-                        {c.mediaPct !== null && (
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${TONO_BARRA[tonoDe(c.mediaPct)]}`}
-                            title={`${Math.round(c.mediaPct)}/100`}
-                          />
-                        )}
-                      </Link>
+                      </Filtro>
                     );
                   })}
-                </div>
+                </Filtros>
               </div>
             )}
           </div>
@@ -542,49 +528,34 @@ export function ResultadosPanel({
         <PanelDestacados lista={destacados} />
 
         {resultados.totalRespuestas === 0 ? (
-          <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900">
-            Todavía no hay respuestas{claseActiva ? ' de esta clase' : etapaActiva ? ' de esta etapa' : ''}.
-          </div>
+          <Vacio icono={<MessageSquareQuote />} titulo={`Todavía no hay respuestas${claseActiva ? ' de esta clase' : etapaActiva ? ' de esta etapa' : ''}.`} />
         ) : (
           <>
             {/* ─── Pestañas ─── */}
-            <div ref={pestanasRef} className="scroll-mt-20 flex gap-1 overflow-x-auto rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800/60">
-              {(
-                [
-                  { valor: 'resumen', label: 'Resumen', corto: 'Resumen', n: null },
-                  { valor: 'comentarios', label: 'Comentarios', corto: 'Comentarios', n: totalUtiles },
-                  { valor: 'criticos', label: 'Los más críticos', corto: 'Críticos', n: criticosBajo70 },
-                ] as const
-              ).map((p) => {
-                const activa = pestana === p.valor;
-                return (
-                  <button
-                    key={p.valor}
-                    type="button"
-                    onClick={() => {
-                      setPestana(p.valor);
-                      if (p.valor === 'comentarios') setPreguntaFoco(null);
-                    }}
-                    className={`flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-semibold transition-colors sm:px-3 ${
-                      activa
-                        ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-zinc-50'
-                        : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
-                    }`}
-                  >
-                    <span className="sm:hidden">{p.corto}</span>
-                    <span className="hidden sm:inline">{p.label}</span>
-                    {p.n !== null && (
-                      <span
-                        className={`rounded-full px-1.5 text-xs tabular-nums ${
-                          activa ? 'bg-zinc-100 text-zinc-600 dark:bg-zinc-600 dark:text-zinc-200' : 'bg-zinc-200/70 dark:bg-zinc-700'
-                        }`}
-                      >
-                        {p.n}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+            <div ref={pestanasRef} className="scroll-mt-20">
+              <Segmentado
+                etiqueta="Qué ver"
+                lleno
+                valor={pestana}
+                onChange={(v) => {
+                  setPestana(v);
+                  if (v === 'comentarios') setPreguntaFoco(null);
+                }}
+                opciones={[
+                  { valor: 'resumen', etiqueta: 'Resumen' },
+                  { valor: 'comentarios', etiqueta: 'Comentarios', cuenta: totalUtiles },
+                  {
+                    valor: 'criticos',
+                    etiqueta: (
+                      <>
+                        <span className="sm:hidden">Críticos</span>
+                        <span className="hidden sm:inline">Los más críticos</span>
+                      </>
+                    ),
+                    cuenta: criticosBajo70,
+                  },
+                ]}
+              />
             </div>
 
             {pestana === 'resumen' && (
@@ -666,7 +637,7 @@ function Animo({ animo, onCriticos }: { animo: Resultados['animo']; onCriticos: 
                   type="button"
                   onClick={onCriticos}
                   title="Ver sus respuestas"
-                  className="inline-flex items-center gap-1.5 rounded underline decoration-rose-300 decoration-dotted underline-offset-2 hover:decoration-rose-500"
+                  className="-my-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg underline decoration-red-300 decoration-dotted underline-offset-2 outline-none hover:decoration-red-500 focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   {contenido}
                 </button>
@@ -791,7 +762,7 @@ function VistaResumen({
               <Link
                 key={e.etapa}
                 href={hrefEtapa(e.etapa)}
-                className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
+                className="-mx-2 flex min-h-10 items-center gap-3 rounded-lg px-2 py-1.5 outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:bg-zinc-800/60"
               >
                 <span className="w-24 shrink-0 text-sm text-zinc-600 dark:text-zinc-300">{etapaLabel(e.etapa)}</span>
                 <Barra pct={e.mediaPct} />
@@ -814,7 +785,7 @@ function VistaResumen({
                 <Link
                   key={clave}
                   href={hrefClase(clave)}
-                  className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
+                  className="-mx-2 flex min-h-10 items-center gap-3 rounded-lg px-2 py-1.5 outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:bg-zinc-800/60"
                 >
                   <span className="w-20 shrink-0 text-sm text-zinc-600 dark:text-zinc-300">{claseLabel(c)}</span>
                   <Barra pct={c.mediaPct} />
@@ -946,14 +917,10 @@ function AdelantoComentarios({ grupo, onVerTodos }: { grupo: GrupoComentarios | 
         <TarjetaComentario key={c.id} c={c} />
       ))}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <button
-          type="button"
-          onClick={onVerTodos}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10"
-        >
-          <MessageSquareQuote className="h-3.5 w-3.5" />
+        <Button variant="suave" size="sm" onClick={onVerTodos}>
+          <MessageSquareQuote />
           {total > 3 ? `Leer los ${total} comentarios` : 'Ir a comentarios'}
-        </button>
+        </Button>
         {grupo.sinCambios.length > 0 && <SinCambiosTexto n={grupo.sinCambios.length} />}
       </div>
     </div>
@@ -1084,23 +1051,17 @@ function VistaComentarios({
           />
         </div>
         {grupos.length > 1 && (
-          <div className="flex flex-wrap gap-1.5">
-            <button type="button" onClick={() => onFoco(null)} className={`${CHIP} !py-1 !text-xs ${!foco ? CHIP_ON : CHIP_OFF}`}>
+          <Filtros etiqueta="Pregunta" className="gap-1.5">
+            <Filtro activo={!foco} onClick={() => onFoco(null)}>
               Todas las preguntas
-            </button>
+            </Filtro>
             {grupos.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                onClick={() => onFoco(g.id)}
-                title={`${g.bloque} · ${g.texto}`}
-                className={`${CHIP} inline-flex max-w-[18rem] items-center gap-1.5 !py-1 !text-xs ${foco === g.id ? CHIP_ON : CHIP_OFF}`}
-              >
+              <Filtro key={g.id} activo={foco === g.id} onClick={() => onFoco(g.id)} className="max-w-[18rem]">
                 <span className="font-bold opacity-70">{g.letra}</span>
                 <span className="truncate">{g.bloque}</span>
-              </button>
+              </Filtro>
             ))}
-          </div>
+          </Filtros>
         )}
       </div>
 
@@ -1130,14 +1091,10 @@ function VistaComentarios({
                   <TarjetaComentario key={c.id} c={c} busqueda={busqueda} />
                 ))}
                 {!nq && foco !== g.id && lista.length > POR_PREGUNTA && (
-                  <button
-                    type="button"
-                    onClick={() => setEnteros((e) => ({ ...e, [g.id]: !e[g.id] }))}
-                    className="inline-flex min-h-10 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10"
-                  >
-                    {enteros[g.id] ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                  <Button variant="ghost" size="sm" onClick={() => setEnteros((e) => ({ ...e, [g.id]: !e[g.id] }))}>
+                    {enteros[g.id] ? <ChevronUp /> : <ChevronDown />}
                     {enteros[g.id] ? 'Ver menos' : `Ver los ${lista.length - POR_PREGUNTA} restantes`}
-                  </button>
+                  </Button>
                 )}
               </div>
             )}
@@ -1146,25 +1103,17 @@ function VistaComentarios({
               <div className="mt-3 border-t border-zinc-100 pt-2.5 dark:border-zinc-800">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                   {g.sinCambios.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => alternar('sinCambios')}
-                      className="inline-flex min-h-10 items-center gap-1 rounded-lg px-1.5 py-1 text-left text-xs font-medium text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
-                    >
-                      <Smile className="h-3.5 w-3.5" />
+                    <Button variant="ghost" size="sm" partir aria-expanded={abierto === 'sinCambios'} onClick={() => alternar('sinCambios')}>
+                      <Smile />
                       {g.sinCambios.length} dice{g.sinCambios.length === 1 ? '' : 'n'} que no cambiaría{g.sinCambios.length === 1 ? '' : 'n'} nada o que todo bien
-                      {abierto === 'sinCambios' ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                    </button>
+                      {abierto === 'sinCambios' ? <ChevronUp /> : <ChevronDown />}
+                    </Button>
                   )}
                   {g.vacios.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => alternar('vacios')}
-                      className="inline-flex min-h-10 items-center gap-1 rounded-lg px-1.5 py-1 text-left text-xs text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                    >
+                    <Button variant="ghost" size="sm" partir aria-expanded={abierto === 'vacios'} onClick={() => alternar('vacios')}>
                       {plural(g.vacios.length, 'respuesta', 'respuestas')} sin contenido («nada», «no sé»…) {g.vacios.length === 1 ? 'oculta' : 'ocultas'}
-                      {abierto === 'vacios' ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                    </button>
+                      {abierto === 'vacios' ? <ChevronUp /> : <ChevronDown />}
+                    </Button>
                   )}
                 </div>
                 {abierto && (
@@ -1202,9 +1151,9 @@ function VistaCriticos({ criticas, audiencia }: { criticas: RespuestaCritica[]; 
 
   if (criticas.length === 0) {
     return (
-      <div className={`${PANEL} p-8 text-center text-sm text-zinc-500`}>
-        Esta evaluación no tiene preguntas de valoración: no hay nada que ordenar.
-      </div>
+      <Vacio icono={<Frown />} titulo="No hay nada que ordenar">
+        Esta evaluación no tiene preguntas de valoración.
+      </Vacio>
     );
   }
 
@@ -1235,31 +1184,26 @@ function VistaCriticos({ criticas, audiencia }: { criticas: RespuestaCritica[]; 
       </div>
 
       {lista.length === 0 ? (
-        <div className={`${PANEL} p-8 text-center`}>
-          <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
-            Nadie ha valorado por debajo de {umbral === '45' ? 45 : 70}.
-          </p>
-          <p className="mt-1 text-xs text-zinc-500">
-            La valoración más baja es {Math.round(criticas[0].mediaPct)}/100.{' '}
-            <button type="button" onClick={() => setUmbral('todas')} className="font-semibold text-blue-600 hover:underline">
+        <Vacio
+          icono={<Smile />}
+          titulo={`Nadie ha valorado por debajo de ${umbral === '45' ? 45 : 70}.`}
+          accion={
+            <Button variant="outline" onClick={() => setUmbral('todas')}>
               Ver igualmente las más bajas
-            </button>
-          </p>
-        </div>
+            </Button>
+          }
+        >
+          La valoración más baja es {Math.round(criticas[0].mediaPct)}/100.
+        </Vacio>
       ) : (
         <>
           {lista.slice(0, cuantas).map((c) => (
             <TarjetaCritica key={c.id} c={c} />
           ))}
           {lista.length > cuantas && (
-            <button
-              type="button"
-              onClick={() => setCuantas((n) => n + POR_PAGINA)}
-              className="mx-auto flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10"
-            >
-              <ChevronDown className="h-4 w-4" /> Ver {Math.min(POR_PAGINA, lista.length - cuantas)} más (quedan{' '}
-              {lista.length - cuantas})
-            </button>
+            <Button variant="outline" className="mx-auto flex" onClick={() => setCuantas((n) => n + POR_PAGINA)}>
+              <ChevronDown /> Ver {Math.min(POR_PAGINA, lista.length - cuantas)} más (quedan {lista.length - cuantas})
+            </Button>
           )}
         </>
       )}
@@ -1320,14 +1264,10 @@ function TarjetaCritica({ c }: { c: RespuestaCritica }) {
         </ul>
       )}
       {resto > 0 && (
-        <button
-          type="button"
-          onClick={() => setTodas((t) => !t)}
-          className="mt-2 inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
-        >
-          {todas ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+        <Button variant="ghost" size="sm" className="mt-2" onClick={() => setTodas((t) => !t)}>
+          {todas ? <ChevronUp /> : <ChevronDown />}
           {todas ? 'Solo lo que valoró bajo' : `Ver también lo que valoró bien (${resto})`}
-        </button>
+        </Button>
       )}
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowDown, CheckCircle2, Loader2, Lock, PartyPopper, Send, Sparkles, XCircle } from 'lucide-react';
+import { ArrowDown, CheckCircle2, Lock, PartyPopper, Send, Sparkles, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
 import { stepAnim } from '@/lib/motion';
@@ -27,6 +27,9 @@ import { EstrellasInput } from '@/components/evaluaciones/estrellas-input';
 import { tintaSobre } from '@/components/evaluaciones/ui';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { Filtro, Filtros } from '@/components/ui/filtro';
+import { Segmentado } from '@/components/ui/segmentado';
 import { ETAPA_LABEL, ETAPAS_VISIBLES as ETAPAS_CENTRO } from '@/lib/cursos';
 
 export interface PreguntaPublica {
@@ -459,30 +462,23 @@ export function ResponderForm({
             <p className="mb-2.5 font-semibold text-zinc-900 dark:text-zinc-100">
               ¿De qué clase eres?<span className="ml-1 text-rose-500">*</span>
             </p>
-            <div className="flex flex-wrap gap-1.5">
+            <Filtros etiqueta="Tu clase" className="gap-1.5">
               {clases.map((c) => {
                 const k = claseKey(c);
                 return (
-                  <button
+                  <Filtro
                     key={k}
-                    type="button"
-                    aria-pressed={clase === k}
+                    activo={clase === k}
                     onClick={() => {
                       setClase(k);
-                      haptic.tap();
                       revalidar();
                     }}
-                    className={`min-h-11 rounded-full px-4 py-2.5 text-sm font-medium transition-colors ${
-                      clase === k
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300'
-                    }`}
                   >
                     {claseLabel(c)}
-                  </button>
+                  </Filtro>
                 );
               })}
-            </div>
+            </Filtros>
             {faltaClase && <p className="mt-2 text-xs font-medium text-rose-600">Dinos de qué clase eres</p>}
           </div>
         )}
@@ -499,27 +495,16 @@ export function ResponderForm({
             <p className="mb-2.5 font-semibold text-zinc-900 dark:text-zinc-100">
               Etapa<span className="ml-1 text-rose-500">*</span>
             </p>
-            <div className="grid grid-cols-3 gap-2">
-              {ETAPAS.map((e) => (
-                <button
-                  key={e.value}
-                  type="button"
-                  aria-pressed={etapa === e.value}
-                  onClick={() => {
-                    setEtapa(e.value);
-                    haptic.tap();
-                    revalidar();
-                  }}
-                  className={`min-h-11 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
-                    etapa === e.value
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300'
-                  }`}
-                >
-                  {e.label}
-                </button>
-              ))}
-            </div>
+            <Segmentado
+              etiqueta="Tu etapa"
+              lleno
+              valor={etapa || null}
+              onChange={(v) => {
+                setEtapa(v);
+                revalidar();
+              }}
+              opciones={ETAPAS.map((e) => ({ valor: e.value, etiqueta: e.label }))}
+            />
             {faltaEtapa && <p className="mt-2 text-xs font-medium text-rose-600">Marca tu etapa</p>}
           </div>
         )}
@@ -591,7 +576,7 @@ export function ResponderForm({
                                       aria-pressed={activo}
                                       onClick={() => marcarEscala(clave, p.valor)}
                                       style={activo ? { backgroundColor: acento, color: tintaSobre(acento) } : undefined}
-                                      className={`min-h-11 rounded-xl px-1 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${
+                                      className={`min-h-11 rounded-xl px-1 py-2.5 text-xs font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm ${
                                         activo
                                           ? 'shadow-sm'
                                           : sinContestar
@@ -638,7 +623,7 @@ export function ResponderForm({
                             aria-pressed={activo}
                             onClick={() => marcarOpcion(q, o.clave)}
                             style={activo ? { backgroundColor: acento, color: tintaSobre(acento) } : undefined}
-                            className={`flex w-full items-center gap-2.5 rounded-xl px-3.5 py-3 text-left text-sm transition-colors ${
+                            className={`flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3.5 py-3 text-left text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
                               activo
                                 ? ''
                                 : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300'
@@ -722,16 +707,17 @@ export function ResponderForm({
             </span>
           </div>
 
-          <button
-            type="button"
+          {/* Teñido del color de la encuesta (excepción de docs/diseno.md). */}
+          <Button
+            size="lg"
             onClick={() => void enviar()}
-            disabled={enviando}
+            cargando={enviando}
             style={{ backgroundColor: colorForm, color: tintaSobre(colorForm) }}
-            className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 font-semibold brightness-100 transition-[filter] hover:brightness-90 disabled:opacity-50"
+            className="w-full brightness-100 transition-[filter] hover:brightness-90 [&_svg:not([class*='size-'])]:size-5"
           >
-            {enviando ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
+            <Send />
             Enviar mis respuestas
-          </button>
+          </Button>
         </div>
       </div>
     </>
