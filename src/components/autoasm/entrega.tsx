@@ -23,6 +23,7 @@ import { ESPEC, ORDEN_ARCHIVOS, serializarArchivo, type ArchivoAsm } from '@/lib
 import type { ProyectoAsm } from '@/lib/autoasm-construir';
 import { descargarZip, nombreZip } from '@/components/autoasm/descargas';
 import { num } from '@/components/autoasm/paleta';
+import { plural } from '@/lib/texto';
 
 interface EntregaApi {
   id: string;
@@ -191,7 +192,7 @@ export function PanelEntrega({
       setPendiente(null);
       void cargar();
       haptic.success();
-      toast.success(`Subidos ${datos.subidos.length} ficheros a ${datos.destino}.`);
+      toast.success(`Subido${datos.subidos.length === 1 ? '' : 's'} ${plural(datos.subidos.length, 'fichero', 'ficheros')} a ${datos.destino}.`);
     } catch (error) {
       console.error('AUTOASM: error subiendo por FTP', error);
       toast.error(error instanceof Error ? error.message : 'No se ha podido subir.');
@@ -335,7 +336,7 @@ export function Plegable({
         {icono}
       </span>
       <span className="min-w-0 flex-1 text-sm font-semibold text-zinc-900 dark:text-zinc-100">{titulo}</span>
-      <span className="min-w-0 truncate text-right text-sm text-zinc-500 dark:text-zinc-400">{resumen}</span>
+      <span className="min-w-0 text-right text-sm break-words text-zinc-500 dark:text-zinc-400">{resumen}</span>
       <ChevronDown aria-hidden className={cn('h-4 w-4 shrink-0 text-zinc-500 transition-transform', abierto && 'rotate-180')} />
     </button>
   );

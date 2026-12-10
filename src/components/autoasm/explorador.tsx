@@ -982,8 +982,8 @@ function ListaEnlaces({ titulo, items, vacio }: { titulo: string; items: { id: s
                 className="flex min-h-12 items-center justify-between gap-3 px-3 py-2 outline-none first:rounded-t-2xl last:rounded-b-2xl hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:bg-zinc-800"
               >
                 <span className="min-w-0">
-                  <span className="block truncate text-sm text-zinc-900 dark:text-zinc-100">{item.texto}</span>
-                  <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">{item.sub}</span>
+                  <span className="block text-sm break-words text-zinc-900 dark:text-zinc-100">{item.texto}</span>
+                  <span className="block text-xs wrap-anywhere text-zinc-500 dark:text-zinc-400">{item.sub}</span>
                 </span>
                 <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-zinc-400" />
               </Link>
@@ -1133,8 +1133,8 @@ function EditorClase({
                 {i + 1}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm text-zinc-900 dark:text-zinc-100">{indice.profes.get(p) ?? p}</span>
-                <span className="block truncate font-mono text-xs text-zinc-500 dark:text-zinc-400">{p}</span>
+                <span className="block text-sm break-words text-zinc-900 dark:text-zinc-100">{indice.profes.get(p) ?? p}</span>
+                <span className="block font-mono text-xs wrap-anywhere text-zinc-500 dark:text-zinc-400">{p}</span>
               </span>
               <Button
                 variant="ghost"

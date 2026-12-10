@@ -6,6 +6,7 @@
 
 import { useMemo, useState } from 'react';
 import { CONFIGURACION } from '@/lib/configuracion';
+import { plural } from '@/lib/texto';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
@@ -148,7 +149,7 @@ export function EstudioAsm({ estadoInicial }: { estadoInicial: EstadoApi | null 
           compartidas,
           historial: [...base.historial, { fecha: new Date().toISOString(), texto: `Importado: ${texto}` }].slice(-20),
         },
-        `Leídos ${lectura.detalle.length} ficheros: ${texto}`,
+        `Leído${lectura.detalle.length === 1 ? '' : 's'} ${plural(lectura.detalle.length, 'fichero', 'ficheros')}: ${texto}`,
       );
       for (const aviso of lectura.avisos.slice(0, 4)) toast.info(aviso, { duration: 8000 });
       if (lectura.ignorados.length > 0) toast.info(`Ignorados: ${lectura.ignorados.join(', ')}`);
@@ -204,10 +205,10 @@ export function EstudioAsm({ estadoInicial }: { estadoInicial: EstadoApi | null 
       }
       const archivados = resumen.alumnos.archivados + resumen.profes.archivados;
       if (archivados > 0) {
-        toast.info(`${archivados} cuentas archivadas: siguen en el fichero (no se pierde su iCloud), fuera de las clases y escondidas aquí.`, { duration: 9000 });
+        toast.info(`${plural(archivados, 'cuenta archivada', 'cuentas archivadas')}: siguen en el fichero (no se pierde su iCloud), fuera de las clases y escondidas aquí.`, { duration: 9000 });
       }
       if (resumen.compartidasDetectadas > 0) {
-        toast.info(`${resumen.compartidasDetectadas} cuentas de iPad compartido reconocidas: el sync ya no las tocará.`, { duration: 8000 });
+        toast.info(`${plural(resumen.compartidasDetectadas, 'cuenta de iPad compartido reconocida', 'cuentas de iPad compartido reconocidas')}: el sync ya no las tocará.`, { duration: 8000 });
       }
       const sinSitio = resumen.profesAutomaticos?.sinSitio ?? [];
       if (sinSitio.length > 0) {
@@ -238,7 +239,7 @@ export function EstudioAsm({ estadoInicial }: { estadoInicial: EstadoApi | null 
       const resultado = proponerDesdeHorario(proyecto, asignaciones);
       setHorario(resultado);
       const cambian = resultado.propuestas.filter((p) => p.estado !== 'igual').length;
-      toast.success(cambian === 0 ? 'El horario dice lo mismo que ya tienes.' : `${cambian} clases por revisar, de ${asignaciones.length} del horario.`);
+      toast.success(cambian === 0 ? 'El horario dice lo mismo que ya tienes.' : `${plural(cambian, 'clase', 'clases')} por revisar, de ${asignaciones.length} del horario.`);
     } catch (error) {
       console.error('AUTOASM: error leyendo el horario', error);
       toast.error('No he podido leer el horario.');
@@ -257,9 +258,9 @@ export function EstudioAsm({ estadoInicial }: { estadoInicial: EstadoApi | null 
       {
         ...conPropuestas,
         archivos: limpiarArchivos({ ...conPropuestas.archivos, rosters: filas }, conPropuestas.archivados),
-        historial: [...proyecto.historial, { fecha: new Date().toISOString(), texto: `Del horario: ${cambian.length} clases (${nuevas} nuevas)` }].slice(-20),
+        historial: [...proyecto.historial, { fecha: new Date().toISOString(), texto: `Del horario: ${plural(cambian.length, 'clase', 'clases')} (${plural(nuevas, 'nueva', 'nuevas')})` }].slice(-20),
       },
-      `Horario aplicado: ${cambian.length} clases (${nuevas} nuevas).`,
+      `Horario aplicado: ${plural(cambian.length, 'clase', 'clases')} (${plural(nuevas, 'nueva', 'nuevas')}).`,
     );
     setHorario(null);
   }
