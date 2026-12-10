@@ -100,6 +100,19 @@ export function Segmentado<T extends string>({
   className?: string;
 }) {
   const difuminado = useDifuminado<HTMLDivElement>();
+  // Si la pista se desplaza, la opción elegida siempre a la vista (también al llegar con ella ya
+  // elegida desde la URL).
+  const pista = difuminado.ref;
+  useEffect(() => {
+    const el = pista.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    const caja = pista.current;
+    if (!el || !caja || caja.scrollWidth <= caja.clientWidth) return;
+    const izq = el.getBoundingClientRect().left - caja.getBoundingClientRect().left + caja.scrollLeft;
+    if (izq < caja.scrollLeft || izq + el.offsetWidth > caja.scrollLeft + caja.clientWidth) {
+      const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      caja.scrollTo({ left: izq - (caja.clientWidth - el.offsetWidth) / 2, behavior: suave ? 'smooth' : 'auto' });
+    }
+  }, [valor, pista]);
   return (
     <div role="group" aria-label={etiqueta} {...difuminado} className={cn(PISTA, lleno ? 'flex w-full' : 'inline-flex', className)}>
       {opciones.map((o) => {
