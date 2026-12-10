@@ -821,7 +821,7 @@ export function FormEditor({ inicial, clases, actividades, respuestas, baseUrl, 
                     size="sm"
                     disabled={ocupado}
                     onClick={() => void estructura({ accion: 'bloque.add', activityId: a.id }).then(() => setAnadiendo(false))}
-                    className="h-auto min-h-10 max-w-full py-2 text-left whitespace-normal"
+                    partir
                   >
                     <Plus aria-hidden /> {a.nombre}
                   </Button>

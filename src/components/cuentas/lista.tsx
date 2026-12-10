@@ -402,7 +402,7 @@ export function ListaCuentas({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-auto min-h-10 text-left whitespace-normal"
+                partir
                 onClick={() => {
                   const meses = estado.ajustes.graciaGraduados;
                   const viejas = seleccionables.filter(

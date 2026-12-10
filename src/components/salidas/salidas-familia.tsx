@@ -358,12 +358,12 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                 )}
               </div>
               {token && (
-                <Button type="button" variant="ghost" size="sm" className="-ml-3 h-auto min-h-10 py-2 text-left whitespace-normal" onClick={entrarConDocumento}>
+                <Button type="button" variant="ghost" size="sm" partir className="-ml-3" onClick={entrarConDocumento}>
                   ¿Falta algún hijo/a? Entrar con DNI/NIE o NIA
                 </Button>
               )}
               {!modoManual && !token && (
-                <Button type="button" variant="ghost" size="sm" className="-ml-3 h-auto min-h-10 py-2 text-left whitespace-normal" onClick={() => void abrirManual()}>
+                <Button type="button" variant="ghost" size="sm" partir className="-ml-3" onClick={() => void abrirManual()}>
                   ¿No te encuentra? Introduce los datos a mano
                 </Button>
               )}

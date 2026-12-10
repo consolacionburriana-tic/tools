@@ -164,7 +164,7 @@ function AvisosManager({ student, onUpdated }: { student: AbcStudentPanel; onUpd
                     key={p.email}
                     type="button"
                     onClick={() => añadir(p.email, p.nombre)}
-                    className={buttonVariants({ variant: 'outline', size: 'sm', className: 'h-auto min-h-10 max-w-full py-2 text-left whitespace-normal' })}
+                    className={buttonVariants({ variant: 'outline', size: 'sm', partir: true })}
                   >
                     <Plus aria-hidden />
                     <span className="min-w-0 break-words">{p.nombre}</span>
