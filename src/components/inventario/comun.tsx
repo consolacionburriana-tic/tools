@@ -7,6 +7,7 @@ import { Minus, Plus, Star } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PISOS, etiquetaPiso } from '@/lib/inventario';
 import { indexar, etiquetaAula, type FilaAula } from '@/lib/inventario-indice';
@@ -135,14 +136,9 @@ export function Contador({
   };
   return (
     <div role="group" aria-label={etiqueta} className="inline-flex items-center gap-1">
-      <button
-        type="button"
-        aria-label={`Una menos: ${etiqueta}`}
-        onClick={() => cambiar(-1)}
-        className="flex size-11 cursor-pointer items-center justify-center rounded-xl border border-zinc-300 bg-white outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800"
-      >
-        <Minus className="size-4" />
-      </button>
+      <Button variant="outline" size="icon" aria-label={`Una menos: ${etiqueta}`} onClick={() => cambiar(-1)}>
+        <Minus />
+      </Button>
       <Input
         inputMode="numeric"
         aria-label={etiqueta}
@@ -154,14 +150,9 @@ export function Contador({
         }}
         className="w-16 px-1 text-center font-semibold tabular-nums"
       />
-      <button
-        type="button"
-        aria-label={`Una más: ${etiqueta}`}
-        onClick={() => cambiar(1)}
-        className="flex size-11 cursor-pointer items-center justify-center rounded-xl border border-zinc-300 bg-white outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800"
-      >
-        <Plus className="size-4" />
-      </button>
+      <Button variant="outline" size="icon" aria-label={`Una más: ${etiqueta}`} onClick={() => cambiar(1)}>
+        <Plus />
+      </Button>
     </div>
   );
 }
