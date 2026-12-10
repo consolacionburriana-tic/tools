@@ -217,8 +217,8 @@ function Estrellas() {
         </motion.span>
       ))}
       <motion.span
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: [0, 1.3, 1], opacity: 1 }}
+        initial={{ scale: 0.5, opacity: 0 }}
+        animate={{ scale: [0.5, 1.3, 1], opacity: 1 }}
         transition={{ delay: 1.2, ...MUELLE }}
         className="text-5xl"
       >
@@ -364,7 +364,7 @@ function Trofeo() {
         ))}
       </motion.div>
       <motion.span
-        initial={{ scale: 0, y: 30, opacity: 0 }}
+        initial={{ scale: 0.5, y: 30, opacity: 0 }}
         animate={{ scale: 1, y: 0, opacity: 1 }}
         transition={{ delay: 0.15, ...MUELLE }}
         className="relative text-6xl"
@@ -422,7 +422,7 @@ function Onda() {
         />
       ))}
       <motion.span
-        initial={{ scale: 0, opacity: 0 }}
+        initial={{ scale: 0.5, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ ...MUELLE, delay: 0.1 }}
         className="text-5xl"
@@ -509,8 +509,8 @@ function Arcoiris() {
         ))}
       </div>
       <motion.span
-        initial={{ scale: 0, rotate: -30 }}
-        animate={{ scale: 1, rotate: 0 }}
+        initial={{ scale: 0.5, rotate: -30, opacity: 0 }}
+        animate={{ scale: 1, rotate: 0, opacity: 1 }}
         transition={{ delay: 0.5, ...MUELLE }}
         className="relative text-5xl"
       >
