@@ -611,7 +611,7 @@ export function BancoPanel({
 
           {/* ── Pestaña Alumnado ── */}
           {tab === 'alumnado' && (
-            <Tarjeta className="anim-up">
+            <Tarjeta>
               <div className="flex flex-wrap items-center gap-4 border-b border-zinc-100 px-4 py-2 text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
                 <span>
                   Lotes asignados: <strong className="text-zinc-800 tabular-nums dark:text-zinc-200">{lotesAsignados}/{enBanco}</strong>
@@ -732,7 +732,7 @@ export function BancoPanel({
 
           {/* ── Pestaña Libros ── */}
           {tab === 'libros' && (
-            <div className="anim-stagger grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               {puedeGestionarParticipantes && (
                 <details
                   className="rounded-2xl border border-dashed border-zinc-300 bg-white text-sm sm:col-span-2 dark:border-zinc-700 dark:bg-zinc-900"
