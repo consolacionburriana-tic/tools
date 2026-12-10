@@ -56,6 +56,7 @@ import { Rotulo } from '@/components/ui/rotulo';
 import { Selector } from '@/components/ui/selector';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
+import { Vacio } from '@/components/ui/vacio';
 import { SelectorEmoji } from '@/components/mihorario/selector-emoji';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
@@ -1080,6 +1081,7 @@ function DialogoArchivadas({
   onRecuperada: (t: Tarjeta) => void;
 }) {
   const [lista, setLista] = useState<Tarjeta[] | null>(null);
+  const [devolviendo, setDevolviendo] = useState<string | null>(null);
   useEffect(() => {
     api
       .archivadas(tableroId)
@@ -1088,6 +1090,7 @@ function DialogoArchivadas({
   }, [tableroId]);
 
   async function recuperar(t: Tarjeta) {
+    setDevolviendo(t.id);
     try {
       const r = await api.tarjeta(t.id, { accion: 'archivar', archivada: false });
       if (r.tarjeta) onRecuperada(r.tarjeta);
@@ -1095,6 +1098,8 @@ function DialogoArchivadas({
       haptic.success();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'No se ha podido');
+    } finally {
+      setDevolviendo(null);
     }
   }
 
@@ -1118,7 +1123,7 @@ function DialogoArchivadas({
         {lista === null ? (
           <Skeleton className="h-24 rounded-xl" />
         ) : lista.length === 0 ? (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">No hay nada archivado en este tablero.</p>
+          <Vacio className="py-8" icono={<Archive aria-hidden />} titulo="No hay nada archivado en este tablero" />
         ) : (
           <ul className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
             {lista.map((t) => (
@@ -1131,7 +1136,7 @@ function DialogoArchivadas({
                   </span>
                 </span>
                 <span className="flex flex-wrap items-center gap-2">
-                  <Button type="button" variant="outline" size="sm" onClick={() => recuperar(t)}>
+                  <Button type="button" variant="outline" size="sm" onClick={() => recuperar(t)} cargando={devolviendo === t.id}>
                     <ArchiveRestore aria-hidden /> Devolver
                   </Button>
                   <ConfirmarEnLinea
