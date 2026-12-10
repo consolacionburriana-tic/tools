@@ -6,7 +6,7 @@ import { CheckCircle2, ClipboardList, Search, XCircle } from 'lucide-react';
 import type { EntradaRegistro } from '@/lib/cuentas-server';
 import { Aviso } from '@/components/ui/aviso';
 import { Input } from '@/components/ui/input';
-import { SkeletonRows } from '@/components/ui/skeleton';
+import { Skeleton, SkeletonCard } from '@/components/ui/skeleton';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { Vacio } from '@/components/ui/vacio';
 import { fechaHora, pedir } from './comun';
@@ -49,8 +49,20 @@ export function Registro() {
   if (error) return <Aviso tono="error">No se ha podido leer el registro: {error}</Aviso>;
   if (!entradas) {
     return (
-      <div role="status" aria-label="Cargando el registro">
-        <SkeletonRows n={4} />
+      <div role="status" aria-label="Cargando el registro" className="space-y-3">
+        <Skeleton className="h-11 w-full max-w-md rounded-xl" />
+        <SkeletonCard className="space-y-4">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="flex items-start gap-3">
+              <Skeleton className="size-4 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-3 w-1/3" />
+              </div>
+              <Skeleton className="h-3 w-16 shrink-0" />
+            </div>
+          ))}
+        </SkeletonCard>
       </div>
     );
   }

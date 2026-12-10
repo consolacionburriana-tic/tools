@@ -15,6 +15,7 @@ import { Aviso } from '@/components/ui/aviso';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Etiqueta } from '@/components/ui/etiqueta';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tarjeta, TarjetaCabecera } from '@/components/ui/tarjeta';
 import { post } from './comun';
 
@@ -121,7 +122,19 @@ function DialogoGrupos({ coberturaId, onCerrar }: { coberturaId: string; onCerra
         </DialogHeader>
 
         {error && <Aviso tono="error">{error}</Aviso>}
-        {!datos && !error && <p className="text-sm text-zinc-500 dark:text-zinc-400">Leyendo los grupos de Google…</p>}
+        {!datos && !error && (
+          <div role="status" aria-label="Leyendo los grupos de Google" className="space-y-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex items-center gap-3">
+                <Skeleton className="size-5 shrink-0 rounded-md" />
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-3 w-2/3" />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
         {datos?.avisos.map((a) => (
           <Aviso key={a} tono="aviso">
             {a}
