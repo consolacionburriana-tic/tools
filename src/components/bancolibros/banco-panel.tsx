@@ -78,13 +78,15 @@ interface FilaLista {
 
 // Estado de conservación del libro, de mejor a peor: el color es el de los estados de la app
 // (azul nuevo, verde bien, ámbar regular, rojo mal) y el texto lo dice siempre.
-const ESTADOS: { valor: string; label: string; activo: string }[] = [
-  { valor: 'nuevo', label: 'Nuevo', activo: 'bg-blue-600 text-white' },
-  { valor: 'mb', label: 'MB', activo: 'bg-emerald-700 text-white' },
-  { valor: 'b', label: 'B', activo: 'bg-emerald-500 text-white dark:bg-emerald-600' },
-  { valor: 'r', label: 'R', activo: 'bg-amber-500 text-zinc-950' },
-  { valor: 'm', label: 'M', activo: 'bg-red-600 text-white' },
-  { valor: 'mojado', label: 'Moj', activo: 'bg-red-800 text-white' },
+// `label` es lo que cabe en el botón (las siglas de la ficha en papel); `nombre`, lo que se lee
+// con lector de pantalla y al dejar el ratón encima.
+const ESTADOS: { valor: string; label: string; nombre: string; activo: string }[] = [
+  { valor: 'nuevo', label: 'Nuevo', nombre: 'Nuevo', activo: 'bg-blue-600 text-white' },
+  { valor: 'mb', label: 'MB', nombre: 'Muy bien', activo: 'bg-emerald-700 text-white' },
+  { valor: 'b', label: 'B', nombre: 'Bien', activo: 'bg-emerald-500 text-white dark:bg-emerald-600' },
+  { valor: 'r', label: 'R', nombre: 'Regular', activo: 'bg-amber-500 text-zinc-950' },
+  { valor: 'm', label: 'M', nombre: 'Mal', activo: 'bg-red-600 text-white' },
+  { valor: 'mojado', label: 'Moj', nombre: 'Mojado', activo: 'bg-red-800 text-white' },
 ];
 
 /** Sí/no de una fila (entregado, borrado…): dice su estado con el texto y el tachado. */
@@ -717,8 +719,8 @@ export function BancoPanel({
                           {a.asignacionId && (
                             <span className="flex gap-1">
                               <Toggle activo={a.entregado} onTap={() => void toggleCheck(a, 'entregado')} label="Entregado" />
-                              <Toggle activo={a.docInicio} onTap={() => void toggleCheck(a, 'docInicio')} label="Doc ini" />
-                              <Toggle activo={a.docFin} onTap={() => void toggleCheck(a, 'docFin')} label="Doc fin" />
+                              <Toggle activo={a.docInicio} onTap={() => void toggleCheck(a, 'docInicio')} label="Doc. inicio" />
+                              <Toggle activo={a.docFin} onTap={() => void toggleCheck(a, 'docFin')} label="Doc. fin" />
                             </span>
                           )}
                         </>
@@ -904,6 +906,8 @@ export function BancoPanel({
                             key={e.valor}
                             type="button"
                             aria-pressed={f.estado === e.valor}
+                            aria-label={e.label === e.nombre ? undefined : `${e.label}: ${e.nombre}`}
+                            title={e.nombre}
                             onClick={() => void setRegistro(f, { estado: f.estado === e.valor ? null : e.valor })}
                             className={cn(
                               'h-10 min-w-10 rounded-xl px-2 text-xs font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
