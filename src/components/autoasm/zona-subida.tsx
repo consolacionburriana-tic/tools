@@ -64,7 +64,7 @@ export function ZonaSubida({
         o los CSV sueltos: se leen en el navegador, no se suben a ningún sitio
       </p>
       <Button variant="outline" className="mt-3" disabled={ocupado} cargando={leyendo} onClick={() => input.current?.click()}>
-        {leyendo ? 'Leyendo…' : 'Elegir ficheros'}
+        Elegir ficheros
       </Button>
     </div>
   );
