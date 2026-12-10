@@ -200,7 +200,7 @@ export function Grupos({
           accion={
             <div className="relative w-full sm:w-60">
               <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar grupo" aria-label="Buscar grupo" className="pl-9" />
+              <Input buscar value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar grupo" aria-label="Buscar grupo" className="pl-9" />
             </div>
           }
         />
@@ -354,7 +354,7 @@ function VerCambios({
             ))}
           </Aviso>
         )}
-        <div className="grid max-h-[50vh] gap-3 overflow-y-auto sm:grid-cols-2">
+        <div className="grid max-h-[50dvh] gap-3 overflow-y-auto overscroll-contain sm:grid-cols-2">
           <ListaCambio
             titulo={`Entran (${plan.anadir.length})`}
             tono="entra"
@@ -664,7 +664,10 @@ function EditorReglas({
                 id="grupo-extra"
                 value={extraTexto}
                 onChange={(e) => setExtraTexto(e.target.value)}
-                className="font-mono text-sm sm:text-sm"
+                className="font-mono sm:text-sm"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 placeholder="externo@gmail.com"
               />
             </Campo>
@@ -673,7 +676,10 @@ function EditorReglas({
                 id="grupo-excluidos"
                 value={excluidosTexto}
                 onChange={(e) => setExcluidosTexto(e.target.value)}
-                className="font-mono text-sm sm:text-sm"
+                className="font-mono sm:text-sm"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
               />
             </Campo>
           </div>

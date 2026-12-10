@@ -438,7 +438,7 @@ function CampoRuta({
           onClick={onElegir}
           className={cn(
             claseCampo,
-            'min-w-0 flex-1 truncate text-left font-mono text-sm sm:text-sm disabled:opacity-100',
+            'min-w-0 flex-1 truncate text-left font-mono sm:text-sm disabled:opacity-100',
             propuesta && 'border-dashed',
             puede && 'cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-900',
           )}
@@ -476,6 +476,7 @@ function Meses({
         <Input
           id={id}
           type="number"
+          inputMode="numeric"
           min={0}
           max={36}
           value={valor}

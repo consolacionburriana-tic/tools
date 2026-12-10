@@ -129,7 +129,7 @@ function DialogoGrupos({ coberturaId, onCerrar }: { coberturaId: string; onCerra
         ))}
 
         {datos && datos.grupos.length > 0 && (
-          <div className="max-h-[50vh] overflow-y-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+          <div className="max-h-[50dvh] overflow-y-auto overscroll-contain rounded-xl border border-zinc-200 dark:border-zinc-800">
             <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
               {datos.grupos.map((g) => {
                 const r = resultados?.find((x) => x.grupo === g.email);
