@@ -15,7 +15,7 @@ arrancada con sesión ni datos para medir con el script.
 - [x] Sustituciones (gestión, `/sustituciones` y Mis sustituciones)
 - [x] Mi horario y Horarios (móvil, animaciones y criterio: sin cambios que hacer)
 - [x] Puntualidad (gestión y pública)
-- [ ] Tareas y Tableros
+- [x] Tareas y Tableros
 - [x] Registro ABC (gestión y `/registro-abc`)
 - [x] Evaluaciones (gestión y encuesta)
 - [x] Salidas (gestión y familias)
