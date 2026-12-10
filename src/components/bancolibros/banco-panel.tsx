@@ -676,8 +676,10 @@ export function BancoPanel({
                         <>
                           <span className="flex items-center gap-1">
                             <Input
-                              type="number"
-                              min={1}
+                              inputMode="numeric"
+                              pattern="[0-9]*"
+                              enterKeyHint="done"
+                              autoComplete="off"
                               value={a.lote ?? ''}
                               placeholder="lote"
                               aria-label={`Lote de ${a.nombre}`}
@@ -685,15 +687,17 @@ export function BancoPanel({
                                 if (!loteAlEnfocar.current.has(a.eduStudentId)) loteAlEnfocar.current.set(a.eduStudentId, a.lote);
                               }}
                               onChange={(e) => {
-                                const v = e.target.value;
+                                const v = e.target.value.replace(/\D/g, '');
                                 setAlumnado((prev) => prev!.map((x) => (x.eduStudentId === a.eduStudentId ? { ...x, lote: v ? Number(v) : null } : x)));
                               }}
                               onBlur={(e) => {
-                                const v = e.target.value ? Number(e.target.value) : null;
+                                const limpio = e.target.value.replace(/\D/g, '');
+                                const v = limpio ? Number(limpio) : null;
                                 const antes = loteAlEnfocar.current.get(a.eduStudentId) ?? a.lote;
                                 loteAlEnfocar.current.delete(a.eduStudentId);
                                 if (v !== antes) void ponerLote(a, v);
                               }}
+                              onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
                               className="h-10 w-20 px-2 text-center tabular-nums"
                             />
                             {!a.lote && (
@@ -777,6 +781,7 @@ export function BancoPanel({
                         onChange={(e) => setNuevoManual((s) => ({ ...s, asignatura: e.target.value }))}
                         placeholder="Asignatura (opcional)"
                         aria-label="Asignatura (opcional)"
+                        enterKeyHint="next"
                         className="w-44"
                       />
                       <Input
@@ -784,6 +789,7 @@ export function BancoPanel({
                         onChange={(e) => setNuevoManual((s) => ({ ...s, nombre: e.target.value }))}
                         placeholder="Nombre del libro"
                         aria-label="Nombre del libro"
+                        enterKeyHint="done"
                         className="w-auto min-w-40 flex-1"
                       />
                       <Button
@@ -930,6 +936,7 @@ export function BancoPanel({
                         defaultValue={f.notas ?? ''}
                         placeholder="Nota (ej. «le faltan las páginas 12-14»)"
                         aria-label={`Nota de ${f.alumno}`}
+                        enterKeyHint="done"
                         onBlur={(e) => {
                           const v = e.target.value.trim() || null;
                           if (v !== f.notas) void setRegistro(f, { notas: v });
