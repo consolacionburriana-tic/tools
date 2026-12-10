@@ -179,6 +179,7 @@ export function RolesGrid({
       <div className="relative">
         <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
         <Input
+          buscar
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           placeholder="Buscar por nombre o correo…"
@@ -421,6 +422,11 @@ export function RolesGrid({
           placeholder={`añadir-correo@${COLEGIO.dominio}`}
           aria-label="Añadir un correo"
           type="email"
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="done"
         />
         <Button type="submit" variant="outline">
           <Plus aria-hidden /> Añadir

@@ -87,7 +87,7 @@ export function GruposPanel({
           void crear();
         }}
       >
-        <Input value={nuevo} onChange={(e) => setNuevo(e.target.value)} placeholder="Nombre del grupo nuevo" aria-label="Nombre del grupo nuevo" maxLength={60} />
+        <Input value={nuevo} onChange={(e) => setNuevo(e.target.value)} placeholder="Nombre del grupo nuevo" aria-label="Nombre del grupo nuevo" maxLength={60} enterKeyHint="done" />
         <Button type="submit" variant="outline" disabled={creando || !nuevo.trim()}>
           {creando ? <Loader2 aria-hidden className="animate-spin" /> : <Plus aria-hidden />} Crear grupo
         </Button>
@@ -262,6 +262,7 @@ function GrupoTarjeta({ grupo, setGrupos, personas }: { grupo: GrupoVista; setGr
           <div className="relative">
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <Input
+              buscar
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Añadir a alguien: busca por nombre o correo…"
