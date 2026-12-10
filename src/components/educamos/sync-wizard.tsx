@@ -18,6 +18,8 @@ import { haptic } from '@/lib/haptics';
 import { plural } from '@/lib/texto';
 import { FileDropzone } from '@/components/educamos/file-dropzone';
 import { Button } from '@/components/ui/button';
+import { Aviso } from '@/components/ui/aviso';
+import { Estado } from '@/components/ui/estado';
 import { Segmentado } from '@/components/ui/segmentado';
 
 // Tipos espejo (subset) del SyncPlan que devuelve /api/educamos/admin/sync/preview
@@ -272,9 +274,7 @@ export function SyncWizard() {
               {plural(preview.totalFilas, 'fila', 'filas')} ({preview.formato}) · cursos: {plan.cursosEnFichero.join(', ') || '—'}
             </span>
             {plan.pareceParcial && (
-              <span className="rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
-                fichero parcial: solo se compara con esos cursos
-              </span>
+              <Estado tono="aviso">Fichero parcial: solo se compara con esos cursos</Estado>
             )}
             {preview.cabecerasDescartadas.length > 0 && (
               <span className="rounded-full bg-zinc-100 px-2 py-0.5 dark:bg-zinc-800">
@@ -284,16 +284,13 @@ export function SyncWizard() {
           </div>
 
           {plan.warnings.length > 0 && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
-              <p className="mb-1 flex items-center gap-1.5 font-medium">
-                <TriangleAlert className="h-4 w-4" /> Avisos del fichero
-              </p>
+            <Aviso tono="aviso" titulo="Avisos del fichero">
               <ul className="list-inside list-disc space-y-0.5 wrap-anywhere">
                 {plan.warnings.map((w, i) => (
                   <li key={i}>{w}</li>
                 ))}
               </ul>
-            </div>
+            </Aviso>
           )}
 
           <Cubo
@@ -356,13 +353,13 @@ export function SyncWizard() {
                             <span className="line-through opacity-60">{d.actual ?? '—'}</span> → <span>{d.nuevo ?? '—'}</span>
                           </>
                         )}
-                        {d.gordo && <TriangleAlert className="ml-1 inline h-3.5 w-3.5" />}
+                        {d.gordo && <TriangleAlert className="ml-1 inline h-3.5 w-3.5" aria-label="Cambio gordo" />}
                       </li>
                     ))}
                   </ul>
                   {c.tieneGordos && (
                     <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm dark:border-red-500/30 dark:bg-red-500/10">
-                      <span className="font-medium text-red-800 dark:text-red-200">¿Probable mismatch! ¿Qué mantengo?</span>
+                      <span className="font-medium text-red-800 dark:text-red-200">¡Probable mismatch! ¿Qué mantengo?</span>
                       {(['bbdd', 'excel'] as const).map((v) => (
                         <label key={v} className="flex min-h-10 cursor-pointer items-center gap-2 text-red-900 dark:text-red-100">
                           <input
@@ -415,7 +412,7 @@ export function SyncWizard() {
                       {d.curso}
                       {d.letra && d.letra !== 'PDC' ? ` ${d.letra}` : ''}
                     </span>
-                    {d.codigo && <code className="text-xs text-zinc-400">{d.codigo}</code>}
+                    {d.codigo && <code className="text-xs text-zinc-500 dark:text-zinc-400">{d.codigo}</code>}
                   </label>
                 </li>
               ))}
