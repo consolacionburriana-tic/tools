@@ -206,7 +206,7 @@ export function RolesGrid({
                   <p className="text-xs wrap-anywhere text-zinc-500">
                     {f.email}
                     {susGrupos.length > 0 && (
-                      <span className="text-indigo-700 dark:text-indigo-300"> · {susGrupos.join(', ')}</span>
+                      <span className="font-medium text-zinc-600 dark:text-zinc-300"> · {susGrupos.join(', ')}</span>
                     )}
                   </p>
                 </div>
@@ -292,16 +292,17 @@ export function RolesGrid({
                         </span>
                       )}
                       {f.email !== miEmail && (
-                        <button
-                          type="button"
+                        <Button
+                          variant="secondary"
+                          size="icon-sm"
+                          className="ml-0.5 rounded-full text-zinc-500 hover:bg-red-100 hover:text-red-700 dark:text-zinc-400 dark:hover:bg-red-500/15 dark:hover:text-red-300"
                           disabled={guardando === f.email}
                           onClick={() => void bloquear(f)}
                           title="Quitar el acceso a esta persona"
                           aria-label="Quitar el acceso a esta persona"
-                          className="ml-0.5 inline-flex size-10 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 outline-none hover:bg-red-100 hover:text-red-600 focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-red-500/15 dark:hover:text-red-300"
                         >
-                          <Ban aria-hidden className="h-4 w-4" />
-                        </button>
+                          <Ban aria-hidden />
+                        </Button>
                       )}
                     </>
                   )}
@@ -360,12 +361,12 @@ export function RolesGrid({
                           className={`inline-flex h-10 items-center gap-1 rounded-lg px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40 ${
                             activo
                               ? origen === 'extra'
-                                ? 'bg-emerald-600 text-white'
+                                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
                                 : origen === 'grupo'
-                                  ? 'bg-indigo-600 text-white'
+                                  ? 'bg-blue-100 text-blue-800 ring-1 ring-inset ring-blue-300 dark:bg-blue-500/15 dark:text-blue-200 dark:ring-blue-700'
                                   : 'bg-blue-600 text-white'
                               : origen === 'bloqueado'
-                                ? 'bg-rose-50 text-rose-600 line-through dark:bg-rose-500/10 dark:text-rose-300'
+                                ? 'bg-red-50 text-red-700 line-through dark:bg-red-500/10 dark:text-red-300'
                                 : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400'
                           }`}
                         >
@@ -380,13 +381,13 @@ export function RolesGrid({
                       <span aria-hidden className="inline-block h-2 w-2 rounded-sm bg-blue-600" /> del rol
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <span aria-hidden className="inline-block h-2 w-2 rounded-sm bg-indigo-600" /> de un grupo
+                      <span aria-hidden className="inline-block h-2 w-2 rounded-sm bg-blue-100 ring-1 ring-blue-300 dark:bg-blue-500/15 dark:ring-blue-700" /> de un grupo
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <span aria-hidden className="inline-block h-2 w-2 rounded-sm bg-emerald-600" /> dado a mano
+                      <span aria-hidden className="inline-block h-2 w-2 rounded-sm bg-zinc-900 dark:bg-zinc-100" /> dado a mano
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <span aria-hidden className="inline-block h-2 w-2 rounded-sm bg-rose-400" /> quitado a mano
+                      <span aria-hidden className="inline-block h-2 w-2 rounded-sm bg-red-400" /> quitado a mano
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <ShieldAlert aria-hidden className="h-3 w-3" /> con cuidado

@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
 import { MODULE_LABELS, MODULOS_DE_GRUPO, MODULOS_SENSIBLES, moduloDesactivado, type Module } from '@/lib/permissions';
 import { Button } from '@/components/ui/button';
+import { Filtro, Filtros } from '@/components/ui/filtro';
 import { Input } from '@/components/ui/input';
 import { ConfirmarEnLinea } from '@/components/ui/confirmar';
 import { Tarjeta, TarjetaCabecera } from '@/components/ui/tarjeta';
@@ -205,28 +206,19 @@ function GrupoTarjeta({ grupo, setGrupos, personas }: { grupo: GrupoVista; setGr
       <div className="space-y-4 px-4 py-3">
         <div>
           <h3 className="mb-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">Módulos que da</h3>
-          <div className="flex flex-wrap gap-1.5">
-            {visibles.map((m) => {
-              const activo = grupo.modulos.includes(m);
-              return (
-                <button
-                  key={m}
-                  type="button"
-                  disabled={guardando}
-                  onClick={() => void alternarModulo(m)}
-                  aria-pressed={activo}
-                  className={`inline-flex h-10 items-center gap-1 rounded-lg px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60 ${
-                    activo
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700'
-                  }`}
-                >
-                  {MODULOS_SENSIBLES.includes(m) && <ShieldAlert aria-label="Con cuidado" className="h-3.5 w-3.5" />}
-                  {MODULE_LABELS[m]}
-                </button>
-              );
-            })}
-          </div>
+          <Filtros etiqueta="Módulos que da" className="gap-1.5">
+            {visibles.map((m) => (
+              <Filtro
+                key={m}
+                activo={grupo.modulos.includes(m)}
+                disabled={guardando}
+                onClick={() => void alternarModulo(m)}
+                icono={MODULOS_SENSIBLES.includes(m) ? <ShieldAlert aria-label="Con cuidado" /> : undefined}
+              >
+                {MODULE_LABELS[m]}
+              </Filtro>
+            ))}
+          </Filtros>
         </div>
 
         <div>
