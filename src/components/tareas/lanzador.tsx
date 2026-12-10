@@ -104,9 +104,10 @@ export function LanzadorTareas({
           <motion.button
             key="boton"
             type="button"
-            initial={{ opacity: 0, scale: 0.8 }}
+            initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
             onClick={() => {
               haptic.tap();
               setAbierto(true);

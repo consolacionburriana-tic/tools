@@ -39,8 +39,9 @@ export function Gracias({ tipo, onFin }: { tipo: 'fallo' | 'modulo'; onFin: () =
             />
           ))}
         <motion.span
-          initial={quieto ? false : { scale: 0, rotate: -25 }}
-          animate={quieto ? undefined : { scale: [0, 1.25, 1, 1.12, 1], rotate: 0 }}
+          // Desde 0.5 y transparente, no desde la nada: un corazón que aparece de un punto se ve falso
+          initial={quieto ? false : { scale: 0.5, opacity: 0, rotate: -25 }}
+          animate={quieto ? undefined : { scale: [0.5, 1.25, 1, 1.12, 1], opacity: 1, rotate: 0 }}
           transition={{ duration: 1.1, ease: 'easeOut', times: [0, 0.35, 0.55, 0.8, 1] }}
           className="flex size-16 items-center justify-center rounded-full bg-pink-50 text-pink-600 dark:bg-pink-500/15 dark:text-pink-300"
         >

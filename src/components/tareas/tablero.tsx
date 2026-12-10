@@ -394,7 +394,7 @@ function TarjetaModulo({
 
       {total > 0 && (
         <div className="mx-4 h-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-          <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${(hechos / total) * 100}%` }} />
+          <div className="h-full rounded-full bg-emerald-500 transition-[width] duration-300 ease-fuerte" style={{ width: `${(hechos / total) * 100}%` }} />
         </div>
       )}
 
