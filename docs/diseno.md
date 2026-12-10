@@ -22,7 +22,7 @@ chips (`BOTON_PRIMARIO`, `ESTILO_CAMPO`…): usa estas.
 | Un campo, un texto largo, un desplegable | `Input` (`buscar` en las cajas de búsqueda: teclado «Buscar», sin autocorrección), `Textarea`, `Selector`, y `Campo` para etiqueta y ayuda | `ui/input`, `ui/textarea`, `ui/selector`, `ui/campo` |
 | Cambiar de vista en una pantalla, o elegir entre 2-4 valores cortos (Sí / No) | `Segmentado` (`cuenta` al lado; con `aviso`, pastilla ámbar de pendientes; si no cabe, la pista se desliza y lleva la elegida a la vista: no escondas etiquetas para que quepa) | `ui/segmentado` |
 | Las secciones del módulo (cada una, una ruta) | `secciones` de `PaginaModulo` | `ui/cabecera-modulo` |
-| Filtrar una lista, o marcar varias de una lista corta (a quién avisar) | `Filtros` + `Filtro` | `ui/filtro` |
+| Filtrar una lista, o marcar varias de una lista corta (a quién avisar) | `Filtros` + `Filtro` (con `href` en vez de `onClick` si el filtro vive en la URL: es un enlace y marca el activo con `aria-current`) | `ui/filtro` |
 | El estado de algo (hecho, falta, error) | `Estado` | `ui/estado` |
 | Una clase, un código, una ruta | `Etiqueta` (si es texto plano y no cabe, lleva el texto entero de `title` sola) | `ui/etiqueta` |
 | Agrupar en una caja | `Tarjeta`, `TarjetaCabecera`, `TarjetaCuerpo` | `ui/tarjeta` |

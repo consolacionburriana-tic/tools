@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 
@@ -36,9 +37,14 @@ const ACTIVO = {
   verde: 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-400 dark:bg-emerald-400 dark:text-emerald-950',
 } as const;
 
+/**
+ * Una pastilla de filtro. Con `onClick` es un botón (`aria-pressed`); con `href`, un enlace,
+ * para cuando el filtro vive en la URL (`?etapa=EP`): dice cuál es el activo con `aria-current`.
+ */
 export function Filtro({
   activo,
   onClick,
+  href,
   cuenta,
   icono,
   tono,
@@ -48,7 +54,6 @@ export function Filtro({
   children,
 }: {
   activo: boolean;
-  onClick: () => void;
   cuenta?: number;
   icono?: React.ReactNode;
   /** Un punto de estado delante (pendientes en ámbar, hechos en verde) para leer la fila de un vistazo. */
@@ -57,7 +62,28 @@ export function Filtro({
   disabled?: boolean;
   className?: string;
   children: React.ReactNode;
-}) {
+} & ({ onClick: () => void; href?: never } | { href: string; onClick?: never })) {
+  const clases = cn(
+    'inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
+    activo
+      ? ACTIVO[acento]
+      : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800',
+    className,
+  );
+  const contenido = (
+    <>
+      {tono && <span aria-hidden className={cn('size-2 shrink-0 rounded-full', PUNTO[tono])} />}
+      {icono}
+      {children}
+      {cuenta !== undefined && <span className="font-mono text-xs tabular-nums opacity-70">{cuenta}</span>}
+    </>
+  );
+  if (href !== undefined)
+    return (
+      <Link href={href} aria-current={activo ? 'true' : undefined} onClick={() => haptic.tap()} className={clases}>
+        {contenido}
+      </Link>
+    );
   return (
     <button
       type="button"
@@ -65,20 +91,11 @@ export function Filtro({
       disabled={disabled}
       onClick={() => {
         haptic.tap();
-        onClick();
+        onClick?.();
       }}
-      className={cn(
-        'inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
-        activo
-          ? ACTIVO[acento]
-          : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800',
-        className,
-      )}
+      className={clases}
     >
-      {tono && <span aria-hidden className={cn('size-2 shrink-0 rounded-full', PUNTO[tono])} />}
-      {icono}
-      {children}
-      {cuenta !== undefined && <span className="font-mono text-xs tabular-nums opacity-70">{cuenta}</span>}
+      {contenido}
     </button>
   );
 }
