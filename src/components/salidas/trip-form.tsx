@@ -228,7 +228,7 @@ export function TripForm({ clases, profes, inicial }: TripFormProps) {
   return (
     <Tarjeta className="max-w-2xl space-y-5 p-4 sm:p-5">
       <Campo etiqueta="Nombre" id="salida-nombre">
-        <Input id="salida-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Excursión al Oceanogràfic" />
+        <Input id="salida-nombre" autoCapitalize="sentences" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Excursión al Oceanogràfic" />
       </Campo>
       <Campo etiqueta="Descripción" id="salida-descripcion" opcional ayuda="La ven las familias al entregar el justificante.">
         <Textarea
@@ -247,6 +247,7 @@ export function TripForm({ clases, profes, inicial }: TripFormProps) {
           <Input
             id="salida-importe"
             inputMode="decimal"
+            enterKeyHint="done"
             value={importe}
             onChange={(e) => setImporte(e.target.value)}
             placeholder="12,50"

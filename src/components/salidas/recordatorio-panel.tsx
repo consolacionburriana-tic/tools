@@ -117,6 +117,8 @@ export function RecordatorioPanel({ tripId, nombre, fecha, importe, tipoPago, pe
           <div className="flex flex-wrap items-center gap-2">
             <Input
               type="email"
+              autoComplete="email"
+              enterKeyHint="send"
               aria-label="Correo para la prueba"
               value={testEmail}
               onChange={(e) => setTestEmail(e.target.value)}

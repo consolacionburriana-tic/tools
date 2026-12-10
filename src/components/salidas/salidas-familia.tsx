@@ -338,6 +338,10 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                     onChange={(e) => setIdentificador(e.target.value)}
                     placeholder="12345678A"
                     autoComplete="off"
+                    autoCapitalize="characters"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="done"
                     className="h-12 tracking-wide"
                   />
                 </Campo>
@@ -394,6 +398,9 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                           value={nombreManual}
                           onChange={(e) => setNombreManual(e.target.value)}
                           placeholder="Nombre y apellidos del alumno/a"
+                          autoComplete="off"
+                          autoCapitalize="words"
+                          enterKeyHint="done"
                           className="mt-3"
                         />
                         <Button type="button" className="mt-3 w-full" onClick={() => void continuarManual()}>
@@ -569,6 +576,10 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
                 <Input
                   id="salidas-email"
                   type="email"
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  enterKeyHint="done"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="tucorreo@ejemplo.com"
@@ -592,7 +603,7 @@ export function SalidasFamilia({ tokenAcceso = null }: { tokenAcceso?: string | 
 
         {paso === 'hecho' && hijo && trip && (
           <motion.div key="hecho" {...stepAnim}>
-            <div className={cn(claseTarjeta, 'flex flex-col items-center p-10 text-center')}>
+            <div className={cn(claseTarjeta, 'flex flex-col items-center px-5 py-10 text-center sm:p-10')}>
               <motion.div initial={{ scale: 0, rotate: -12 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 18 }}>
                 <CheckCircle2 aria-hidden className="h-16 w-16 text-emerald-500" />
               </motion.div>
