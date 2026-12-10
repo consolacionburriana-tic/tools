@@ -148,7 +148,7 @@ export function PanelCompartidas({
               }}
             >
               <Campo etiqueta="Identificador" id="comp-prefijo">
-                <Input id="comp-prefijo" name="prefijo" required defaultValue="aluprimaria" autoCapitalize="none" />
+                <Input id="comp-prefijo" name="prefijo" required defaultValue="aluprimaria" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
               </Campo>
               <Campo etiqueta="Nombre visible" id="comp-nombre">
                 <Input id="comp-nombre" name="nombre" required defaultValue="Alu Primaria" />
@@ -162,7 +162,7 @@ export function PanelCompartidas({
                 </datalist>
               </Campo>
               <Campo etiqueta="Cuántas" id="comp-cuantas">
-                <Input id="comp-cuantas" name="cuantas" type="number" min={1} max={60} defaultValue={5} />
+                <Input id="comp-cuantas" name="cuantas" type="number" inputMode="numeric" min={1} max={60} defaultValue={5} />
               </Campo>
               <div className="flex flex-wrap gap-2 sm:col-span-4">
                 <Button type="submit">Crear cuentas</Button>

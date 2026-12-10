@@ -251,6 +251,10 @@ export function ExploradorAsm({
                   setPagina(0);
                 }}
                 placeholder={`Buscar en ${espec.fichero}… (nombre, id, correo)`}
+                enterKeyHint="search"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 aria-label={`Buscar en ${espec.fichero}`}
                 className="pr-12 pl-9"
               />

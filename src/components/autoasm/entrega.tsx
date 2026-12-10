@@ -407,19 +407,19 @@ function FormularioFtp({
               </Selector>
             </Campo>
             <Campo etiqueta="Servidor" id="ftp-host">
-              <Input id="ftp-host" name="host" required defaultValue={config?.host ?? ''} placeholder="ftp.escuela.com" />
+              <Input id="ftp-host" name="host" required defaultValue={config?.host ?? ''} placeholder="ftp.escuela.com" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
             </Campo>
             <Campo etiqueta="Puerto" id="ftp-puerto" ayuda="Vacío = el de siempre.">
-              <Input id="ftp-puerto" name="puerto" type="number" min={1} max={65535} defaultValue={config?.puerto ?? ''} />
+              <Input id="ftp-puerto" name="puerto" type="number" inputMode="numeric" min={1} max={65535} defaultValue={config?.puerto ?? ''} />
             </Campo>
             <Campo etiqueta="Usuario" id="ftp-usuario">
-              <Input id="ftp-usuario" name="usuario" required defaultValue={config?.usuario ?? ''} autoCapitalize="none" />
+              <Input id="ftp-usuario" name="usuario" required defaultValue={config?.usuario ?? ''} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" />
             </Campo>
             <Campo etiqueta="Contraseña" id="ftp-password" ayuda={config ? 'Vacía = no la cambies.' : undefined}>
               <Input id="ftp-password" name="password" type="password" autoComplete="new-password" required={!config} />
             </Campo>
             <Campo etiqueta="Carpeta remota" id="ftp-ruta">
-              <Input id="ftp-ruta" name="ruta" defaultValue={config?.ruta ?? '/'} />
+              <Input id="ftp-ruta" name="ruta" defaultValue={config?.ruta ?? '/'} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
             </Campo>
           </div>
           <p className="flex items-start gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
