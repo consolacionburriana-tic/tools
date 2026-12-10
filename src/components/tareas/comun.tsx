@@ -58,7 +58,10 @@ export function EstadoBadge({ estado }: { estado: EstadoTarea }) {
   );
 }
 
-/** Un `<select>` nativo con pinta de pastilla: en iPad abre la rueda del sistema, que es lo cómodo. */
+/**
+ * Un `<select>` nativo con pinta de pastilla: en iPad abre la rueda del sistema, que es lo cómodo.
+ * Ancho fijo (cabe «Descartado»): al cambiar de estado, lo que hay al lado no se mueve.
+ */
 export function EstadoSelect({
   estado,
   onChange,
@@ -74,7 +77,7 @@ export function EstadoSelect({
       onChange={(e) => onChange(e.target.value as EstadoTarea)}
       aria-label="Estado"
       className={cn(
-        'field-sizing-content h-10 cursor-pointer appearance-none rounded-full border-0 px-3 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+        'h-10 w-28 shrink-0 cursor-pointer appearance-none rounded-full border-0 px-3 text-center text-xs [text-align-last:center] font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
         TONO_ESTADO[TONO_TAREA[estado]],
         className,
       )}
