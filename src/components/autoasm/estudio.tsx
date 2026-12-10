@@ -4,7 +4,8 @@
 // revisión → ZIP. Los cuatro pasos en una pantalla, porque esto se hace una vez al año
 // (y en septiembre, con prisa).
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { CONFIGURACION } from '@/lib/configuracion';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
@@ -69,7 +70,7 @@ import { leerFicherosAsm } from '@/components/autoasm/leer-ficheros';
 import { PanelCompartidas } from '@/components/autoasm/compartidas';
 import { PanelEntrega } from '@/components/autoasm/entrega';
 
-export function EstudioAsm() {
+export function EstudioAsm({ estadoInicial }: { estadoInicial: EstadoApi | null }) {
   const { proyecto, cargando, guardar } = useProyecto();
   const [trabajando, setTrabajando] = useState<string | null>(null);
   const [sync, setSync] = useState<OpcionesSync>(OPCIONES_SYNC_POR_DEFECTO);
@@ -78,19 +79,9 @@ export function EstudioAsm() {
   // es el que se usará al crearlo.
   const [alcanceLocal, setAlcanceLocal] = useState<string | null>(OPCIONES_POR_DEFECTO.desdeCurso);
   const [horario, setHorario] = useState<ResultadoHorario | null>(null);
-  const [estado, setEstado] = useState<EstadoApi | null>(null);
+  const estado = estadoInicial;
   const { confirmar, dialogo } = useConfirmar();
 
-  // En qué punto está el curso: si ya se subió algo a ASM y qué alumnado ha entrado
-  // después. Es lo que hace que el módulo avise en vez de esperar a que alguien se acuerde.
-  useEffect(() => {
-    let vivo = true;
-    fetch('/api/autoasm/admin/estado')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((datos) => { if (vivo && datos) setEstado(datos as EstadoApi); })
-      .catch(() => {});
-    return () => { vivo = false; };
-  }, []);
   const desdeCurso = proyecto ? proyecto.opciones.desdeCurso : alcanceLocal;
 
   const incidencias = useMemo(() => (proyecto ? validarProyecto(proyecto.archivos) : []), [proyecto]);
@@ -477,7 +468,7 @@ function Resumen({ proyecto, errores, avisos, listo }: { proyecto: ProyectoAsm |
   );
 }
 
-interface EstadoApi {
+export interface EstadoApi {
   ultimaSubida: { createdAt: string; modo: string; desdeCurso: string | null } | null;
   ultimaEntrega: { createdAt: string; modo: string } | null;
   alumnosSinPasar: { nombre: string; grupo: string; alta: string }[];
@@ -498,7 +489,7 @@ function AvisoEstado({ estado }: { estado: EstadoApi }) {
     return (
       <Aviso tono="ok">
         Al día: la última entrega se subió el{' '}
-        {new Date(estado.ultimaSubida.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}
+        {new Date(estado.ultimaSubida.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: CONFIGURACION.calendario.zonaHoraria })}
         {estado.ultimaSubida.modo === 'ftp' ? ' por FTP' : ' a mano'}, y desde entonces no ha entrado alumnado nuevo.
       </Aviso>
     );
@@ -519,7 +510,7 @@ function AvisoEstado({ estado }: { estado: EstadoApi }) {
           <p>
             Se dieron de alta en la BBDD central después de la última subida
             {estado.ultimaSubida &&
-              ` (${new Date(estado.ultimaSubida.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })})`}
+              ` (${new Date(estado.ultimaSubida.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: CONFIGURACION.calendario.zonaHoraria })})`}
             , así que hoy no tienen cuenta en el iPad. Trae del centro y vuelve a entregar.
           </p>
           <ul className="mt-2 flex flex-wrap gap-1.5">
