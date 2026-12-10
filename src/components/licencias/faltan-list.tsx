@@ -5,6 +5,9 @@ import { ArrowDown, ArrowUp, ArrowUpDown, CheckCircle2, Download, Undo2 } from '
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
 import { Button } from '@/components/ui/button';
+import { Casilla, CasillaFila } from '@/components/ui/casilla';
+import { Vacio } from '@/components/ui/vacio';
+import { plural } from '@/lib/texto';
 import { useConfirmar } from '@/components/ui/confirmar';
 import { Copiable } from '@/components/ui/copiable';
 import { Filtro, Filtros } from '@/components/ui/filtro';
@@ -103,6 +106,7 @@ export function FaltanList({ data }: { data: MissingStudent[] }) {
   const pendientesCount = students.filter((s) => !s.manualCompletedAt).length;
   const seleccionados = filtered.filter((s) => sel.has(s.id));
   const todosSeleccionados = filtered.length > 0 && seleccionados.length === filtered.length;
+  const algunosSeleccionados = seleccionados.length > 0 && !todosSeleccionados;
 
   function ordenarPor(col: Columna) {
     setOrden((o) => ({ col, desc: o.col === col ? !o.desc : false }));
@@ -167,8 +171,8 @@ export function FaltanList({ data }: { data: MissingStudent[] }) {
     if (
       completar &&
       !(await confirmar({
-        titulo: `¿Marcar ${ids.length} alumno${ids.length === 1 ? '' : 's'} como que NO va${ids.length === 1 ? '' : 'n'} a hacer el pedido?`,
-        descripcion: `Dejará${ids.length === 1 ? '' : 'n'} de contar como pendiente${ids.length === 1 ? '' : 's'}.`,
+        titulo: `¿Marcar ${plural(ids.length, 'alumno', 'alumnos')} como que NO ${ids.length === 1 ? 'va' : 'van'} a hacer el pedido?`,
+        descripcion: ids.length === 1 ? 'Dejará de contar como pendiente.' : 'Dejarán de contar como pendientes.',
         boton: `Marcar ${ids.length} sin pedido`,
         peligro: false,
       }))
@@ -191,8 +195,8 @@ export function FaltanList({ data }: { data: MissingStudent[] }) {
       haptic.success();
       toast.success(
         completar
-          ? `${ids.length} ${ids.length === 1 ? 'marcado como que no hará pedido' : 'marcados como que no harán pedido'}`
-          : `${ids.length} ${ids.length === 1 ? 'vuelve a contar como pendiente' : 'vuelven a contar como pendientes'}`,
+          ? plural(ids.length, 'marcado como que no hará pedido', 'marcados como que no harán pedido')
+          : plural(ids.length, 'vuelve a contar como pendiente', 'vuelven a contar como pendientes'),
       );
     } finally {
       setBulkBusy(false);
@@ -240,15 +244,9 @@ export function FaltanList({ data }: { data: MissingStudent[] }) {
             </Filtro>
           ))}
         </Filtros>
-        <label className="flex min-h-10 cursor-pointer items-center gap-2 px-1 text-sm text-zinc-600 dark:text-zinc-300">
-          <input
-            type="checkbox"
-            checked={showCompleted}
-            onChange={(e) => setShowCompleted(e.target.checked)}
-            className="size-4 accent-blue-600"
-          />
+        <Casilla className="items-center px-1 text-zinc-600 dark:text-zinc-300" marcada={showCompleted} onCambio={setShowCompleted}>
           Ver los que no harán pedido
-        </label>
+        </Casilla>
         <Button size="sm" variant="outline" onClick={descargarCsv} className="ml-auto">
           <Download aria-hidden /> CSV ({filtered.length})
         </Button>
@@ -277,7 +275,7 @@ export function FaltanList({ data }: { data: MissingStudent[] }) {
         <span className="text-sm text-zinc-500">
           {seleccionados.length === 0
             ? 'Selecciona alumnos para marcar que no harán pedido'
-            : `${seleccionados.length} seleccionado${seleccionados.length === 1 ? '' : 's'}`}
+            : plural(seleccionados.length, 'seleccionado', 'seleccionados')}
         </span>
         <Button
           size="sm"
@@ -298,117 +296,107 @@ export function FaltanList({ data }: { data: MissingStudent[] }) {
         </Button>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
-        <table className="w-full min-w-[52rem] text-sm">
-          <thead className="bg-zinc-50 text-zinc-500 dark:bg-zinc-800/50">
-            <tr>
-              <th className="w-12 px-1 py-0">
-                {/* La casilla es de 16 px, pero se toca toda la celda (40 px) */}
-                <label className="flex size-10 cursor-pointer items-center justify-center">
-                  <input
-                    type="checkbox"
-                    aria-label="Seleccionar todos los visibles"
-                    checked={todosSeleccionados}
-                    onChange={alternarTodos}
-                    disabled={filtered.length === 0}
-                    className="h-4 w-4 accent-blue-600 cursor-pointer"
-                  />
-                </label>
-              </th>
-              <Cabecera orden={orden} onSort={ordenarPor} col="curso">Curso</Cabecera>
-              <Cabecera orden={orden} onSort={ordenarPor} col="clase">Clase</Cabecera>
-              <Cabecera orden={orden} onSort={ordenarPor} col="apellidos">Apellidos</Cabecera>
-              <Cabecera orden={orden} onSort={ordenarPor} col="nombre">Nombre</Cabecera>
-              <Cabecera orden={orden} onSort={ordenarPor} col="nia">NIA</Cabecera>
-              <Cabecera orden={orden} onSort={ordenarPor} col="email">Correo</Cabecera>
-              <Cabecera orden={orden} onSort={ordenarPor} col="estado" align="right">
-                Acciones
-              </Cabecera>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-            {filtered.length === 0 && (
+      {filtered.length === 0 ? (
+        <Vacio icono={<CheckCircle2 />} titulo="¡Nadie falta aquí!" />
+      ) : (
+        <div className="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
+          <table className="w-full min-w-[52rem] text-sm">
+            <thead className="bg-zinc-50 text-zinc-500 dark:bg-zinc-800/50">
               <tr>
-                <td colSpan={8} className="px-4 py-4 text-center text-zinc-500">
-                  ¡Nadie falta aquí!
-                </td>
+                <th className="w-12 px-1 py-0">
+                  <CasillaFila
+                    className="m-0"
+                    etiqueta="Seleccionar todos los visibles"
+                    marcada={todosSeleccionados}
+                    mixta={algunosSeleccionados}
+                    onCambio={alternarTodos}
+                  />
+                </th>
+                <Cabecera orden={orden} onSort={ordenarPor} col="curso">Curso</Cabecera>
+                <Cabecera orden={orden} onSort={ordenarPor} col="clase">Clase</Cabecera>
+                <Cabecera orden={orden} onSort={ordenarPor} col="apellidos">Apellidos</Cabecera>
+                <Cabecera orden={orden} onSort={ordenarPor} col="nombre">Nombre</Cabecera>
+                <Cabecera orden={orden} onSort={ordenarPor} col="nia">NIA</Cabecera>
+                <Cabecera orden={orden} onSort={ordenarPor} col="email">Correo</Cabecera>
+                <Cabecera orden={orden} onSort={ordenarPor} col="estado" align="right">
+                  Acciones
+                </Cabecera>
               </tr>
-            )}
-            {filtered.map((s) => (
-              <tr
-                key={s.id}
-                className={
-                  sel.has(s.id)
-                    ? 'bg-blue-50/60 dark:bg-blue-500/10'
-                    : s.manualCompletedAt
-                      ? 'bg-zinc-50/60 text-zinc-500 dark:bg-zinc-800/20'
-                      : 'bg-white dark:bg-zinc-900'
-                }
-              >
-                <td className="px-1 py-0">
-                  <label className="flex size-10 cursor-pointer items-center justify-center">
-                    <input
-                      type="checkbox"
-                      aria-label={`Seleccionar a ${s.nombre} ${s.apellidos}`}
-                      checked={sel.has(s.id)}
-                      onChange={() => alternar(s.id)}
-                      className="h-4 w-4 accent-blue-600 cursor-pointer"
+            </thead>
+            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+              {filtered.map((s) => (
+                <tr
+                  key={s.id}
+                  className={
+                    sel.has(s.id)
+                      ? 'bg-blue-50/60 dark:bg-blue-500/10'
+                      : s.manualCompletedAt
+                        ? 'bg-zinc-50/60 text-zinc-500 dark:bg-zinc-800/20'
+                        : 'bg-white dark:bg-zinc-900'
+                  }
+                >
+                  <td className="px-1 py-0">
+                    <CasillaFila
+                      className="m-0"
+                      etiqueta={`Seleccionar a ${s.nombre} ${s.apellidos}`}
+                      marcada={sel.has(s.id)}
+                      onCambio={() => alternar(s.id)}
                     />
-                  </label>
-                </td>
-                <td className="px-4 py-2 text-zinc-500">{s.curso}</td>
-                <td className="px-4 py-2">
-                  {s.letra ? (
-                    <span className="inline-flex min-w-6 items-center justify-center rounded-md bg-blue-50 px-1.5 py-0.5 text-xs font-bold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
-                      {s.letra}
-                    </span>
-                  ) : (
-                    <span className="text-xs text-zinc-300 dark:text-zinc-600">—</span>
-                  )}
-                </td>
-                <td className="px-4 py-2 font-medium text-zinc-900 dark:text-zinc-100">
-                  {s.apellidos}
-                  {s.manualCompletedAt && (
-                    <span className="ml-1.5 text-xs text-emerald-600 dark:text-emerald-400">(no hará pedido)</span>
-                  )}
-                </td>
-                <td className="px-4 py-2 text-zinc-600 dark:text-zinc-300">{s.nombre}</td>
-                <td className="px-4 py-2">
-                  {s.nia ? (
-                    <Copiable valor={s.nia} mono etiqueta="NIA" />
-                  ) : (
-                    <span className="text-xs text-zinc-300 dark:text-zinc-600">—</span>
-                  )}
-                </td>
-                <td className="px-4 py-2 wrap-anywhere text-zinc-500">{s.email ?? '—'}</td>
-                <td className="px-4 py-2 text-right">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    aria-label={
-                      s.manualCompletedAt
-                        ? `Volver a contar a ${s.nombre} como pendiente`
-                        : `Marcar que ${s.nombre} no hará el pedido`
-                    }
-                    onClick={() => marcarCompletado(s)}
-                    disabled={busyId === s.id}
-                  >
-                    {s.manualCompletedAt ? (
-                      <>
-                        <Undo2 aria-hidden /> Desmarcar
-                      </>
+                  </td>
+                  <td className="px-4 py-2 text-zinc-500">{s.curso}</td>
+                  <td className="px-4 py-2">
+                    {s.letra ? (
+                      <span className="inline-flex min-w-6 items-center justify-center rounded-md bg-blue-50 px-1.5 py-0.5 text-xs font-bold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
+                        {s.letra}
+                      </span>
                     ) : (
-                      <>
-                        <CheckCircle2 aria-hidden /> No hará pedido
-                      </>
+                      <span className="text-xs text-zinc-300 dark:text-zinc-600">—</span>
                     )}
-                  </Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                  </td>
+                  <td className="px-4 py-2 font-medium text-zinc-900 dark:text-zinc-100">
+                    {s.apellidos}
+                    {s.manualCompletedAt && (
+                      <span className="ml-1.5 text-xs text-emerald-600 dark:text-emerald-400">(no hará pedido)</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-2 text-zinc-600 dark:text-zinc-300">{s.nombre}</td>
+                  <td className="px-4 py-2">
+                    {s.nia ? (
+                      <Copiable valor={s.nia} mono etiqueta="NIA" />
+                    ) : (
+                      <span className="text-xs text-zinc-300 dark:text-zinc-600">—</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-2 wrap-anywhere text-zinc-500">{s.email ?? '—'}</td>
+                  <td className="px-4 py-2 text-right">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={
+                        s.manualCompletedAt
+                          ? `Volver a contar a ${s.nombre} como pendiente`
+                          : `Marcar que ${s.nombre} no hará el pedido`
+                      }
+                      onClick={() => marcarCompletado(s)}
+                      cargando={busyId === s.id}
+                    >
+                      {s.manualCompletedAt ? (
+                        <>
+                          <Undo2 aria-hidden /> Desmarcar
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle2 aria-hidden /> No hará pedido
+                        </>
+                      )}
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       {dialogo}
     </div>
   );
