@@ -606,7 +606,12 @@ function DialogoEquipo({
                           : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300',
                       )}
                     >
-                      <Shield aria-hidden className="size-3.5" /> {m.rol === 'admin' ? 'Admin' : 'Miembro'}
+                      <Shield aria-hidden className="size-3.5" />
+                      {/* Mismo ancho con «Admin» que con «Miembro»: la papelera de al lado no baila */}
+                      <span className="inline-grid justify-items-center [&>*]:col-start-1 [&>*]:row-start-1">
+                        <span className={cn(m.rol !== 'admin' && 'invisible')}>Admin</span>
+                        <span className={cn(m.rol === 'admin' && 'invisible')}>Miembro</span>
+                      </span>
                     </button>
                     {m.email !== yo && (
                       <Button
@@ -747,7 +752,12 @@ function DialogoAvisos({ onClose }: { onClose: () => void }) {
           <Bell aria-hidden className="size-5" /> Avisos por correo
         </DialogTitle>
         {!p ? (
-          <Skeleton className="h-24 rounded-xl" />
+          // Del alto de los dos interruptores y la nota: al llegar, el diálogo no crece
+          <div className="space-y-2">
+            <Skeleton className="h-16 rounded-xl" />
+            <Skeleton className="h-20 rounded-xl" />
+            <Skeleton className="h-8 rounded-lg" />
+          </div>
         ) : (
           <div className="space-y-2">
             <Interruptor

@@ -370,21 +370,23 @@ export function VistaTablero({ inicial, tarjetaInicial }: { inicial: DatosTabler
               ))}
             </Selector>
           )}
-          {hayFiltro && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setBusqueda('');
-                setSoloMias(false);
-                setPrioridad('');
-                setEtiqueta('');
-              }}
-            >
-              <X aria-hidden /> Quitar filtros
-            </Button>
-          )}
+          {/* Siempre en su sitio (invisible sin filtros): al filtrar, el tablero no baja una fila */}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-hidden={!hayFiltro}
+            tabIndex={hayFiltro ? undefined : -1}
+            className={cn(!hayFiltro && 'invisible')}
+            onClick={() => {
+              setBusqueda('');
+              setSoloMias(false);
+              setPrioridad('');
+              setEtiqueta('');
+            }}
+          >
+            <X aria-hidden /> Quitar filtros
+          </Button>
         </div>
       </div>
 

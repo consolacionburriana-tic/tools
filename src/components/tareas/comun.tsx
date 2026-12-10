@@ -129,7 +129,15 @@ export function BotonCopiar({
       className={className}
     >
       {copiado ? <Check aria-hidden /> : <Copy aria-hidden />}
-      {!compacto && <span>{copiado ? 'Copiado' : (etiqueta ?? 'Copiar')}</span>}
+      {/* Las dos etiquetas ocupan la misma celda: el botón no cambia de ancho al copiar */}
+      {!compacto && (
+        <span className="inline-grid [&>*]:col-start-1 [&>*]:row-start-1">
+          <span className={cn(copiado && 'invisible')}>{etiqueta ?? 'Copiar'}</span>
+          <span aria-hidden={!copiado} className={cn(!copiado && 'invisible')}>
+            Copiado
+          </span>
+        </span>
+      )}
     </Button>
   );
 }
