@@ -115,7 +115,7 @@ export function TablaServicios({
 
       {confirmacion}
 
-      <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+      <div className="overflow-x-auto overscroll-x-contain rounded-2xl bg-white ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
         <table className="w-full min-w-[20rem] text-sm">
           <thead>
             <tr className="border-b border-zinc-100 dark:border-zinc-800">

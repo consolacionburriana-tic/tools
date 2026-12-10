@@ -724,7 +724,7 @@ function EsperandoEducamos({ ctx }: { ctx: Ctx }) {
       )}
       {resultados && resultados.length === 0 && <p className="text-sm text-zinc-500 dark:text-zinc-400">Nadie con ese nombre en la BBDD central.</p>}
       <form onSubmit={buscar} className="flex gap-2">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar en el alumnado para vincular a mano" aria-label="Buscar en el alumnado" />
+        <Input buscar value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar en el alumnado para vincular a mano" aria-label="Buscar en el alumnado" />
         <Button type="submit" variant="outline" size="icon" disabled={buscando || q.trim().length < 2} aria-label="Buscar">
           {buscando ? <Loader2 className="animate-spin" /> : <Search />}
         </Button>
@@ -737,8 +737,8 @@ function EsperandoEducamos({ ctx }: { ctx: Ctx }) {
         </summary>
         <div className="space-y-3 px-3 pb-3">
           <div className="grid gap-2 sm:grid-cols-3">
-            <Input aria-label="Nombre" className="uppercase" value={nombre} onChange={(e) => setNombre(e.target.value.toUpperCase())} />
-            <Input aria-label="Apellidos" className="uppercase" value={apellidos} onChange={(e) => setApellidos(e.target.value.toUpperCase())} />
+            <Input aria-label="Nombre" className="uppercase" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={nombre} onChange={(e) => setNombre(e.target.value.toUpperCase())} />
+            <Input aria-label="Apellidos" className="uppercase" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={apellidos} onChange={(e) => setApellidos(e.target.value.toUpperCase())} />
             <Selector aria-label="Curso" value={curso} onChange={(e) => setCurso(e.target.value)}>
               {cursos.map((c) => (
                 <option key={c.codigo} value={c.codigo}>
@@ -871,6 +871,10 @@ function Notas({ paso, notas, ctx }: { paso: ClavePaso | null; notas: NotaVista[
             <Input
               value={otros}
               onChange={(e) => setOtros(e.target.value)}
+              inputMode="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               placeholder={`y/o correos del colegio: nombre@${COLEGIO.dominio}`}
               aria-label="Otros correos"
             />
@@ -995,6 +999,8 @@ function CampoYBoton({
           type={tipo}
           aria-label={placeholder}
           className={cn('max-w-xs flex-[1_1_12rem]', mono && 'font-mono')}
+          // Códigos y correos: sin mayúscula inicial ni autocorrector.
+          {...((mono || tipo === 'email') && { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false })}
           value={v}
           onChange={(e) => setV(e.target.value)}
           placeholder={placeholder}

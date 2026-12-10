@@ -471,7 +471,7 @@ export function AlumnadoPanel({
           <Input
             ref={buscador}
             type="search"
-            inputMode="search"
+            buscar
             value={termino}
             onChange={(e) => setTermino(e.target.value)}
             placeholder="Buscar por nombre, NIA o DNI…"

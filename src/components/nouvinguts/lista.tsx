@@ -169,7 +169,7 @@ export function ListaNouvinguts({
       )}
 
       <div className={cn(claseTarjeta, 'overflow-hidden')}>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto overscroll-x-contain">
           <div className="min-w-max">
             <div className="flex items-end gap-4 border-b border-zinc-100 bg-zinc-50/70 px-4 pt-3 pb-2 dark:border-zinc-800 dark:bg-zinc-900">
               <span className="w-52 shrink-0 text-xs font-medium text-zinc-500 lg:w-56 dark:text-zinc-400">Alumno</span>

@@ -301,6 +301,7 @@ function FilaPlantilla({ plantilla }: { plantilla: PlantillaUI }) {
               <Input
                 id={`pl-orden-${plantilla.id}`}
                 type="number"
+                inputMode="numeric"
                 min={1}
                 max={99}
                 defaultValue={plantilla.orden}
@@ -491,6 +492,9 @@ function NuevaPlantilla({ cuenta }: { cuenta: string | null }) {
           <Input
             id="pl-nueva-url"
             type="url"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://docs.google.com/document/d/…"

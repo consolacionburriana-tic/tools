@@ -140,6 +140,7 @@ export function ProcesoNouvinguts({
               El día sale en ámbar si lleva más de
               <Input
                 type="number"
+                inputMode="numeric"
                 min={1}
                 max={365}
                 value={diasAtasco}

@@ -75,7 +75,7 @@ export function AltaNouvingut({ abierto, onCerrar }: { abierto: boolean; onCerra
 
   return (
     <Dialog open={abierto} onOpenChange={(o) => !o && onCerrar()}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent variante="hoja" className="sm:max-w-lg">
         <form onSubmit={apuntar} className="space-y-4">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -94,6 +94,9 @@ export function AltaNouvingut({ abierto, onCerrar }: { abierto: boolean; onCerra
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value.toUpperCase())}
                 autoComplete="off"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
                 autoFocus
                 required
               />
@@ -105,6 +108,9 @@ export function AltaNouvingut({ abierto, onCerrar }: { abierto: boolean; onCerra
                 value={apellidos}
                 onChange={(e) => setApellidos(e.target.value.toUpperCase())}
                 autoComplete="off"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
                 required
               />
             </Campo>
