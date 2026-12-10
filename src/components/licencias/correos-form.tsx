@@ -14,6 +14,7 @@ import { Tarjeta, TarjetaCuerpo } from '@/components/ui/tarjeta';
 import { Textarea } from '@/components/ui/textarea';
 import { cursoLabel, varsDeFamilia, VARIABLES_FAMILIA } from '@/lib/licencias';
 import { ordenCurso } from '@/lib/cursos';
+import { Casilla } from '@/components/ui/casilla';
 
 const pl = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -400,18 +401,10 @@ export function CorreosForm({ clases, deadline, academicYear, baseUrl }: Props) 
               </p>
             </div>
 
-            <label className="flex min-h-10 cursor-pointer items-start gap-3 text-sm text-zinc-700 dark:text-zinc-300">
-              <input
-                type="checkbox"
-                checked={soloFaltan}
-                onChange={(e) => setSoloFaltan(e.target.checked)}
-                className="mt-0.5 size-4 accent-blue-600"
-              />
-              <span>
-                Solo familias con algún hijo/a <strong>pendiente</strong> (sin pedido y sin marcar como que no lo hará,
-                igual que en Quién falta)
-              </span>
-            </label>
+            <Casilla className="text-zinc-700 dark:text-zinc-300" marcada={soloFaltan} onCambio={setSoloFaltan}>
+              Solo familias con algún hijo/a <strong>pendiente</strong> (sin pedido y sin marcar como que no lo hará,
+              igual que en Quién falta)
+            </Casilla>
 
             <div className="rounded-xl bg-zinc-50 p-3 text-sm dark:bg-zinc-800/50" aria-live="polite">
               {count === null || !detalle ? (

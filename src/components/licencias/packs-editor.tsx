@@ -8,6 +8,7 @@ import { Estado } from '@/components/ui/estado';
 import { Filtro, Filtros } from '@/components/ui/filtro';
 import { Input } from '@/components/ui/input';
 import { Selector } from '@/components/ui/selector';
+import { Casilla } from '@/components/ui/casilla';
 
 interface Book {
   cod: string;
@@ -148,16 +149,19 @@ export function PacksEditor() {
                 {books.map((b) => {
                   const on = p.bookCods.includes(b.cod);
                   return (
-                    <label
+                    <Casilla
                       key={b.cod}
-                      className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm has-focus-visible:ring-3 has-focus-visible:ring-ring/50 ${
+                      marcada={on}
+                      onCambio={() => toggleBook(i, b.cod)}
+                      className={`min-h-11 gap-2 rounded-lg border px-3 ${
                         on ? 'border-blue-400 bg-blue-50 dark:bg-blue-500/10' : 'border-zinc-200 dark:border-zinc-700'
                       }`}
                     >
-                      <input type="checkbox" checked={on} onChange={() => toggleBook(i, b.cod)} className="size-4 shrink-0 accent-blue-600" />
-                      <span className="min-w-0 flex-1 break-words text-zinc-700 dark:text-zinc-200">{b.asignatura}</span>
-                      <span className="shrink-0 text-xs text-zinc-500">{b.cod}</span>
-                    </label>
+                      <span className="flex items-baseline gap-2">
+                        <span className="min-w-0 flex-1 break-words text-zinc-700 dark:text-zinc-200">{b.asignatura}</span>
+                        <span className="shrink-0 text-xs text-zinc-500">{b.cod}</span>
+                      </span>
+                    </Casilla>
                   );
                 })}
               </div>
