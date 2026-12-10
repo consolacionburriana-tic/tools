@@ -202,7 +202,7 @@ export function DetalleTarjeta({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] gap-5 overflow-y-auto p-5 sm:max-w-3xl">
+      <DialogContent className="gap-5 p-5 sm:max-w-3xl">
         {/* Dónde está */}
         <div className="flex flex-wrap items-center gap-2 pr-10 text-sm text-zinc-600 dark:text-zinc-400">
           <span className="min-w-0 break-words">
@@ -577,6 +577,12 @@ function Enlaces({ enlaces, onCambio }: { enlaces: Enlace[]; onCambio: (e: Enlac
             onKeyDown={(e) => e.key === 'Enter' && anadir()}
             autoFocus
             placeholder="Pega el enlace (Drive, un Doc, una pantalla de la plataforma…)"
+            type="url"
+            inputMode="url"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="next"
             aria-label="Enlace"
           />
           <Input

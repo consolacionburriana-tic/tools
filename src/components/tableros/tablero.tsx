@@ -340,6 +340,10 @@ export function VistaTablero({ inicial, tarjetaInicial }: { inicial: DatosTabler
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Buscar en el tablero…"
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
               aria-label="Buscar en el tablero"
               className="pl-9"
             />
@@ -947,7 +951,7 @@ function DialogoAjustesTablero({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Ajustes del tablero</DialogTitle>
         </DialogHeader>
@@ -1105,7 +1109,7 @@ function DialogoArchivadas({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Archive aria-hidden className="size-5" /> Tarjetas archivadas

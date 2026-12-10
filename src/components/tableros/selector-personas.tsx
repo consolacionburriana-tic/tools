@@ -82,6 +82,11 @@ export function SelectorPersonas({
           value={q}
           onChange={(e) => setQ(e.target.value)}
           autoFocus={autoFocus}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-label="Buscar persona"
           placeholder={personas ? 'Busca por nombre o correo…' : error ? 'No se ha podido cargar el claustro' : 'Cargando el claustro…'}
           disabled={!personas}
           className={cn(ESTILO_CAMPO, 'pl-9')}

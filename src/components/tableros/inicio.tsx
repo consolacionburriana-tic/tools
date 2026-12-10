@@ -450,7 +450,7 @@ function DialogoNuevoEquipo({ onClose, onCreado }: { onClose: () => void; onCrea
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogTitle>Nuevo equipo</DialogTitle>
         <CamposAspecto
           {...{ nombre, setNombre, emoji, setEmoji, color, setColor, descripcion, setDescripcion }}
@@ -551,7 +551,7 @@ function DialogoEquipo({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogTitle className="flex items-center gap-2">
           <Users aria-hidden className="size-5" /> {equipo.emoji} {equipo.nombre}
         </DialogTitle>
