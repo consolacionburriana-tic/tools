@@ -18,6 +18,7 @@ import { Rotulo } from '@/components/ui/rotulo';
 import { Tarjeta, TarjetaCabecera, claseTarjeta } from '@/components/ui/tarjeta';
 import { Vacio } from '@/components/ui/vacio';
 import { Etiqueta } from '@/components/ui/etiqueta';
+import { Skeleton, SkeletonCard } from '@/components/ui/skeleton';
 import { ConfirmarDialogo } from '@/components/ui/confirmar';
 
 interface ClaseOpt {
@@ -103,6 +104,23 @@ function Toggle({ activo, onTap, label }: { activo: boolean; onTap: () => void; 
       {activo && <Check aria-hidden className="h-3.5 w-3.5" />}
       {label}
     </button>
+  );
+}
+
+/** Hueco de una lista que llega (alumnado, pasar lista): filas del mismo alto que las de verdad. */
+function FilasCargando({ n = 8, etiqueta }: { n?: number; etiqueta: string }) {
+  return (
+    <div role="status" aria-label={etiqueta}>
+      <ul aria-hidden className="divide-y divide-zinc-100 dark:divide-zinc-800">
+        {Array.from({ length: n }).map((_, i) => (
+          <li key={i} className="flex h-[3.25rem] items-center gap-2 px-3">
+            <Skeleton className="h-6 w-11 shrink-0 rounded-full" />
+            <Skeleton className="h-4 w-6 shrink-0" />
+            <Skeleton className="h-4 w-40 max-w-[50%]" />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -620,9 +638,7 @@ export function BancoPanel({
                 </p>
               )}
               {alumnado === null ? (
-                <p className="flex items-center justify-center gap-2 p-8 text-sm text-zinc-500 dark:text-zinc-400">
-                  <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> Cargando…
-                </p>
+                <FilasCargando etiqueta="Cargando el alumnado" />
               ) : alumnado.length === 0 ? (
                 <p className="p-8 text-center text-sm text-zinc-500 dark:text-zinc-400">Esta clase no tiene alumnado.</p>
               ) : (
@@ -689,7 +705,7 @@ export function BancoPanel({
                                 aria-label={`Dar a ${a.nombre} el siguiente lote libre`}
                                 className="px-2.5"
                               >
-                                {ocupado !== a.eduStudentId && <Wand2 aria-hidden />}
+                                <Wand2 aria-hidden />
                                 Siguiente
                               </Button>
                             )}
@@ -775,7 +791,7 @@ export function BancoPanel({
                         disabled={!nuevoManual.nombre.trim()}
                         onClick={() => void anadirLibroManual()}
                       >
-                        {!guardandoManual && <Plus aria-hidden />}
+                        <Plus aria-hidden />
                         Añadir libro
                       </Button>
                     </div>
@@ -783,9 +799,14 @@ export function BancoPanel({
                 </details>
               )}
               {libros === null ? (
-                <p className="flex items-center gap-2 p-6 text-sm text-zinc-500 dark:text-zinc-400">
-                  <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> Cargando…
-                </p>
+                Array.from({ length: 4 }).map((_, i) => (
+                  <SkeletonCard key={i} className="p-4">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="mt-1.5 h-3 w-48 max-w-full" />
+                    <Skeleton className="mt-3 h-1.5 w-full rounded-full" />
+                    <Skeleton className="mt-1.5 h-3 w-24" />
+                  </SkeletonCard>
+                ))
               ) : libros.length === 0 ? (
                 <Vacio titulo={`No hay libros del banco para ${clase.curso}`} className="sm:col-span-2">
                   No están en el catálogo de Licencias{puedeGestionarParticipantes ? ': añade uno a mano arriba.' : '.'}
@@ -851,9 +872,7 @@ export function BancoPanel({
               </Button>
             </div>
             {filas === null ? (
-              <p className="flex items-center justify-center gap-2 p-8 text-sm text-zinc-500 dark:text-zinc-400">
-                <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> Cargando…
-              </p>
+              <FilasCargando etiqueta="Cargando la lista del libro" />
             ) : filas.length === 0 ? (
               <p className="p-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
                 Nadie tiene lote asignado en {clase.label} este curso. Asigna lotes en la vista Alumnado.
