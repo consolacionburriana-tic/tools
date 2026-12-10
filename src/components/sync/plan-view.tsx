@@ -110,7 +110,7 @@ export function PlanView({ plan }: { plan: Plan }) {
         abierto={open === 'insert'}
         onToggle={() => alternar('insert')}
       >
-        <ul className="max-h-48 space-y-1 overflow-y-auto text-sm text-zinc-700 dark:text-zinc-300">
+        <ul className="max-h-48 space-y-1 overflow-y-auto overscroll-contain text-sm text-zinc-700 dark:text-zinc-300">
           {plan.toInsert.map((i) => (
             <li key={i.key}>{i.label}</li>
           ))}
@@ -124,7 +124,7 @@ export function PlanView({ plan }: { plan: Plan }) {
         abierto={open === 'update'}
         onToggle={() => alternar('update')}
       >
-        <ul className="max-h-64 space-y-2.5 overflow-y-auto text-sm">
+        <ul className="max-h-64 space-y-2.5 overflow-y-auto overscroll-contain text-sm">
           {plan.toUpdate.map((i) => (
             <li key={i.key}>
               <p className="font-medium text-zinc-900 dark:text-zinc-100">{i.label}</p>
@@ -146,7 +146,7 @@ export function PlanView({ plan }: { plan: Plan }) {
         abierto={open === 'deactivate'}
         onToggle={() => alternar('deactivate')}
       >
-        <ul className="max-h-48 space-y-1.5 overflow-y-auto text-sm text-zinc-700 dark:text-zinc-300">
+        <ul className="max-h-48 space-y-1.5 overflow-y-auto overscroll-contain text-sm text-zinc-700 dark:text-zinc-300">
           {plan.toDeactivate.map((i) => (
             <li key={i.key} className="flex flex-wrap items-center gap-2">
               <span className="min-w-0 break-words">{i.label}</span>
