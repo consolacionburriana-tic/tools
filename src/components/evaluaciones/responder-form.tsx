@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowDown, CheckCircle2, Loader2, Lock, PartyPopper, Send, Sparkles, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/haptics';
@@ -108,6 +108,10 @@ export function ResponderForm({
   const [otras, setOtras] = useState<Record<string, string>>({});
   const [enviando, setEnviando] = useState(false);
   const [fallan, setFallan] = useState<string[]>([]);
+  const quieto = useReducedMotion();
+  // El quiz se descubre de una en una, pero con 10 preguntas la última tardaba 5 s: el
+  // escalonado se queda en las 5 primeras y el resto entra con la quinta.
+  const retrasoQuiz = (i: number) => (quieto ? 0 : 1.3 + Math.min(i, 4) * 0.4);
   const [hecho, setHecho] = useState<{ mensaje: string | null; quiz: ResultadoQuiz[]; celebracion: IdCelebracion } | null>(null);
   const refs = useRef<Record<string, HTMLDivElement | null>>({});
   // No se guarda nada hasta haber intentado restaurar: si no, el primer render (vacío)
@@ -365,9 +369,9 @@ export function ResponderForm({
           <Celebracion id={hecho.celebracion} />
           {hecho.mensaje && (
             <motion.p
-              initial={{ opacity: 0, y: 8 }}
+              initial={quieto ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.1 }}
+              transition={{ delay: 1.1, duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
               className="border-t border-zinc-100 px-6 py-4 text-center text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-300"
             >
               {hecho.mensaje}
@@ -383,9 +387,9 @@ export function ResponderForm({
             {hecho.quiz.map((q, i) => (
               <motion.div
                 key={q.questionId}
-                initial={{ opacity: 0, y: 14, rotate: -1 }}
+                initial={quieto ? false : { opacity: 0, y: 14, rotate: -1 }}
                 animate={{ opacity: 1, y: 0, rotate: 0 }}
-                transition={{ delay: 1.3 + i * 0.45, type: 'spring', stiffness: 200, damping: 16 }}
+                transition={{ delay: retrasoQuiz(i), type: 'spring', stiffness: 200, damping: 16 }}
                 className={`rounded-2xl border p-4 ${
                   q.acertada
                     ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-500/30 dark:bg-emerald-500/10'
@@ -394,9 +398,9 @@ export function ResponderForm({
               >
                 <div className="flex items-start gap-2.5">
                   <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: 1.5 + i * 0.45, type: 'spring', stiffness: 400, damping: 12 }}
+                    initial={quieto ? false : { scale: 0.5, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ delay: retrasoQuiz(i) + 0.2, type: 'spring', stiffness: 400, damping: 12 }}
                   >
                     {q.acertada ? (
                       <CheckCircle2 className="h-6 w-6 text-emerald-600" />
@@ -691,9 +695,10 @@ export function ResponderForm({
               <motion.button
                 type="button"
                 onClick={() => irA(fallan[0])}
-                initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+                initial={quieto ? false : { opacity: 0, height: 0, marginBottom: 0 }}
                 animate={{ opacity: 1, height: 'auto', marginBottom: 8 }}
-                exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                exit={quieto ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, height: 0, marginBottom: 0 }}
+                transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
                 className="flex w-full items-center justify-center gap-1.5 overflow-hidden rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:bg-rose-500/10 dark:text-rose-300"
               >
                 <ArrowDown className="h-3.5 w-3.5" />
@@ -709,7 +714,7 @@ export function ResponderForm({
                 style={hechos >= total ? undefined : { backgroundColor: colorForm }}
                 initial={false}
                 animate={{ width: `${progreso}%` }}
-                transition={{ type: 'spring', stiffness: 120, damping: 22 }}
+                transition={quieto ? { duration: 0 } : { type: 'spring', stiffness: 120, damping: 22 }}
               />
             </div>
             <span className="w-14 shrink-0 text-right text-xs font-medium tabular-nums text-zinc-400 md:hidden">

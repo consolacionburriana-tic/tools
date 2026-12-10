@@ -173,7 +173,7 @@ function EnvioEnMarcha({
         </div>
       </div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-blue-100 dark:bg-blue-500/20" aria-hidden>
-        <div className="h-full rounded-full bg-blue-600 transition-[width] duration-700 dark:bg-blue-400" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-blue-600 transition-[width] duration-500 ease-fuerte motion-reduce:transition-none dark:bg-blue-400" style={{ width: `${pct}%` }} />
       </div>
       <p className="mt-2 text-xs text-blue-800/80 dark:text-blue-200/70">
         Sigue en el servidor: puedes cerrar esta ventana y el envío no se para.

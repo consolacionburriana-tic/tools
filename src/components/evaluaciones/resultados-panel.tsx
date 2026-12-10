@@ -97,7 +97,7 @@ function Nota({ pct, escala }: { pct: number | null; escala: string }) {
 function Barra({ pct }: { pct: number | null }) {
   return (
     <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-      <div className={`h-2 rounded-full transition-all ${TONO_BARRA[tonoDe(pct)]}`} style={{ width: `${pct ?? 0}%` }} />
+      <div className={`h-2 rounded-full transition-[width] duration-300 ease-fuerte motion-reduce:transition-none ${TONO_BARRA[tonoDe(pct)]}`} style={{ width: `${pct ?? 0}%` }} />
     </div>
   );
 }
