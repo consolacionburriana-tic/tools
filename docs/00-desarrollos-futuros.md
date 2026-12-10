@@ -38,6 +38,14 @@ Reglas para quien lo toque (personas o agentes):
 - **Barra de plataforma con selector de módulos** (opción D de [`diseno.md`](./diseno.md)).
 - **Revisión de diseño · ¿componentes nativos o propios?** (David, 23-nov-2026): el selector de fecha (`<input type="date">`) y los desplegables (`<select>`, `Selector`) son los del navegador. Revisar si conviene usar piezas propias para que todo sea coherente con el resto de la app y lo más cómodo posible en iPad (empezando por Sustituciones). Para más adelante.
 
+- **Pulido (dic-2026) · decisiones abiertas** (ver `DSB-REPASO.md`): chips de rol de Usuarios con
+  tres estados (¿variante «automático» de `Filtro`?); colores de origen de los módulos en Usuarios
+  (rol azul, grupo azul claro, a mano negro, quitado rojo tachado) por confirmar; `ChipModalidad` de
+  Dispositivos sigue en violeta/verde azulado; raya de color por tono en los comentarios de
+  Resultados; en Dispositivos los segmentados de modalidad y estado perdieron su color propio;
+  frase de «Nº retraso del curso» en la ficha del alumno de Puntualidad; «Leído hace X» de Cuentas
+  con la hora del navegador; `Selector` sin `multiple` (el de Oratorios sigue nativo).
+
 ## Limpieza técnica pendiente
 
 - Tabla `teachers` del ABC antiguo, alias `students`/`behaviorReports` en `schema.ts`, `lic_students.educamos_id` y `cuad_plantillas.etapa`: quitar cuando David dé el ok (borrar columnas es con su permiso).
