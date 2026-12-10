@@ -200,7 +200,7 @@ export function ActividadesPanel({ academicYear, academicYearAnterior, actividad
           onClick={() => void crear()}
           className="shrink-0"
         >
-          {!busy && <Plus aria-hidden />}
+          <Plus aria-hidden />
         </Button>
       </div>
 
@@ -371,7 +371,7 @@ export function ActividadesPanel({ academicYear, academicYearAnterior, actividad
         </div>
       )}
 
-      <p className="flex items-center gap-1.5 text-xs text-zinc-400">
+      <p className="flex items-center gap-1.5 text-xs text-zinc-500">
         <Check className="h-3.5 w-3.5" /> Los cambios se guardan al salir de cada campo.
       </p>
     </div>

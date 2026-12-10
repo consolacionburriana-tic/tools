@@ -20,7 +20,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Filtro, Filtros } from '@/components/ui/filtro';
 import { Input } from '@/components/ui/input';
-import { IconoCategoria } from '@/components/evaluaciones/ui';
+import { IconoAudiencia, IconoCategoria } from '@/components/evaluaciones/ui';
 
 interface ActividadOpt {
   id: string;
@@ -352,7 +352,9 @@ export function NuevaEvaluacion({
                     <Check className="h-3 w-3" strokeWidth={3} />
                   </span>
                 )}
-                <span className="block text-2xl">{a.emoji}</span>
+                <span aria-hidden className="flex justify-center" style={{ color }}>
+                  <IconoAudiencia audiencia={a.value} className="size-6" />
+                </span>
                 <span className="mt-1 block text-sm font-semibold text-zinc-800 dark:text-zinc-200">{a.label}</span>
               </button>
             );
@@ -373,7 +375,7 @@ export function NuevaEvaluacion({
                 >
                   <span aria-hidden style={{ background: COLOR_AUDIENCIA[v] }} className="absolute inset-y-0 left-0 w-[3px]" />
                   <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                    {a.emoji} Sector {a.label.toLowerCase()}
+                    Sector {a.label.toLowerCase()}
                   </p>
                   <p className="mt-0.5 text-xs text-zinc-500">{r.preset}.</p>
                   <div className="mt-1.5 flex flex-wrap gap-1">
@@ -460,7 +462,7 @@ export function NuevaEvaluacion({
 
           {actividades.filter((a) => !elegidas.has(a.id)).length > 0 && (
             <div className="mt-4">
-              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-400">Ya creadas este curso</p>
+              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">Ya creadas este curso</p>
               <div className="flex flex-wrap gap-1.5">
                 {actividades
                   .filter((a) => !elegidas.has(a.id))
@@ -480,7 +482,7 @@ export function NuevaEvaluacion({
 
           {actividadesAnterior.length > 0 && (
             <div className="mt-4">
-              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">
                 De {academicYearAnterior} · tócala para traerla
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -500,7 +502,7 @@ export function NuevaEvaluacion({
           )}
 
           <div className="mt-4">
-            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-400">Tipo de actividad</p>
+            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">Tipo de actividad</p>
             <Filtros etiqueta="Tipo de actividad">
               {CATEGORIAS.map((c) => (
                 <Filtro
@@ -582,7 +584,7 @@ export function NuevaEvaluacion({
             cargando={guardando}
             className="h-auto min-h-12 w-full py-2.5 whitespace-normal"
           >
-            {!guardando && <Check aria-hidden />}
+            <Check aria-hidden />
             {conjunta ? `Crear ${audiencias.length} formularios con las preguntas de siempre` : 'Crear con las preguntas de siempre'}
           </Button>
           <p className="text-center text-xs text-zinc-500">

@@ -421,7 +421,7 @@ export function ResponderForm({
           </div>
         )}
 
-        <p className="pb-8 text-center text-xs text-zinc-400">Ya puedes cerrar esta página.</p>
+        <p className="pb-8 text-center text-xs text-zinc-500">Ya puedes cerrar esta página.</p>
       </motion.div>
     );
   }
@@ -457,7 +457,7 @@ export function ResponderForm({
             }`}
           >
             <p className="mb-2.5 font-semibold text-zinc-900 dark:text-zinc-100">
-              👩🏻‍🏫 ¿De qué clase eres?<span className="ml-1 text-rose-500">*</span>
+              ¿De qué clase eres?<span className="ml-1 text-rose-500">*</span>
             </p>
             <div className="flex flex-wrap gap-1.5">
               {clases.map((c) => {
@@ -483,7 +483,7 @@ export function ResponderForm({
                 );
               })}
             </div>
-            {faltaClase && <p className="mt-2 text-xs font-medium text-rose-600">Dinos de qué clase eres 🙂</p>}
+            {faltaClase && <p className="mt-2 text-xs font-medium text-rose-600">Dinos de qué clase eres</p>}
           </div>
         )}
 
@@ -717,7 +717,7 @@ export function ResponderForm({
                 transition={quieto ? { duration: 0 } : { type: 'spring', stiffness: 120, damping: 22 }}
               />
             </div>
-            <span className="w-14 shrink-0 text-right text-xs font-medium tabular-nums text-zinc-400 md:hidden">
+            <span className="w-14 shrink-0 text-right text-xs font-medium tabular-nums text-zinc-500 md:hidden">
               {hechos}/{total}
             </span>
           </div>

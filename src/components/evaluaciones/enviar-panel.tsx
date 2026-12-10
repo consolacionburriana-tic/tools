@@ -156,8 +156,8 @@ function EnvioEnMarcha({
     <div role="status" aria-live="polite" className="rounded-2xl bg-blue-50 p-4 ring-1 ring-blue-200 dark:bg-blue-500/10 dark:ring-blue-500/30">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Loader2 className="h-4 w-4 animate-spin text-blue-600 dark:text-blue-300" />
-        <p className="text-sm font-semibold text-blue-900 dark:text-blue-100">Enviando… {envio.total} de {envio.previstos}</p>
-        <span className="text-xs text-blue-700/80 dark:text-blue-200/70">
+        <p className="text-sm font-semibold text-blue-900 tabular-nums dark:text-blue-100">Enviando… {envio.total} de {envio.previstos}</p>
+        <span className="text-xs text-blue-700/80 tabular-nums dark:text-blue-200/70">
           {pct}%{restante && ` · faltan ${restante}`}
           {envio.errores > 0 && ` · ${envio.errores} con error`}
         </span>
@@ -620,7 +620,7 @@ export function EnviarPanel({
         )}
         {audiencia === 'alumnos' && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Por dónde</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Por dónde</span>
             <Segmentado etiqueta="Por dónde enviarla"
               valor={canal}
               onChange={(c) => {
@@ -673,7 +673,7 @@ export function EnviarPanel({
 
         {audiencia === 'profesores' && (
           <div className="mt-3">
-            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-400">Etapas (vacío = todo el claustro)</p>
+            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">Etapas (vacío = todo el claustro)</p>
             <div className="flex flex-wrap gap-1.5">
               {ETAPAS.map((e) => (
                 <button
@@ -709,7 +709,7 @@ export function EnviarPanel({
 
       <div className="rounded-2xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] ring-1 ring-zinc-200/70 p-4 dark:bg-zinc-900 dark:ring-zinc-800">
         <div className="mb-3 flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Plantillas</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Plantillas</span>
           {deFabrica.map((p) => (
             <button
               key={p.nombre}
@@ -773,7 +773,7 @@ export function EnviarPanel({
         </div>
 
         <div className="mt-4 rounded-xl bg-zinc-50 p-4 dark:bg-zinc-800/50">
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-400">Vista previa</p>
+          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">Vista previa</p>
           <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">{rellenar(subject)}</p>
           <p className="mt-1.5 whitespace-pre-wrap text-sm text-zinc-600 dark:text-zinc-300">{rellenar(body)}</p>
           <div className="mt-3">
@@ -861,7 +861,7 @@ export function EnviarPanel({
                 </p>
               ) : emp === null ? null : (
                 <>
-                  <p className="mb-1.5 text-xs wrap-anywhere text-zinc-400">
+                  <p className="mb-1.5 text-xs wrap-anywhere text-zinc-500">
                     Se publica como {emp.buzon}, solo en las clases donde es profe. Si una no sale, pega aquí el enlace de su tutoría (se
                     recuerda para todo el curso).
                   </p>
@@ -948,13 +948,19 @@ export function EnviarPanel({
                 {ultimoCr.resultados
                   .filter((r) => !r.ok || r.aviso)
                   .map((r) => (
-                    <li key={r.etiqueta}>
-                      ⚠️ <strong>{r.etiqueta}</strong> {r.ok ? r.aviso : r.error}
+                    <li key={r.etiqueta} className="flex items-start gap-1.5 wrap-anywhere">
+                      <TriangleAlert aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                      <span className="min-w-0">
+                        <strong>{r.etiqueta}</strong> {r.ok ? r.aviso : r.error}
+                      </span>
                     </li>
                   ))}
                 {ultimoCr.sinClase.map((s) => (
-                  <li key={s.etiqueta}>
-                    ⚠️ <strong>{s.etiqueta}</strong> sin tutoría encontrada: no se publicó
+                  <li key={s.etiqueta} className="flex items-start gap-1.5">
+                    <TriangleAlert aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                    <span className="min-w-0">
+                      <strong>{s.etiqueta}</strong> sin tutoría encontrada: no se publicó
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -964,7 +970,7 @@ export function EnviarPanel({
           {posts.length > 0 && (
             <div className="mt-3 border-t border-zinc-100 pt-3 dark:border-zinc-800">
               <div className="mb-1.5 flex items-center gap-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Publicado en Classroom</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Publicado en Classroom</p>
                 {posts.some((p) => p.retirable) &&
                   (confirmRetirar === 'todas' ? (
                     <span className="ml-auto flex items-center gap-2 text-xs">
@@ -1174,7 +1180,7 @@ export function EnviarPanel({
 
       {envios.length > 0 && (
         <div className="rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] ring-1 ring-zinc-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">Envíos</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">Envíos</p>
           <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {envios.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">

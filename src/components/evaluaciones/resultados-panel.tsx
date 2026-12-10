@@ -47,7 +47,7 @@ const TONO_TEXTO: Record<string, string> = {
   bien: 'text-emerald-600 dark:text-emerald-400',
   regular: 'text-amber-600 dark:text-amber-400',
   flojo: 'text-rose-600 dark:text-rose-400',
-  sin: 'text-zinc-400',
+  sin: 'text-zinc-500',
 };
 
 /** Borde izquierdo de un comentario: de un vistazo, si lo escribió alguien contento o no. */
@@ -81,7 +81,7 @@ function normalizar(t: string): string {
 }
 
 function Nota({ pct, escala }: { pct: number | null; escala: string }) {
-  if (pct === null) return <span className="text-xs text-zinc-400">sin datos</span>;
+  if (pct === null) return <span className="text-xs text-zinc-500">sin datos</span>;
   const puntos = escalaDe(escala).puntos;
   const min = puntos[0].valor;
   const max = puntos[puntos.length - 1].valor;
@@ -89,7 +89,7 @@ function Nota({ pct, escala }: { pct: number | null; escala: string }) {
   return (
     <span className={`text-sm font-bold tabular-nums ${TONO_TEXTO[tonoDe(pct)]}`}>
       {enEscala.toFixed(1)}
-      <span className="text-xs font-normal text-zinc-400"> / {max}</span>
+      <span className="text-xs font-normal text-zinc-500"> / {max}</span>
     </span>
   );
 }
@@ -184,7 +184,7 @@ function FilaSiNo({ texto, mostrarTexto, f }: { texto: string; mostrarTexto: boo
           <div className="h-2 bg-blue-500" style={{ width: `${pctSi}%` }} />
         </div>
         <span className="w-14 shrink-0 text-right text-zinc-500">No {100 - pctSi} %</span>
-        <span className="w-8 shrink-0 text-right text-xs text-zinc-400">{f.n}</span>
+        <span className="w-8 shrink-0 text-right text-xs text-zinc-500">{f.n}</span>
       </div>
     </div>
   );
@@ -250,7 +250,7 @@ function PanelDestacados({ lista }: { lista: ComentarioDestacado[] }) {
           <div key={d.answerId} className="flex gap-2 rounded-xl bg-white px-3.5 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:bg-zinc-900">
             <div className="min-w-0 flex-1">
               <p className="text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line text-zinc-800 dark:text-zinc-100">“{d.valor.trim()}”</p>
-              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
                 <Procedencia clase={d.clase} etapa={d.etapa} />
                 <span className="truncate" title={d.pregunta}>
                   {d.bloque}
@@ -463,7 +463,7 @@ export function ResultadosPanel({
                         className={`inline-flex items-center gap-1.5 ${CHIP} ${activa ? CHIP_ON : CHIP_OFF}`}
                       >
                         {etapaLabel(e.etapa)}
-                        <span className={`text-xs ${activa ? 'text-blue-100' : 'text-zinc-400'}`}>{e.respuestas}</span>
+                        <span className={`text-xs ${activa ? 'text-blue-100' : 'text-zinc-500'}`}>{e.respuestas}</span>
                         {e.mediaPct !== null && (
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${TONO_BARRA[tonoDe(e.mediaPct)]}`}
@@ -498,7 +498,7 @@ export function ResultadosPanel({
                         className={`inline-flex items-center gap-1.5 ${CHIP} ${activa ? CHIP_ON : CHIP_OFF}`}
                       >
                         {claseLabel(c)}
-                        <span className={`text-xs ${activa ? 'text-blue-100' : 'text-zinc-400'}`}>
+                        <span className={`text-xs ${activa ? 'text-blue-100' : 'text-zinc-500'}`}>
                           {c.respuestas}
                           {c.objetivo > 0 && `/${c.objetivo}`}
                         </span>
@@ -523,7 +523,7 @@ export function ResultadosPanel({
             <p className="text-xs text-zinc-500">Respuestas</p>
             <p className="mt-1 text-2xl font-bold text-zinc-900 dark:text-zinc-100">{resultados.totalRespuestas}</p>
             {cobertura !== null && (
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-zinc-500">
                 de {resultados.objetivo} ({cobertura} %)
               </p>
             )}
@@ -532,9 +532,9 @@ export function ResultadosPanel({
             <p className="text-xs text-zinc-500">Valoración media</p>
             <p className="mt-1 text-2xl">
               <Cien pct={resultados.mediaPct} />
-              <span className="text-sm font-normal text-zinc-400"> / 100</span>
+              <span className="text-sm font-normal text-zinc-500"> / 100</span>
             </p>
-            <p className="text-xs text-zinc-400">comparable entre escalas</p>
+            <p className="text-xs text-zinc-500">comparable entre escalas</p>
           </div>
           <Animo animo={resultados.animo} onCriticos={() => setPestana('criticos')} />
         </div>
@@ -632,7 +632,7 @@ function Animo({ animo, onCriticos }: { animo: Resultados['animo']; onCriticos: 
     <div className={`${PANEL} col-span-2 p-4`}>
       <p className="text-xs text-zinc-500">Cómo sale la gente</p>
       {total === 0 ? (
-        <p className="mt-2 text-sm text-zinc-400">Sin valoraciones todavía.</p>
+        <p className="mt-2 text-sm text-zinc-500">Sin valoraciones todavía.</p>
       ) : (
         <>
           <div className="mt-2.5 flex h-3 gap-[2px] overflow-hidden rounded-full">
@@ -796,7 +796,7 @@ function VistaResumen({
                 <span className="w-24 shrink-0 text-sm text-zinc-600 dark:text-zinc-300">{etapaLabel(e.etapa)}</span>
                 <Barra pct={e.mediaPct} />
                 <Cien pct={e.mediaPct} className="w-8 shrink-0 text-right text-sm" />
-                <span className="w-20 shrink-0 text-right text-xs tabular-nums text-zinc-400">{e.respuestas} resp.</span>
+                <span className="w-20 shrink-0 text-right text-xs tabular-nums text-zinc-500">{e.respuestas} resp.</span>
               </Link>
             ))}
           </div>
@@ -820,7 +820,7 @@ function VistaResumen({
                   <Barra pct={c.mediaPct} />
                   <Cien pct={c.mediaPct} className="w-8 shrink-0 text-right text-sm" />
                   <span
-                    className={`w-20 shrink-0 text-right text-xs tabular-nums ${part !== null && part < 40 ? 'font-semibold text-amber-600' : 'text-zinc-400'}`}
+                    className={`w-20 shrink-0 text-right text-xs tabular-nums ${part !== null && part < 40 ? 'font-semibold text-amber-600' : 'text-zinc-500'}`}
                     title="Han respondido / alumnado de la clase"
                   >
                     {c.respuestas}
@@ -842,7 +842,7 @@ function VistaResumen({
             </div>
             <span className="shrink-0 text-sm">
               <Cien pct={b.mediaPct} />
-              <span className="text-xs font-normal text-zinc-400"> / 100</span>
+              <span className="text-xs font-normal text-zinc-500"> / 100</span>
             </span>
           </div>
 
@@ -876,7 +876,7 @@ function VistaResumen({
                         )}
                         <div className="mt-1 flex items-center gap-2">
                           <Barra pct={f.mediaPct} />
-                          <span className="w-8 shrink-0 text-right text-xs tabular-nums text-zinc-400">{f.n}</span>
+                          <span className="w-8 shrink-0 text-right text-xs tabular-nums text-zinc-500">{f.n}</span>
                         </div>
                         <div className="mt-1">
                           <Distribucion distribucion={f.distribucion} n={f.n} />
@@ -894,7 +894,7 @@ function VistaResumen({
                         <div key={o.clave} className="flex items-center gap-3">
                           <span className="min-w-0 flex-1 text-sm leading-snug text-zinc-600 dark:text-zinc-300">
                             {o.correcta && <span className="mr-1 text-emerald-600">✓</span>}
-                            {o.texto.trim() || <span className="italic text-zinc-400">(opción sin texto)</span>}
+                            {o.texto.trim() || <span className="italic text-zinc-500">(opción sin texto)</span>}
                           </span>
                           <div className="h-2 w-28 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800 sm:w-40">
                             <div
@@ -904,7 +904,7 @@ function VistaResumen({
                           </div>
                           <span className="w-16 shrink-0 text-right text-xs tabular-nums text-zinc-500">
                             {o.n}
-                            <span className="text-zinc-400"> · {q.n > 0 ? Math.round((o.n / q.n) * 100) : 0}%</span>
+                            <span className="text-zinc-500"> · {q.n > 0 ? Math.round((o.n / q.n) * 100) : 0}%</span>
                           </span>
                         </div>
                       ))}
@@ -933,7 +933,7 @@ function AdelantoComentarios({ grupo, onVerTodos }: { grupo: GrupoComentarios | 
   const total = utiles.reduce((s, c) => s + c.repetido, 0);
   if (utiles.length === 0) {
     return (
-      <p className="mt-1.5 text-xs text-zinc-400">
+      <p className="mt-1.5 text-xs text-zinc-500">
         {grupo.sinCambios.length > 0 && `${grupo.sinCambios.length} ${grupo.sinCambios.length === 1 ? 'dice' : 'dicen'} que no cambiaría${grupo.sinCambios.length === 1 ? '' : 'n'} nada. `}
         {grupo.vacios.length > 0 ? `${plural(grupo.vacios.length, 'respuesta', 'respuestas')} sin contenido («no», «nada»…).` : ''}
         {grupo.sinCambios.length + grupo.vacios.length === 0 && 'Sin respuestas.'}
@@ -988,7 +988,7 @@ function TarjetaComentario({ c, busqueda }: { c: Comentario; busqueda?: string }
             </span>
           )}
         </p>
-        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
           <Procedencia clase={c.clase} etapa={c.etapa} />
           {c.pct !== null && (
             <span title="Valoración media de quien lo escribió">
@@ -1116,13 +1116,13 @@ function VistaComentarios({
               <LetraBadge letra={g.letra} color={g.color} className="!h-6 !w-6 !text-xs" />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold leading-snug text-zinc-900 dark:text-zinc-100">{g.texto}</p>
-                <p className="text-xs text-zinc-400">
+                <p className="text-xs text-zinc-500">
                   {g.bloque} · {total} comentario{total === 1 ? '' : 's'}
                 </p>
               </div>
             </div>
             {lista.length === 0 ? (
-              <p className="text-sm text-zinc-400">{nq ? 'Ningún comentario con ese texto.' : 'Nadie ha escrito nada que leer aquí.'}</p>
+              <p className="text-sm text-zinc-500">{nq ? 'Ningún comentario con ese texto.' : 'Nadie ha escrito nada que leer aquí.'}</p>
             ) : (
               <div className="space-y-2">
                 {/* Con 80 comentarios por pregunta, enseñarlos todos de golpe esconde las otras
@@ -1238,7 +1238,7 @@ function VistaCriticos({ criticas, audiencia }: { criticas: RespuestaCritica[]; 
       {lista.length === 0 ? (
         <div className={`${PANEL} p-8 text-center`}>
           <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
-            🎉 Nadie ha valorado por debajo de {umbral === '45' ? 45 : 70}.
+            Nadie ha valorado por debajo de {umbral === '45' ? 45 : 70}.
           </p>
           <p className="mt-1 text-xs text-zinc-500">
             La valoración más baja es {Math.round(criticas[0].mediaPct)}/100.{' '}
@@ -1298,7 +1298,7 @@ function TarjetaCritica({ c }: { c: RespuestaCritica }) {
           {comentarios.map((x) => (
             <div key={x.id} className="flex gap-2 rounded-xl bg-zinc-50 py-2.5 pl-3.5 pr-2 dark:bg-zinc-800/40">
               <div className="min-w-0 flex-1">
-                <p className="text-xs text-zinc-400">{x.pregunta}</p>
+                <p className="text-xs text-zinc-500">{x.pregunta}</p>
                 <p className="text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line text-zinc-800 dark:text-zinc-100">“{x.valor}”</p>
               </div>
               <BotonEstrella c={{ id: x.id, valor: x.valor, pregunta: x.pregunta, bloque: x.bloque, clase: c.clase, etapa: c.etapa }} />

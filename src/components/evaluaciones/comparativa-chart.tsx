@@ -79,17 +79,17 @@ export default function ComparativaChart({ puntos }: { puntos: PuntoChart[] }) {
             <CartesianGrid strokeDasharray="3 3" className="stroke-zinc-200 dark:stroke-zinc-700" vertical={false} />
             <XAxis
               dataKey="etiqueta"
-              tick={{ fontSize: 11 }}
+              tick={{ fontSize: 12 }}
               tickLine={false}
               axisLine={false}
-              className="fill-zinc-400"
+              className="fill-zinc-500"
             />
-            <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} className="fill-zinc-400" />
+            <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} className="fill-zinc-500" />
             <Tooltip cursor={{ fill: 'rgba(127,127,127,.08)' }} content={<CajaTooltip />} />
             <Bar dataKey="media" radius={[4, 4, 0, 0]} maxBarSize={54} isAnimationActive={false}>
               {/* Etiqueta directa sobre cada barra: pocas barras, así que el valor
                   siempre visible sale más a cuenta que obligar a pasar el ratón. */}
-              <LabelList dataKey="media" position="top" className="fill-zinc-500" fontSize={11} />
+              <LabelList dataKey="media" position="top" className="fill-zinc-500" fontSize={12} />
               {datos.map((d, i) => (
                 <Cell key={i} fill={COLOR[d.audiencia] ?? 'var(--eval-alumnos)'} />
               ))}
