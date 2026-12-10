@@ -67,7 +67,7 @@ function SelectorProfe({
         className={`inline-flex max-w-full items-center gap-1.5 truncate rounded-lg px-2 py-1 text-left text-sm disabled:opacity-50 ${
           actual
             ? 'bg-blue-50 text-blue-800 hover:bg-blue-100 dark:bg-blue-950/50 dark:text-blue-200'
-            : 'border border-dashed border-zinc-300 text-zinc-400 hover:border-zinc-400 dark:border-zinc-600'
+            : 'border border-dashed border-zinc-300 text-zinc-500 hover:border-zinc-400 dark:border-zinc-600'
         }`}
       >
         <UserRound className="h-3.5 w-3.5 shrink-0" />
@@ -91,7 +91,7 @@ function SelectorProfe({
           placeholder="Busca por nombre o correo"
           className="w-full bg-transparent py-1 text-sm outline-none"
         />
-        <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar" className="text-zinc-400">
+        <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar" className="text-zinc-500">
           <X className="h-3.5 w-3.5" />
         </button>
       </div>
@@ -104,11 +104,11 @@ function SelectorProfe({
               className="block w-full px-3 py-1.5 text-left text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800"
             >
               {p.nombre}
-              {p.email && <span className="block text-xs wrap-anywhere text-zinc-400">{p.email}</span>}
+              {p.email && <span className="block text-xs wrap-anywhere text-zinc-500">{p.email}</span>}
             </button>
           </li>
         ))}
-        {encontrados.length === 0 && <li className="px-3 py-1.5 text-sm text-zinc-400">Nadie con ese nombre</li>}
+        {encontrados.length === 0 && <li className="px-3 py-1.5 text-sm text-zinc-500">Nadie con ese nombre</li>}
         {valor && (
           <li className="border-t border-zinc-100 dark:border-zinc-800">
             <button
@@ -267,7 +267,7 @@ export function EnviosProfes() {
 
   if (cargando) {
     return (
-      <p className="flex items-center gap-2 text-sm text-zinc-400">
+      <p className="flex items-center gap-2 text-sm text-zinc-500">
         <Loader2 className="h-4 w-4 animate-spin" /> Cargando…
       </p>
     );
@@ -295,7 +295,7 @@ export function EnviosProfes() {
             className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 font-mono text-sm dark:border-zinc-700 dark:bg-zinc-800"
           />
           <label className="space-y-1">
-            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Libro (opcional)</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Libro (opcional)</span>
             <input
               value={libro}
               onChange={(e) => setLibro(e.target.value)}
@@ -303,7 +303,7 @@ export function EnviosProfes() {
               placeholder="Inglés 3ºESO · guía docente"
               className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800"
             />
-            <span className="block text-xs text-zinc-400">Sale en el correo al profe. Vale para todos los pegados.</span>
+            <span className="block text-xs text-zinc-500">Sale en el correo al profe. Vale para todos los pegados.</span>
           </label>
         </div>
 
@@ -403,7 +403,7 @@ export function EnviosProfes() {
                         Enviada {fecha(f.enviadoAt)}
                       </span>
                     ) : (
-                      <span className="text-zinc-400">Sin enviar</span>
+                      <span className="text-zinc-500">Sin enviar</span>
                     )}
                   </td>
                   <td className="whitespace-nowrap px-3 py-1.5 text-right">
@@ -422,7 +422,7 @@ export function EnviosProfes() {
                       disabled={ocupado !== null}
                       onClick={() => void quitar(f)}
                       aria-label="Quitar"
-                      className="inline-flex items-center rounded-lg p-1 text-zinc-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 dark:hover:bg-red-950"
+                      className="inline-flex items-center rounded-lg p-1 text-zinc-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 dark:hover:bg-red-950"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

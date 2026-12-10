@@ -184,7 +184,7 @@ export function EnviosSobrantes({ filas, onCambio }: Props) {
                   title="Marcar todos los sobrantes de este libro"
                 />
                 {grupo.asignatura} · {cursoLabel(grupo.curso)}
-                <span className="font-normal text-zinc-400">{grupo.cod}</span>
+                <span className="font-normal text-zinc-500">{grupo.cod}</span>
               </label>
               <p className="text-xs text-zinc-500">
                 {grupo.items.length} {grupo.items.length === 1 ? 'sobrante' : 'sobrantes'} · {huecos.length}{' '}
@@ -207,7 +207,7 @@ export function EnviosSobrantes({ filas, onCambio }: Props) {
                         {s.tipo === 'banco' ? 'gratis' : 'de pago'}
                       </span>
                     </td>
-                    <td className="px-2 py-2 text-xs text-zinc-400">{s.nota ?? ''}</td>
+                    <td className="px-2 py-2 text-xs text-zinc-500">{s.nota ?? ''}</td>
                     <td className="px-2 py-2 text-right">
                       <select
                         defaultValue=""

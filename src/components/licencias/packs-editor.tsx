@@ -99,7 +99,7 @@ export function PacksEditor() {
       </Filtros>
 
       {loading && (
-        <p className="mt-6 flex items-center gap-2 text-sm text-zinc-400">
+        <p className="mt-6 flex items-center gap-2 text-sm text-zinc-500">
           <Loader2 className="h-4 w-4 animate-spin" /> Cargando…
         </p>
       )}
@@ -156,7 +156,7 @@ export function PacksEditor() {
                     >
                       <input type="checkbox" checked={on} onChange={() => toggleBook(i, b.cod)} className="size-4 shrink-0 accent-blue-600" />
                       <span className="min-w-0 flex-1 break-words text-zinc-700 dark:text-zinc-200">{b.asignatura}</span>
-                      <span className="shrink-0 text-xs text-zinc-400">{b.cod}</span>
+                      <span className="shrink-0 text-xs text-zinc-500">{b.cod}</span>
                     </label>
                   );
                 })}

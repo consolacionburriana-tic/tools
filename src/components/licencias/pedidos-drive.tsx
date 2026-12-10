@@ -244,7 +244,11 @@ export function PedidosDrive({ drive, previa, tirada: tiradaInicial }: PedidosDr
                     >
                       {f.tipo === 'banco' ? 'Banco' : 'Pago'}
                     </span>
-                    {f.marcadoAt && <span className="ml-1.5 text-xs text-zinc-400">🧾</span>}
+                    {f.marcadoAt && (
+                      <Stamp role="img" aria-label="Marcado como pedido" className="ml-1.5 inline size-4 align-text-bottom text-emerald-600 dark:text-emerald-400">
+                        <title>Marcado como pedido</title>
+                      </Stamp>
+                    )}
                   </td>
                   <td className="px-3 py-2.5 text-right text-zinc-600 dark:text-zinc-300">{f.unidades}</td>
                   <td className="px-3 py-2.5 text-right text-zinc-500">{euros(parseFloat(f.importe || '0'))}</td>

@@ -329,8 +329,8 @@ export function FaltanList({ data }: { data: MissingStudent[] }) {
           <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-4 py-4 text-center text-zinc-400">
-                  ¡Nadie falta aquí! 🎉
+                <td colSpan={8} className="px-4 py-4 text-center text-zinc-500">
+                  ¡Nadie falta aquí!
                 </td>
               </tr>
             )}
@@ -341,7 +341,7 @@ export function FaltanList({ data }: { data: MissingStudent[] }) {
                   sel.has(s.id)
                     ? 'bg-blue-50/60 dark:bg-blue-500/10'
                     : s.manualCompletedAt
-                      ? 'bg-zinc-50/60 text-zinc-400 dark:bg-zinc-800/20'
+                      ? 'bg-zinc-50/60 text-zinc-500 dark:bg-zinc-800/20'
                       : 'bg-white dark:bg-zinc-900'
                 }
               >

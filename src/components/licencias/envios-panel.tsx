@@ -697,7 +697,7 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
                     </td>
                     <td className="px-3 py-1.5">
                       {f.asignatura}
-                      <span className="ml-1 text-xs text-zinc-400">{f.editorial}</span>
+                      <span className="ml-1 text-xs text-zinc-500">{f.editorial}</span>
                     </td>
                     <td className="px-3 py-1.5 font-mono text-[13px]">
                       {editando?.id === f.id ? (
@@ -727,7 +727,7 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
                     </td>
                     <td className="whitespace-nowrap px-3 py-1.5">
                       {f.descartadoAt ? (
-                        <span className="text-xs text-zinc-400">no le toca</span>
+                        <span className="text-xs text-zinc-500">no le toca</span>
                       ) : f.estado === 'enviado' ? (
                         <span className="inline-flex items-center gap-1.5 text-xs">
                           <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
@@ -737,7 +737,7 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
                             type="button"
                             onClick={() => void reenviar(f)}
                             title="Volver a mandarle el mismo código"
-                            className="text-zinc-400 underline decoration-dotted hover:text-blue-600 dark:hover:text-blue-400"
+                            className="text-zinc-500 underline decoration-dotted hover:text-blue-600 dark:hover:text-blue-400"
                           >
                             reenviar
                           </button>
@@ -755,7 +755,7 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
                           type="button"
                           onClick={() => setEditando({ id: f.id, valor: '' })}
                           title="Clic para poner el código a mano"
-                          className="rounded px-1 text-xs text-zinc-400 underline decoration-dotted hover:text-blue-600 dark:hover:text-blue-400"
+                          className="rounded px-1 text-xs text-zinc-500 underline decoration-dotted hover:text-blue-600 dark:hover:text-blue-400"
                         >
                           falta código
                         </button>
@@ -771,7 +771,7 @@ export function EnviosPanel({ presets }: { presets: Preset[] }) {
             </table>
           </div>
 
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-zinc-500">
             {visibles.length} {visibles.length === 1 ? 'fila' : 'filas'} a la vista de {delTipo.length}. Los sobrantes están en su pestaña.{' '}
             <Link href="/gestion/licencias/proceso" className="underline">
               Ver el proceso completo

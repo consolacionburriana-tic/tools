@@ -52,7 +52,7 @@ function Unidades({ row, tipo, onCambio }: { row: Row; tipo: 'pago' | 'banco'; o
             setValor(String(row.unidadesCalculadas));
             guardar(null);
           }}
-          className="text-xs text-zinc-400 line-through hover:text-zinc-600 cursor-pointer dark:hover:text-zinc-200"
+          className="text-xs text-zinc-500 line-through hover:text-zinc-600 cursor-pointer dark:hover:text-zinc-200"
         >
           {row.unidadesCalculadas}
         </button>
@@ -113,7 +113,7 @@ function TablaLibros({
             <tr key={`${r.curso}|${r.cod}`} className="bg-white dark:bg-zinc-900">
               <td className="px-3 py-2.5 font-medium text-zinc-800 dark:text-zinc-100">{r.editorial || '—'}</td>
               <td className="px-3 py-2.5 text-zinc-600 dark:text-zinc-300">
-                {r.asignatura} <span className="text-xs text-zinc-400">{r.nombreLibro}</span>
+                {r.asignatura} <span className="text-xs text-zinc-500">{r.nombreLibro}</span>
               </td>
               <td className="px-3 py-2.5 text-zinc-500">{r.curso}</td>
               <td className="px-3 py-2.5 text-right">
@@ -260,7 +260,7 @@ export function EditorialReport() {
 
   if (loading) {
     return (
-      <p className="flex items-center gap-2 text-sm text-zinc-400">
+      <p className="flex items-center gap-2 text-sm text-zinc-500">
         <Loader2 className="h-4 w-4 animate-spin" /> Cargando…
       </p>
     );
@@ -311,7 +311,7 @@ export function EditorialReport() {
           </div>
         </div>
         {rows.length === 0 ? (
-          <p className="mt-3 text-sm text-zinc-500">No hay pedidos pendientes de procesar. ✅</p>
+          <p className="mt-3 text-sm text-zinc-500">No hay pedidos pendientes de procesar.</p>
         ) : (
           <div className="mt-3">
             <TablaLibros rows={rows} tipo="pago" onCambio={load} />

@@ -276,7 +276,7 @@ export function EnviosAsignar({ abierto, onCerrar, tipo, candidatas, onHecho }: 
                         </td>
                         <td className={`px-1 py-1.5 ${fuera ? 'text-zinc-300 line-through dark:text-zinc-600' : ''}`}>
                           {c.alumno}
-                          <span className="ml-1 text-xs text-zinc-400">
+                          <span className="ml-1 text-xs text-zinc-500">
                             {cursoLabel(c.curso)}
                             {c.letra ? ` ${c.letra}` : ''}
                             {mezcla ? ` · ${c.asignatura}` : ''}

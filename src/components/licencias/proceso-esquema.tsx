@@ -403,12 +403,12 @@ export function ProcesoEsquema() {
         </div>
       </div>
 
-      <p className="flex items-start gap-1.5 text-xs text-zinc-400">
+      <p className="flex items-start gap-1.5 text-xs text-zinc-500">
         <Gift className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         Los CSV tienen el mismo formato que las hojas del Sheet, así que todo esto se puede seguir haciendo a mano
         en el Excel de siempre.
       </p>
-      <p className="flex items-start gap-1.5 text-xs text-zinc-400">
+      <p className="flex items-start gap-1.5 text-xs text-zinc-500">
         <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         Los correos a familias salen de <strong>{COLEGIO.correoLicencias}</strong>, que es también donde
         contestan.

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { BookOpen, CalendarClock, Check, ChevronLeft, Info, Languages, Link2, Loader2, TriangleAlert } from 'lucide-react';
+import { BookOpen, CalendarClock, Check, ChevronLeft, ChevronRight, CircleX, Info, Languages, Link2, Loader2, TriangleAlert, type LucideIcon } from 'lucide-react';
 import {
   type Candidate,
   type CatalogBook,
@@ -107,7 +107,7 @@ function BookCard({ book, on, onToggle }: { book: CatalogBook; on: boolean; onTo
             </span>
           )}
         </span>
-        <span className="block text-xs break-words text-zinc-400">
+        <span className="block text-xs break-words text-zinc-500">
           {book.editorial}
           {book.nombreLibro ? ` · ${book.nombreLibro}` : ''}
         </span>
@@ -116,6 +116,16 @@ function BookCard({ book, on, onToggle }: { book: CatalogBook; on: boolean; onTo
         {euros(parseFloat(book.precio || '0'))}
       </span>
     </button>
+  );
+}
+
+/** Una línea de las notas del catálogo, con su icono de lucide delante (antes eran emojis). */
+function Punto({ icono: Icono, children }: { icono: LucideIcon; children: React.ReactNode }) {
+  return (
+    <p className="flex gap-2">
+      <Icono aria-hidden className="mt-0.5 size-4 shrink-0 opacity-70" />
+      <span className="min-w-0">{children}</span>
+    </p>
   );
 }
 
@@ -400,7 +410,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                     enterKeyHint="search"
                     className="h-12 px-4 tracking-wide"
                   />
-                  <p className="mt-2 text-xs text-zinc-400">
+                  <p className="mt-2 text-xs text-zinc-500">
                     El NIA es el número de identificación del alumno, sale en el boletín de notas y en Educamos.
                     Con el DNI del familiar deberías poder identificar al alumno, si no es posible, contacta con
                     nosotros.
@@ -410,7 +420,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
 
               <div className="mt-3 min-h-[1.25rem]">
                 {searching && (
-                  <p className="flex items-center gap-2 text-sm text-zinc-400">
+                  <p className="flex items-center gap-2 text-sm text-zinc-500">
                     <Loader2 className="h-4 w-4 animate-spin" /> {token ? 'Entrando…' : 'Buscando…'}
                   </p>
                 )}
@@ -424,7 +434,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
 
               {candidates.length > 0 && (
                 <div className="mt-1 space-y-2">
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-zinc-500">
                     {candidates.length > 1 ? 'Selecciona a tu hijo/a' : 'Confirma al alumno/a'} (nombre abreviado por privacidad):
                   </p>
                   {candidates.map((c) => (
@@ -437,7 +447,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                     >
                       <span className="min-w-0 font-semibold break-words text-zinc-900 dark:text-zinc-100">
                         {c.maskedName}
-                        <span className="ml-2 inline-block text-xs font-normal text-zinc-400">{cursoLabel(c.cursoLabel)}</span>
+                        <span className="ml-2 inline-block text-xs font-normal text-zinc-500">{cursoLabel(c.cursoLabel)}</span>
                       </span>
                       {loading ? (
                         <Loader2 className="h-4 w-4 shrink-0 animate-spin text-zinc-400" />
@@ -455,13 +465,13 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                 <button
                   type="button"
                   onClick={entrarConDocumento}
-                  className="mt-2 inline-flex min-h-10 items-center text-left text-xs text-zinc-400 underline hover:text-zinc-600 dark:hover:text-zinc-300 cursor-pointer"
+                  className="mt-2 inline-flex min-h-10 items-center text-left text-xs text-zinc-500 underline hover:text-zinc-600 dark:hover:text-zinc-300 cursor-pointer"
                 >
                   ¿Falta algún hijo/a? Entrar con DNI/NIE o NIA
                 </button>
               )}
 
-              <p className="mt-6 text-xs text-zinc-400">
+              <p className="mt-6 text-xs text-zinc-500">
                 ¿Dudas o algún error? Escríbenos a{' '}
                 <a href={`mailto:${COLEGIO.correoTic}`} className="wrap-anywhere underline hover:text-zinc-600 dark:hover:text-zinc-300">
                   {COLEGIO.correoLicencias}
@@ -524,7 +534,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
               </div>
 
               {effCurso.endsWith('PDC') && (
-                <p className="mt-1.5 text-xs text-zinc-400">La licencia de inglés no es necesaria en el programa PDC.</p>
+                <p className="mt-1.5 text-xs text-zinc-500">La licencia de inglés no es necesaria en el programa PDC.</p>
               )}
 
               {bancoLibros && catalog.length === 0 ? (
@@ -537,14 +547,14 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                 </div>
               ) : bancoLibros ? (
                 <div className="mt-3 space-y-1.5 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-100">
-                  <p>▶️ Al estar en el banco de libros, tenéis incluidos los libros <strong>en papel</strong> y <strong>algunas licencias digitales</strong> de esos libros.</p>
-                  <p>📙 Otros libros (inglés, optativas…) <strong>no</strong> están incluidos en el banco de libros, y por eso podéis solicitar aquí sus licencias digitales, junto a algunos que no incluyen licencia digital.</p>
-                  <p>❌ Adquirir la licencia digital no incluye el libro en papel.</p>
+                  <Punto icono={ChevronRight}>Al estar en el banco de libros, tenéis incluidos los libros <strong>en papel</strong> y <strong>algunas licencias digitales</strong> de esos libros.</Punto>
+                  <Punto icono={BookOpen}>Otros libros (inglés, optativas…) <strong>no</strong> están incluidos en el banco de libros, y por eso podéis solicitar aquí sus licencias digitales, junto a algunos que no incluyen licencia digital.</Punto>
+                  <Punto icono={CircleX}>Adquirir la licencia digital no incluye el libro en papel.</Punto>
                 </div>
               ) : (
                 <div className="mt-3 space-y-1.5 rounded-xl bg-blue-50 p-3 text-sm text-blue-900 dark:bg-blue-500/10 dark:text-blue-100">
-                  <p>▶️ Los alumnos que no forman parte del banco de libros pueden solicitar aquí sus licencias digitales — podéis elegir todas o ninguna.</p>
-                  <p>❌ La licencia digital no incluye el libro en papel.</p>
+                  <Punto icono={ChevronRight}>Los alumnos que no forman parte del banco de libros pueden solicitar aquí sus licencias digitales — podéis elegir todas o ninguna.</Punto>
+                  <Punto icono={CircleX}>La licencia digital no incluye el libro en papel.</Punto>
                 </div>
               )}
 
@@ -558,7 +568,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                       {g.name && (
                         <div className="flex items-center justify-between gap-3 px-1 pt-1">
                           <p className="min-w-0 text-sm font-semibold break-words text-zinc-700 dark:text-zinc-300">{g.name}</p>
-                          {g.hint && <span className="shrink-0 text-xs text-zinc-400">{g.hint}</span>}
+                          {g.hint && <span className="shrink-0 text-xs text-zinc-500">{g.hint}</span>}
                         </div>
                       )}
                       {g.books.map((b) => (
@@ -624,7 +634,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                       <span className="shrink-0 whitespace-nowrap tabular-nums">{euros(parseFloat(b.precio || '0'))}</span>
                     </li>
                   ))}
-                  {selected.size === 0 && <li className="text-zinc-400">Sin licencias seleccionadas</li>}
+                  {selected.size === 0 && <li className="text-zinc-500">Sin licencias seleccionadas</li>}
                 </ul>
                 <div className="mt-3 flex justify-between border-t border-zinc-200 dark:border-zinc-700 pt-2 font-bold text-zinc-900 dark:text-zinc-100">
                   <span>Total</span>
@@ -633,7 +643,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
               </div>
 
               <label htmlFor="lic-email" className="mt-5 mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                Correo electrónico para la confirmación <span className="font-normal text-zinc-400">(opcional)</span>
+                Correo electrónico para la confirmación <span className="font-normal text-zinc-500">(opcional)</span>
               </label>
 
               {correoMascara && !editandoCorreo ? (
@@ -653,7 +663,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                       Usar otro correo
                     </button>
                   </div>
-                  <p className="mt-1.5 text-xs text-zinc-400">
+                  <p className="mt-1.5 text-xs text-zinc-500">
                     Es el correo que tenemos de la familia: te enviaremos ahí la confirmación, sin que tengas que
                     escribirlo. Lo mostramos a medias por protección de datos.
                   </p>
@@ -685,13 +695,13 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                       Usar el que ya tenéis ({correoMascara})
                     </button>
                   )}
-                  <p className="mt-1.5 text-xs text-zinc-400">
+                  <p className="mt-1.5 text-xs text-zinc-500">
                     Si no lo indicas, no recibirás un correo de confirmación, pero el pedido quedará registrado
                     igualmente.
                   </p>
                 </>
               )}
-              <p className="mt-1 text-xs text-zinc-400">
+              <p className="mt-1 text-xs text-zinc-500">
                 Las licencias llegarán a los alumnos a <strong className="font-medium">finales de septiembre / inicio de octubre</strong>.
               </p>
 
@@ -757,7 +767,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                   ¡Pedido realizado con éxito!
                 </motion.h2>
                 <p className="mt-2 text-base font-medium text-zinc-700 dark:text-zinc-200">
-                  Todo correcto: hemos registrado tu pedido perfectamente ✅
+                  Todo correcto: hemos registrado tu pedido perfectamente
                 </p>
                 <p className="mt-1 text-sm text-zinc-500">
                   {result.emailStatus === 'sent'
@@ -771,7 +781,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                   <p className="font-medium text-zinc-900 dark:text-zinc-100">
                     {student.maskedName} {student.apellidos}
                   </p>
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-zinc-500">
                     {cursoLabel(effCurso || curso)} · {result.itemCount} {result.itemCount === 1 ? 'licencia' : 'licencias'}
                   </p>
                 </div>
@@ -783,7 +793,7 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                     </li>
                   ))}
                   {selectedBooks.length === 0 && (
-                    <li className="px-4 py-2.5 text-sm text-zinc-400">Sin licencias de pago</li>
+                    <li className="px-4 py-2.5 text-sm text-zinc-500">Sin licencias de pago</li>
                   )}
                 </ul>
                 <div className="flex justify-between border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-3 font-bold text-zinc-900 dark:text-zinc-100">
