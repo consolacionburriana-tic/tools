@@ -189,7 +189,7 @@ export function ListasPanel({
         }
       >
         <Button onClick={generar} disabled={elegidas.length === 0 || !carpetaBaseLista} cargando={trabajando}>
-          {!trabajando && <FileSpreadsheet />}
+          <FileSpreadsheet />
           {trabajando ? 'Generando…' : 'Generar las listas'}
         </Button>
       </BarraAcciones>

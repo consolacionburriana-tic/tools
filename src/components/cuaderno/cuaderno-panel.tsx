@@ -183,7 +183,7 @@ function AjustesCard({
                 cargando={guardando}
                 onClick={() => guardar({ carpetaBase: carpeta.trim() })}
               >
-                {!guardando && <Check />} Comprobar y guardar
+                <Check /> Comprobar y guardar
               </Button>
             </div>
           </Campo>

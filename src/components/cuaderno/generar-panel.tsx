@@ -375,7 +375,7 @@ export function GenerarPanel({
         }
       >
         <Button onClick={lanzar} disabled={bloqueado} cargando={lanzando}>
-          {!lanzando && <Play />}
+          <Play />
           Generar {documentos ? plural(documentos, 'documento', 'documentos') : 'el cuaderno'}
         </Button>
       </BarraAcciones>

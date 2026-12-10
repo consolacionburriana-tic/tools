@@ -93,11 +93,11 @@ export function TablaParticipacion({
         <table className="w-full min-w-[20rem] text-sm">
           <thead>
             <tr className="border-b border-zinc-100 dark:border-zinc-800">
-              <th className="p-2 text-left text-xs font-semibold uppercase tracking-wide text-zinc-400">Alumno</th>
+              <th className="p-2 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Alumno</th>
               {columnas.map((c) => (
                 <th key={c} className={`p-2 align-bottom ${c === otro ? 'bg-zinc-50/70 dark:bg-zinc-800/30' : ''}`}>
                   <span className="block text-center text-xs font-semibold text-zinc-600 dark:text-zinc-300">
-                    {TITULO[c]} <span className="font-normal text-zinc-400">{cuantos(c)}</span>
+                    {TITULO[c]} <span className="font-normal text-zinc-500 dark:text-zinc-400">{cuantos(c)}</span>
                   </span>
                   {puedeEditar && (
                     <span className="mt-1 flex justify-center gap-0.5">
@@ -166,7 +166,7 @@ export function TablaParticipacion({
         </table>
       </div>
       {!puedeEditar && (
-        <p className="px-1 text-xs text-zinc-400">Aquí solo miras: esto lo cambian dirección o TIC.</p>
+        <p className="px-1 text-xs text-zinc-500 dark:text-zinc-400">Aquí solo miras: esto lo cambian dirección o TIC.</p>
       )}
     </div>
   );

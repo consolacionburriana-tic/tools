@@ -59,6 +59,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Rotulo } from '@/components/ui/rotulo';
 import { Segmentado } from '@/components/ui/segmentado';
+import { Vacio } from '@/components/ui/vacio';
 import { ETAPA_LABEL as ETAPA_LABEL_ETAPAS, ETAPAS, type Etapa } from '@/lib/cursos';
 import { plural } from '@/lib/texto';
 
@@ -507,9 +508,11 @@ export function AlumnadoPanel({
           </div>
 
           {visibles.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-zinc-400">
-              {buscando ? 'Nadie con ese nombre, NIA ni DNI.' : 'No hay alumnado activo aquí.'}
-            </p>
+            <Vacio
+              icono={buscando ? <Search /> : <Users />}
+              titulo={buscando ? 'Nadie con ese nombre, NIA ni DNI' : 'No hay alumnado activo aquí'}
+              className="rounded-none border-0 px-3 py-8"
+            />
           ) : (
             <ul className="max-h-[calc(100vh-16rem)] divide-y divide-zinc-100 overflow-y-auto dark:divide-zinc-800">
               {visibles.map((a) => (
@@ -530,7 +533,7 @@ export function AlumnadoPanel({
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-medium break-words text-zinc-900 dark:text-zinc-100">
-                        {a.numero !== null && <span className="mr-1.5 text-xs text-zinc-400">{a.numero}</span>}
+                        {a.numero !== null && <span className="mr-1.5 text-xs text-zinc-500 dark:text-zinc-400">{a.numero}</span>}
                         {a.completo}
                       </span>
                       {(buscando || !clase) && (
@@ -627,7 +630,7 @@ export function ResumenAlumnado({
     <p className="inline-flex items-center gap-1.5 text-xs text-zinc-500">
       <Users className="h-3.5 w-3.5" /> {total} {total === 1 ? 'alumno' : 'alumnos'} activos en {clases}{' '}
       {clases === 1 ? 'clase' : 'clases'}
-      {etapas.length > 0 && <span className="text-zinc-400">de {listaEtapas(etapas)}</span>}
+      {etapas.length > 0 && <span className="text-zinc-500 dark:text-zinc-400">de {listaEtapas(etapas)}</span>}
     </p>
   );
 }

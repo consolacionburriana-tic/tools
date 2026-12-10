@@ -366,7 +366,7 @@ export function RepartoAlumnos({
             disabled={guardando}
             onClick={() => void confirmar(true)}
           >
-            {!confirmando && <Check aria-hidden />}
+            <Check aria-hidden />
             Confirmar el reparto de este curso
           </Button>
         )}

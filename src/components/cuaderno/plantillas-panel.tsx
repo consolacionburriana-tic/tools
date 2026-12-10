@@ -373,7 +373,7 @@ function FilaPlantilla({ plantilla }: { plantilla: PlantillaUI }) {
                   {etiquetasVisibles.map((etiqueta) => (
                     <div key={etiqueta.clave} className="flex flex-wrap items-center gap-2">
                       <Etiqueta mono>{`<<${etiqueta.cruda}>>`}</Etiqueta>
-                      <span aria-hidden className="text-zinc-400">
+                      <span aria-hidden className="text-zinc-500 dark:text-zinc-400">
                         →
                       </span>
                       <Selector
@@ -525,7 +525,7 @@ function NuevaPlantilla({ cuenta }: { cuenta: string | null }) {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Button onClick={anadir} disabled={url.trim().length < 10} cargando={guardando}>
-            {!guardando && <Plus />} Añadir y analizar
+            <Plus /> Añadir y analizar
           </Button>
           {cuenta && (
             <p className="text-sm text-zinc-500 dark:text-zinc-400">

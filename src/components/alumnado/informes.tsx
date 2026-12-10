@@ -10,7 +10,7 @@
 // no te toca, ni las becas si no te tocan).
 
 import { useMemo, useState } from 'react';
-import { FileDown, FileSpreadsheet, FileText, Loader2, Mail, Users } from 'lucide-react';
+import { FileDown, FileSpreadsheet, FileText, Mail, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { columnasDisponibles, type ClaveColumna, type ColumnaInforme } from '@/lib/alumnado-informe';
 import { TIPO_LISTA_LABEL, type TipoLista } from '@/lib/alumnado-listas';
@@ -104,8 +104,8 @@ function ListasRapidas({ clases, claseActual }: { clases: ClaseListado[]; claseA
               </span>
             </div>
             <div className="mt-auto flex flex-wrap gap-2">
-              <Button type="button" size="sm" variant="suave" disabled={bajando !== null} onClick={() => void bajar(tipo)}>
-                {bajando === tipo ? <Loader2 className="animate-spin" /> : <FileSpreadsheet aria-hidden />} Excel
+              <Button type="button" size="sm" variant="suave" cargando={bajando === tipo} disabled={bajando !== null} onClick={() => void bajar(tipo)}>
+                <FileSpreadsheet aria-hidden /> Excel
               </Button>
               <GuardarEnDrive
                 size="sm"
@@ -333,10 +333,11 @@ export function Informes({
               key={b.f}
               type="button"
               variant={b.principal ? 'default' : 'outline'}
+              cargando={descargando === b.f}
               disabled={descargando !== null}
               onClick={() => void descargar(b.f)}
             >
-              {descargando === b.f ? <Loader2 className="animate-spin" /> : b.icono} {b.texto}
+              {b.icono} {b.texto}
             </Button>
           ))}
           <GuardarEnDrive

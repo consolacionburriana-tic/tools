@@ -63,7 +63,7 @@ export function TarjetaProteccion({
 
   if (!proteccion && !puedeParticipacion && !puedeServicios) {
     return (
-      <p className="px-1 text-xs text-zinc-400">
+      <p className="px-1 text-xs text-zinc-500 dark:text-zinc-400">
         La protección de datos (imagen, redes, AMPA y ONG) solo la ven dirección, secretaría, jefatura, orientación y
         el tutor/a de su clase.
       </p>
@@ -113,10 +113,10 @@ export function TarjetaProteccion({
               <Button
                 type="button"
                 size="sm"
-                disabled={guardando === 'todo'}
+                cargando={guardando === 'todo'}
                 onClick={() => guardar('todo', { imagen: true, redes: true, ampa: true, ong: true }, 'proteccion')}
               >
-                {guardando === 'todo' ? <Loader2 className="animate-spin" /> : <Check aria-hidden />}
+                <Check aria-hidden />
                 Todo sí
               </Button>
             )}
@@ -166,14 +166,14 @@ export function TarjetaProteccion({
           )}
         </>
       ) : (
-        <p className="text-xs text-zinc-400">
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
           La protección de datos de este alumno no te toca: se ve la de tu etapa.
         </p>
       )}
 
       {puedeParticipacion && (
         <div className="mt-2.5 space-y-1 border-t border-zinc-100 pt-2.5 dark:border-zinc-800">
-          <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Participación</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Participación</p>
           <Interruptor
             etiqueta="Banco de libros"
             ayuda="Se gestiona también en el panel del banco"
@@ -195,7 +195,7 @@ export function TarjetaProteccion({
 
       {puedeServicios && (
         <div className="mt-2.5 space-y-1 border-t border-zinc-100 pt-2.5 dark:border-zinc-800">
-          <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Comedor y complementarias</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Comedor y complementarias</p>
           <Interruptor
             etiqueta="Comedor"
             ayuda="Se queda a comer en el colegio"
@@ -355,7 +355,7 @@ function Interruptor({
               puesto ? 'translate-x-[1.375rem]' : 'translate-x-0.5'
             }`}
           >
-            {guardando && <Loader2 className="h-3 w-3 animate-spin text-zinc-400" />}
+            {guardando && <Loader2 className="h-3 w-3 animate-spin text-zinc-500" />}
           </span>
         </button>
       ) : (

@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, Check, ChevronDown, Loader2, Mail, MessageSquare, Search, Trash2, Undo2 } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown, Mail, MessageSquare, Search, Trash2, Undo2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
@@ -211,10 +211,10 @@ export function FichaNouvinguts({ inicial, puede }: { inicial: FichaNouvingut; p
             ) : r.listo ? (
               <Button
                 className="w-full"
-                disabled={ocupado === 'ficha'}
+                cargando={ocupado === 'ficha'}
                 onClick={() => patch({ accion: 'cerrar' }, `${ficha.nombre} sale de nouvinguts`)}
               >
-                {ocupado === 'ficha' ? <Loader2 className="animate-spin" /> : <Check />} Cerrar ciclo: sale de nouvinguts
+                <Check /> Cerrar ciclo: sale de nouvinguts
               </Button>
             ) : (
               <div className="space-y-2">
@@ -725,8 +725,8 @@ function EsperandoEducamos({ ctx }: { ctx: Ctx }) {
       {resultados && resultados.length === 0 && <p className="text-sm text-zinc-500 dark:text-zinc-400">Nadie con ese nombre en la BBDD central.</p>}
       <form onSubmit={buscar} className="flex gap-2">
         <Input buscar value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar en el alumnado para vincular a mano" aria-label="Buscar en el alumnado" />
-        <Button type="submit" variant="outline" size="icon" disabled={buscando || q.trim().length < 2} aria-label="Buscar">
-          {buscando ? <Loader2 className="animate-spin" /> : <Search />}
+        <Button type="submit" variant="outline" size="icon" cargando={buscando} disabled={q.trim().length < 2} aria-label="Buscar">
+          <Search />
         </Button>
       </form>
 

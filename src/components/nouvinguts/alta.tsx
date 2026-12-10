@@ -5,7 +5,7 @@
 // sincronización de Educamos, el sistema lo vincula solo.
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, UserPlus } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -148,8 +148,8 @@ export function AltaNouvingut({ abierto, onCerrar }: { abierto: boolean; onCerra
             </div>
           )}
 
-          <Button type="submit" size="lg" disabled={guardando} className="w-full">
-            {guardando && <Loader2 className="animate-spin" />} Apuntar
+          <Button type="submit" size="lg" cargando={guardando} className="w-full">
+            Apuntar
           </Button>
         </form>
       </DialogContent>

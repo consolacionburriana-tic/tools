@@ -17,7 +17,7 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, Loader2, Mail } from 'lucide-react';
+import { GripVertical, Mail } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
@@ -185,8 +185,8 @@ export function ProcesoNouvinguts({
       </div>
 
       <BarraAcciones visible={sucio} resumen="Hay cambios sin guardar" ancho="ancho">
-        <Button type="button" onClick={guardar} disabled={guardando}>
-          {guardando && <Loader2 className="animate-spin" />} Guardar el proceso
+        <Button type="button" onClick={guardar} cargando={guardando}>
+          Guardar el proceso
         </Button>
       </BarraAcciones>
     </div>
@@ -374,8 +374,8 @@ function TraerAltas() {
             </p>
           )}
           {previa.nuevos > 0 && (
-            <Button type="button" size="sm" disabled={ocupado} onClick={() => llamar(false)}>
-              {ocupado && <Loader2 className="animate-spin" />} Traer {previa.nuevos}
+            <Button type="button" size="sm" cargando={ocupado} onClick={() => llamar(false)}>
+              Traer {previa.nuevos}
             </Button>
           )}
         </div>

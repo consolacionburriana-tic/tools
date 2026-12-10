@@ -228,7 +228,7 @@ export function CeldaAlumno({ numero, nombre, clase }: { numero: number | null; 
   return (
     <td className="max-w-[15rem] p-2 text-zinc-800 dark:text-zinc-100">
       <span className="block break-words">
-        {numero !== null && <span className="mr-1.5 text-xs text-zinc-400">{numero}</span>}
+        {numero !== null && <span className="mr-1.5 text-xs text-zinc-500 dark:text-zinc-400">{numero}</span>}
         {nombre}
       </span>
       {clase && <span className="block text-xs text-zinc-500 dark:text-zinc-400">{clase}</span>}

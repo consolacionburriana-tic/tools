@@ -208,7 +208,7 @@ export function TutoriasPanel({ clases: inicial, profes }: { clases: ClaseConTut
                   void accion({ accion: 'promocionar' }, (r) => `${plural(r.movidas, 'tutoría movida', 'tutorías movidas')}, ${plural(r.liberadas, 'liberada', 'liberadas')}`)
                 }
               >
-                {!enMarcha && <ArrowRight aria-hidden />}
+                <ArrowRight aria-hidden />
                 Aplicar promoción
               </Button>
               <Button variant="ghost" size="sm" onClick={() => setPrevia(null)}>

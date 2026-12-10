@@ -125,8 +125,8 @@ export function ListaNouvinguts({
               key={n.id}
               tono="ok"
               accion={
-                <Button variant="outline" size="sm" disabled={cerrando === n.id} onClick={() => cerrar(n)}>
-                  {cerrando === n.id ? <Loader2 className="animate-spin" /> : <Check />} Cerrar ciclo
+                <Button variant="outline" size="sm" cargando={cerrando === n.id} onClick={() => cerrar(n)}>
+                  <Check /> Cerrar ciclo
                 </Button>
               }
             >
