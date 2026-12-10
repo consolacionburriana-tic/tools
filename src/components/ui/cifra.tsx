@@ -49,11 +49,11 @@ export function Cifra({
       <span className="flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400 [&_svg]:size-4 [&_svg]:shrink-0">
         {punto && <span aria-hidden className={cn('size-2 shrink-0 rounded-full', punto)} />}
         {icono}
-        <span className="min-w-0 truncate">{etiqueta}</span>
+        <span className="min-w-0 break-words">{etiqueta}</span>
       </span>
       <span
         className={cn(
-          'mt-1 block text-2xl font-semibold tracking-tight tabular-nums',
+          'mt-1 block text-2xl font-semibold tracking-tight break-words tabular-nums',
           tono ? TONO_VALOR[tono] : 'text-zinc-900 dark:text-zinc-100',
         )}
       >

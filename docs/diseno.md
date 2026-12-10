@@ -27,7 +27,7 @@ chips (`BOTON_PRIMARIO`, `ESTILO_CAMPO`…): usa estas.
 | Una clase, un código, una ruta | `Etiqueta` | `ui/etiqueta` |
 | Agrupar en una caja | `Tarjeta`, `TarjetaCabecera`, `TarjetaCuerpo` | `ui/tarjeta` |
 | Ir a otra pantalla desde una lista de opciones | `TarjetaEnlace` | `ui/tarjeta` |
-| Cifras con su nombre | `Cifras` + `Cifra` | `ui/cifra` |
+| Cifras con su nombre (nombre y valor parten línea, nunca se cortan) | `Cifras` + `Cifra` | `ui/cifra` |
 | No hay nada que enseñar | `Vacio` | `ui/vacio` |
 | Avisar de algo dentro de la página | `Aviso` (`info`, `aviso`, `error`, `ok`) | `ui/aviso` |
 | Avisar de algo hecho | `toast` (con `action: { label: 'Deshacer', … }` si se puede) | `sonner` |
@@ -42,7 +42,7 @@ chips (`BOTON_PRIMARIO`, `ESTILO_CAMPO`…): usa estas.
 | Encabezar un grupo («AHORA», «RESUMEN») | `Rotulo` | `ui/rotulo` |
 | Una persona | `Avatar` (`neutro` si el color estorba), `Avatares` | `ui/avatar` |
 | El icono de un módulo | `IconoModulo` (identidad en `src/lib/modulos.ts`) | `ui/icono-modulo` |
-| Mientras carga | `loading.tsx` con `SkeletonPage` y `SkeletonKpis`/`SkeletonRows`/`SkeletonTabla` | `ui/skeleton` |
+| Mientras carga | `loading.tsx` con `SkeletonPage` y `SkeletonKpis` (con la misma `className` que sus `Cifras`)/`SkeletonRows`/`SkeletonTabla` | `ui/skeleton` |
 | Saber qué enlace se ha pulsado | `NavPending` / `NavArrow` dentro del `Link` | `ui/nav-pending` |
 
 **Modelo**: Nouvinguts (`components/nouvinguts/`) es el primer módulo rehecho con todo esto;
