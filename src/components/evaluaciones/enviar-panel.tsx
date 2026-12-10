@@ -14,6 +14,7 @@ import { COLEGIO } from '@/lib/colegio';
 import { ETAPA_LABEL, ETAPAS_VISIBLES as ETAPAS_CENTRO } from '@/lib/cursos';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
 
 interface Plantilla {
   id: string;
@@ -1086,14 +1087,9 @@ export function EnviarPanel({
                   className="w-auto"
                 />
                 {atajos(ahora).map((a) => (
-                  <button
-                    key={a.label}
-                    type="button"
-                    onClick={() => setCuando(aLocal(a.fecha))}
-                    className="inline-flex min-h-10 items-center rounded-full bg-white px-3 py-1.5 text-xs font-medium text-violet-700 ring-1 ring-violet-200 hover:bg-violet-100 dark:bg-zinc-900 dark:text-violet-300 dark:ring-violet-500/30"
-                  >
+                  <Button key={a.label} type="button" variant="outline" size="sm" onClick={() => setCuando(aLocal(a.fecha))}>
                     {a.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
               {cuando && !cuandoValido && (
@@ -1134,46 +1130,35 @@ export function EnviarPanel({
                 {usaCr && modo === 'ahora' && ' Lo de Classroom no se puede retirar desde aquí.'}
               </p>
               <div className="flex gap-2">
-                <button
+                <Button
                   type="button"
-                  disabled={busy}
+                  size="lg"
+                  cargando={busy}
                   onClick={() => void accion(modo === 'programar' ? 'programar' : 'enviar')}
-                  className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold text-white disabled:opacity-50 ${
-                    modo === 'programar' ? 'bg-violet-600 hover:bg-violet-700' : 'bg-rose-600 hover:bg-rose-700'
-                  }`}
+                  className="flex-1"
                 >
-                  {busy ? (
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                  ) : modo === 'programar' ? (
-                    <CalendarClock className="h-5 w-5" />
-                  ) : (
-                    <Send className="h-5 w-5" />
-                  )}
+                  {modo === 'programar' ? <CalendarClock /> : <Send />}
                   {modo === 'programar' ? 'Sí, programar' : 'Sí, enviar ahora'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmando(false)}
-                  className="rounded-xl border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
-                >
+                </Button>
+                <Button type="button" variant="outline" size="lg" onClick={() => setConfirmando(false)}>
                   Cancelar
-                </button>
+                </Button>
               </div>
             </div>
           ) : (
-            <button
+            <Button
               type="button"
+              size="lg"
+              partir
               disabled={busy || !puedeEnviar}
               onClick={() => setConfirmando(true)}
-              className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold text-white disabled:opacity-50 ${
-                modo === 'programar' ? 'bg-violet-600 hover:bg-violet-700' : 'bg-blue-600 hover:bg-blue-700'
-              }`}
+              className="w-full justify-center text-center"
             >
-              {modo === 'programar' ? <CalendarClock className="h-5 w-5" /> : <Send className="h-5 w-5" />}
+              {modo === 'programar' ? <CalendarClock /> : <Send />}
               {modo === 'programar'
                 ? `Programar ${resumenEnvio}${cuandoValido && cuandoFecha ? ` · ${fmtFecha(cuandoFecha.toISOString())}` : ''}`
                 : `Enviar ${resumenEnvio}`}
-            </button>
+            </Button>
           )}
         </div>
       </div>

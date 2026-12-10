@@ -14,6 +14,7 @@ import { stepAnim } from '@/lib/motion';
 import { haptic } from '@/lib/haptics';
 import { COLEGIO } from '@/lib/colegio';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 interface Pack {
   name: string;
@@ -603,13 +604,14 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
                 <span className="text-lg font-bold text-zinc-900 tabular-nums dark:text-zinc-100">{euros(total)}</span>
               </div>
 
-              <button
+              <Button
                 type="button"
+                size="lg"
                 onClick={() => { setError(null); setStep('review'); }}
-                className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700 cursor-pointer"
+                className="mt-4 w-full"
               >
                 Continuar
-              </button>
+              </Button>
             </Card>
           </motion.div>
         )}
@@ -704,14 +706,9 @@ export function LicenciasForm({ deadline, noteText, processedBeforeStart, tokenA
 
               {error && <p className="mt-4 text-sm wrap-anywhere text-red-600 dark:text-red-400">{error}</p>}
 
-              <button
-                type="button"
-                disabled={loading}
-                onClick={confirmar}
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
-              >
-                {loading && <Loader2 className="h-4 w-4 animate-spin" />} Confirmar pedido
-              </button>
+              <Button type="button" size="lg" cargando={loading} onClick={confirmar} className="mt-5 w-full">
+                Confirmar pedido
+              </Button>
             </Card>
           </motion.div>
         )}
