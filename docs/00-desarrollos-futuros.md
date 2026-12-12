@@ -28,6 +28,8 @@ Reglas para quien lo toque (personas o agentes):
 
 ## Ideas (sin decidir)
 
+- **Horarios · «Cosas que conviene revisar» de la importación, próximamente** (David, 12-dic-2026; [`07`](./07-horarios.md)): hoy el aviso lista una línea por caso y se repite mucho (cuatro «Algo escrito a mano» seguidos de la misma profe). Arreglar: (1) agrupar avisos del mismo tipo y profe; (2) «Clase que solo está en la hoja del profe» (p. ej. FRANCÉS 4º, FIS 2ºA: la hoja de la clase no tiene nada a esa hora) y «Código que no está en la leyenda» (`NG` → ¿`ING`?) deben dejar **elegir o corregir ahí mismo** (asignar grupo, mapear el código) en vez de entrar «tal cual»; (3) el `O` suelto por maquetación del Word no debería ni avisar; (4) textos como «Cod. VALENCIÀ», «Cod. INGLÉS», «PERMANENCIA», «Cod. LENGUA» probablemente son códigos/guardias reconocibles: ver qué son y mapearlos en vez de «Otros».
+- **Alumnado · diff al importar alumnos** (David, 12-dic-2026; [`21`](./21-alumnado.md), [`06`](./06-fuente-unica-alumnado.md)): antes de aplicar una importación, enseñar un buen diff (altas, bajas, cambios de campo, de grupo) y poder **elegir fila a fila** qué se aplica cuando hay «problemitas» (duplicados dudosos, cambios raros, bajas inesperadas), en vez de todo o nada.
 - **Oratorios por rondas**: dar la 1.ª sesión a todas las clases, luego la 2.ª… (diseño pensado en [`26`](./26-oratorios.md)).
 - **Robótica · reservas o registro de uso** de los kits ([`33`](./33-inventario.md)).
 - **Inventario · que un profe avise de una avería de su aula** y entre como arreglo.
