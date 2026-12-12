@@ -1152,8 +1152,9 @@ async function avisarTodo(id: string, q: Quien, soloPendientes = false, soloEnCa
       ? (await db.select({ id: sustEnvios.id }).from(sustEnvios).where(and(eq(sustEnvios.ausenciaId, id), eq(sustEnvios.tipo, 'ausente'), inArray(sustEnvios.estado, ['pendiente', 'programado']))).limit(1)).length > 0
       : false;
   // Un borrador (guardado sin avisar): al ausente no le ha llegado nada todavía, así que también le toca.
+  // (No con las indicaciones, `soloEnCamino`: editarlas no debe estrenar el aviso de un borrador.)
   const ausenteNunca =
-    soloPendientes && a.avisarAusente
+    soloPendientes && !soloEnCamino && a.avisarAusente
       ? (await db.select({ id: sustEnvios.id }).from(sustEnvios).where(and(eq(sustEnvios.ausenciaId, id), eq(sustEnvios.tipo, 'ausente'), inArray(sustEnvios.estado, ['pendiente', 'programado', 'enviando', 'enviado']))).limit(1)).length === 0
       : false;
   // Se rehacen solo los avisos de estas horas (y el del ausente): los demás sustitutos conservan el suyo.
