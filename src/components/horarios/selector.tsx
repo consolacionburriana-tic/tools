@@ -104,6 +104,10 @@ export function Selector({
       .map((e) => ({ clave: e.id, etiqueta: e.nombre, pista: e.codigo }));
   }, [vista, etapa, busca, opciones]);
 
+  // El buscador sale según cuántas opciones hay EN TOTAL, no las que quedan tras filtrar: si no, al
+  // teclear una letra la lista bajaba de 12 y la caja desaparecía en mitad de la búsqueda.
+  const totalVista = vista === 'clase' ? opciones.clases.filter((c) => !etapa || c.etapa === etapa).length : vista === 'profe' ? opciones.profes.length : opciones.espacios.length;
+
   // En la pestaña Aula, tres líneas: las salas especiales delante, luego las aulas de las clases de tu etapa
   // y, aparte, las de otras etapas (David, 2-nov-2026).
   const gruposAula = useMemo(() => {
@@ -147,7 +151,7 @@ export function Selector({
         </div>
       )}
 
-      {lista.length > 12 && (
+      {(totalVista > 12 || busca !== '') && (
         <div className="relative max-w-md">
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
           <Input

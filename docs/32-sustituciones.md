@@ -897,6 +897,7 @@ cómo queda: Nouvinguts.
 ### Fase 2 · después de confirmar
 
 - [x] Cambiar sustituto, añadir y quitar hora, cambiar fechas, editar indicaciones y motivo (con sus correos de cambio). Probado contra Neon sin correo.
+- [x] Arreglos de la revisión (rescatados de una rama perdida): «Cambiar sustituto» limpia en la fila las horas parciales, el segundo sustituto y su confirmación; «Indicaciones» solo avisa a horas con aviso programado o fallido (no a ausencias registradas «sin avisar»); el resumen pendiente del ausente solo se cancela cuando se va a rehacer (`cambio.avisar`).
 - [x] Anular ausencia con `ConfirmarEnLinea` y correo a todos (sale de las cifras; probado contra Neon).
 - [x] Tarjeta del escritorio con las horas sin cubrir de hoy (y la pastilla ámbar).
 - [~] **Mis sustituciones** (con el `Aviso` de prueba de concepto), aviso «Tus sustituciones» en «Ahora» y franja en Mi horario, todo detrás de `puedeVerMisSustituciones`; comprobado que un profe sin el módulo no entra (y, poniendo `true` en local, que ve lo suyo y nada más). Hecho; el permiso tiene test, pero **falta comprobarlo en el navegador** con una cuenta de profe.
