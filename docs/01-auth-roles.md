@@ -223,4 +223,4 @@ módulos, sus ajustes) y comprobar permisos. **Estado: implementado 🟡 — fal
 - [x] Registro ABC detrás del nuevo login (panel movido a `/gestion/abc`; `/admin` redirige)
 - [x] Licencias detrás del nuevo login en `/gestion/licencias` (retirado `licencias-auth.ts` y sus rutas de cookie)
 - [x] La portada `/` sigue siendo de familias (campaña de licencias); el papel de "módulos según tu rol" lo cumple el escritorio `/gestion`
-- [x] Tabla `auth_vistos` (lo que cada persona ya ha visto una vez: la bienvenida del escritorio sale una vez por persona, no por dispositivo). SQL: `src/db/sql/auth-vistos.sql` (aplicado en Neon el 10-dic-2026)
+- [x] Tabla `auth_vistos` (lo que cada persona ya ha visto una vez: la bienvenida del escritorio sale una vez por persona, no por dispositivo). SQL: `src/db/sql/auth-vistos.sql` (aplicado en Neon el 10-dic-2026; antes de aplicarlo, la bienvenida seguía con su cookie)
