@@ -86,6 +86,8 @@ export interface Incidencia {
     | 'solo_en_hoja_profe';
   detalle: string;
   crudo?: string;
+  /** El importador ya lo ha resuelto solo (un '0' de maquetación): no hay nada que revisar, no se enseña como aviso. */
+  resuelta?: boolean;
   /** El código que seguramente quería decir ('ING' para 'NG'), si hay uno y solo uno. */
   sugerencia?: string;
 }
@@ -415,6 +417,7 @@ export function parsearCeldaClase(
         tipo: 'celda_ilegible',
         detalle: `Un '${linea}' suelto en la celda (maquetación del Word): se ignora y el resto de la celda entra normal`,
         crudo: linea,
+        resuelta: true,
       });
       continue;
     }
@@ -971,6 +974,9 @@ const OTRAS_ACTIVIDADES: Record<string, { actividadCodigo: string; etiqueta: str
   ALMUERZO: { actividadCodigo: 'otros', etiqueta: 'Almuerzo' },
   ESMORZAR: { actividadCodigo: 'otros', etiqueta: 'Esmorzar' },
   OTROS: { actividadCodigo: 'otros', etiqueta: 'Otros' },
+  // Escrito a mano por Lucía en la hoja de una profe de baja (dic-2026): estar en el centro a esa hora.
+  // Entra igual que antes ('Otros' con ese texto) pero sin avisar: se sabe qué es (docs/07-horarios.md).
+  PERMANENCIA: { actividadCodigo: 'otros', etiqueta: 'Permanencia' },
 };
 
 /**
@@ -1262,7 +1268,13 @@ function casaMateria(texto: string, codigo: string, leyendas: Leyendas): boolean
   const nombre = normalizarNombreMateria(leyendas.materias.get(c) ?? '');
   if (!nombre) return false;
   const delDetalle = NOMBRES_DETALLE[t] ? normalizarNombreMateria(NOMBRES_DETALLE[t]) : null;
-  return (!!delDetalle && nombre.startsWith(delDetalle)) || (t.length >= 3 && nombre.replace(/\s+/g, '').startsWith(t.toLowerCase()));
+  if ((!!delDetalle && nombre.startsWith(delDetalle)) || (t.length >= 3 && nombre.replace(/\s+/g, '').startsWith(t.toLowerCase()))) return true;
+  // A mano se escribe el idioma, no el nombre oficial: 'FRANCÉS' es «Segunda lengua extranjera:
+  // Francés», 'INGLÉS' es «Lengua extranjera: Inglés», 'VALENCIÀ' es «Lengua cooficial».
+  const minuscula = t.toLowerCase();
+  if (/^(?:valencia|valenciano|valencian|catala)$/.test(minuscula)) return /cooficial|valencian/.test(nombre);
+  if (/^(?:lengua|llengua|castellano|castellana)$/.test(minuscula)) return nombre.startsWith('lengua castellana');
+  return minuscula.length >= 4 && nombre.split(' ').includes(minuscula);
 }
 
 /**
@@ -1271,13 +1283,25 @@ function casaMateria(texto: string, codigo: string, leyendas: Leyendas): boolean
  * entra como segundo profe en ella (así entra Emilia en las Matemáticas de 1º B). Si no hay
  * ninguna que case, o hay varias y no se sabe cuál, se devuelve para que se trate como aviso.
  */
+/** Lo que `reconciliarClase` necesita saber de las hojas de los demás profes, y a quién avisa. */
+interface ContextoReconciliar {
+  /**
+   * ¿Se apunta `profe` esa clase en SU hoja a esa hora? `null` si su hoja no está en el fichero
+   * (entonces no se sabe y no se le quita nada).
+   */
+  loLleva?: (profe: string, dia: number, horaInicio: string, curso: string, letra: string | null) => boolean | null;
+  /** Un profe pasa a ocupar el sitio de otro: lo dice su hoja y el otro ya no lo lleva en la suya. */
+  alSustituir?: (info: { anterior: string; grupos: string[]; materia: string; dia: number; horaInicio: string }) => void;
+}
+
 function reconciliarClase(
   bloques: readonly ResultadoBloque[],
   profe: string,
   dia: number,
   horaInicio: string,
   clase: ClaseEnHojaProfe,
-): 'ya_estaba' | 'añadido' | 'sin_clase' | 'ambiguo' {
+  ctx: ContextoReconciliar = {},
+): 'ya_estaba' | 'añadido' | 'sustituido' | 'sin_clase' | 'ambiguo' {
   const suyos = bloques.filter(
     (b) => b.clase && b.clase.curso === clase.curso && (clase.letra === null || (b.clase.letra ?? null) === clase.letra),
   );
@@ -1309,9 +1333,46 @@ function reconciliarClase(
   // es una contradicción entre las dos hojas, y se avisa en vez de elegir por ella.
   // Sin materia ('COD. 3º', codocencia en «3º») vale cualquier clase, pero solo si es UNA.
   const elegidas = clases.filter(({ b, s }) => !clase.materiaTexto || casaMateria(clase.materiaTexto, s.materiaCodigo!, b.leyendas));
-  if (elegidas.length !== 1) return elegidas.length === 0 ? 'sin_clase' : 'ambiguo';
-  elegidas[0].s.profeCodigos.push(profe);
+  if (elegidas.length === 0) return 'sin_clase';
+  // 'FRANCÉS 4º' sin letra, escrito a mano, es el francés de TODO 4º (A, B y PDC comparten la misma
+  // celda de optativas): vale si en cada grupo hay una sola clase que case. Con letra, o si en un
+  // grupo casan varias, no se sabe cuál es y se avisa.
+  const gruposElegidos = new Set(elegidas.map(({ b }) => b));
+  const variosGrupos = clase.aMano && !clase.codocencia && clase.letra === null && gruposElegidos.size === elegidas.length;
+  if (elegidas.length !== 1 && !variosGrupos) return 'ambiguo';
+
+  // A mano y la clase ya tiene un único profe que en SU hoja ya no la lleva (Lucía mueve a quien
+  // sustituye en la hoja del profe y no toca la de la clase): el de la hoja pasa a ser el titular.
+  // Si el otro no tiene hoja en el fichero, o la sigue llevando, o hay varios, se añade como segundo.
+  const sustituibles =
+    clase.aMano && !clase.codocencia && ctx.loLleva
+      ? elegidas.filter(({ b, s }) => s.profeCodigos.length === 1 && s.profeCodigos[0] !== profe && ctx.loLleva!(s.profeCodigos[0], dia, horaInicio, b.clase!.curso, b.clase!.letra ?? null) === false)
+      : [];
+  if (sustituibles.length === elegidas.length) {
+    for (const { b, s } of sustituibles) {
+      const anterior = s.profeCodigos[0];
+      s.profeCodigos = [profe];
+      ctx.alSustituir?.({ anterior, grupos: [`${b.clase!.curso} ${b.clase!.letra ?? ''}`.trim()], materia: s.materiaCodigo!, dia, horaInicio });
+    }
+    return 'sustituido';
+  }
+  for (const { s } of elegidas) s.profeCodigos.push(profe);
   return 'añadido';
+}
+
+/** A qué horas de ese día la clase tiene lo que el profe se ha apuntado a mano: para sugerirlo en el aviso. */
+function horasQueCasan(bloques: readonly ResultadoBloque[], dia: number, clase: ClaseEnHojaProfe): string[] {
+  if (!clase.materiaTexto) return [];
+  const horas = new Set<string>();
+  for (const b of bloques) {
+    if (!b.clase || b.clase.curso !== clase.curso || (clase.letra !== null && (b.clase.letra ?? null) !== clase.letra)) continue;
+    for (const s of b.sesiones) {
+      if (s.dia === dia && s.actividadCodigo === 'clase' && s.materiaCodigo && casaMateria(clase.materiaTexto, s.materiaCodigo, b.leyendas)) {
+        horas.add(`${s.horaInicio} (${b.clase.curso} ${b.clase.letra ?? ''}`.trim() + ')');
+      }
+    }
+  }
+  return [...horas];
 }
 
 /**
@@ -1350,6 +1411,10 @@ export function repartirProfesPdc(bloques: readonly ResultadoBloque[]): string[]
       const delPdc = s.profeCodigos[s.profeCodigos.length - 1];
       const deReferencia = s.profeCodigos.filter((p) => p !== delPdc);
       if (s.materiaCodigo && !pdc.leyendas.materias.has(s.materiaCodigo) && gemelas[0].x.materiaCodigo) {
+        // El aviso de «Materia 'NG' no está en la leyenda» ya no tiene sentido: la materia se ha
+        // rescatado de la celda gemela. Se quita para que no salga en amarillo algo ya resuelto.
+        const antigua = s.materiaCodigo;
+        pdc.incidencias = pdc.incidencias.filter((i) => !(i.tipo === 'codigo_desconocido' && i.detalle.startsWith(`Materia '${antigua}' `)));
         s.materiaCodigo = gemelas[0].x.materiaCodigo;
       }
       s.profeCodigos = [delPdc];
@@ -1471,6 +1536,14 @@ export function prepararImportacion(bloques: readonly BloqueEntrada[], conocidos
   const comunes = unirLeyendas(deClase.map((b) => normalizarBloqueClase(b.filas).leyendas));
   const clases = deClase.map((b) => normalizarBloqueClase(b.filas, comunes)).filter((r) => r.clase && r.sesiones.length > 0);
 
+  // Lo que el lector ya resolvió solo (un '0' de maquetación del Word) no es un aviso: se cuenta.
+  let ruido = 0;
+  for (const c of clases) {
+    const quedan = c.incidencias.filter((i) => !i.resuelta);
+    ruido += c.incidencias.length - quedan.length;
+    c.incidencias = quedan;
+  }
+
   const etapas = clases.map((c) => /(INF|PRI|ESO|BACH)$/.exec(c.clase!.curso)?.[1]).filter(Boolean) as string[];
   const etapaPorDefecto = etapas.sort((a, b) => etapas.filter((x) => x === b).length - etapas.filter((x) => x === a).length)[0] ?? 'ESO';
   const etapasDelFichero = new Set(etapas);
@@ -1497,6 +1570,29 @@ export function prepararImportacion(bloques: readonly BloqueEntrada[], conocidos
     for (const [c, n] of hoja.profes) if (!profesParaCasar.has(c)) profesParaCasar.set(c, n);
     for (const [c, r] of hoja.reuniones) if (!reunionesFichero.has(c)) reunionesFichero.set(c, r);
   }
+
+  // La hoja de cada profe por su código: sirve para saber si alguien SIGUE llevando en la suya una
+  // clase que la hoja de la clase le atribuye (ver `reconciliarClase`).
+  const celdasPorProfe = new Map<string, HojaProfe['celdas']>();
+  for (const { hoja } of hojas) {
+    const c = casarProfePorNombre(hoja.nombre, profesParaCasar, conocidos);
+    if (c) celdasPorProfe.set(c, hoja.celdas);
+  }
+  const sustituidos = new Map<string, { grupos: Set<string>; horas: Set<string> }>(); // 'nuevo|anterior|materia'
+  const ctxReconciliar: ContextoReconciliar = {
+    loLleva: (profe, dia, horaInicio, curso, letra) => {
+      const celdas = celdasPorProfe.get(profe);
+      if (!celdas) return null;
+      return celdas
+        .filter((c) => c.dia === dia && c.horaInicio === horaInicio)
+        .flatMap((c) => c.texto.split(/[\n\r]+/))
+        .some((l) => {
+          const x = parsearClaseHojaProfe(l, etapaPorDefecto);
+          return !!x && x.curso === curso && (x.letra === null || x.letra === letra);
+        });
+    },
+    alSustituir: () => undefined,
+  };
 
   const incidencias: Incidencia[] = [];
   const ajustes: string[] = [];
@@ -1542,6 +1638,16 @@ export function prepararImportacion(bloques: readonly BloqueEntrada[], conocidos
     }
     const reuniones = new Map([...reunionesFichero, ...hoja.reuniones]);
     let suyas = 0;
+    const ctx: ContextoReconciliar = {
+      ...ctxReconciliar,
+      alSustituir: ({ anterior, grupos, materia, dia, horaInicio }) => {
+        const k = `${hoja.nombre}|${profesParaCasar.get(anterior) ?? anterior}|${materia}`;
+        const x = sustituidos.get(k) ?? { grupos: new Set<string>(), horas: new Set<string>() };
+        grupos.forEach((g) => x.grupos.add(g));
+        x.horas.add(`${dia}|${horaInicio}`);
+        sustituidos.set(k, x);
+      },
+    };
 
     for (const celda of hoja.celdas) {
       // Una barra al final de línea sigue en la siguiente ('R. ORIENTACIÓN/' + 'TUT. INDIV.').
@@ -1556,6 +1662,16 @@ export function prepararImportacion(bloques: readonly BloqueEntrada[], conocidos
         const real = horaAnotada(l);
         if (real) { hueco = { ...hueco, ...real }; anotada = true; }
         else if (!esRuido(l)) lineas.push(l);
+      }
+      // 'Cod. VALENCIÀ' en una línea y '1ºA' en la siguiente es UNA cosa: «codocencia en Valencià de
+      // 1º A». Se unen solo si la primera no es nada reconocible por sí sola y la segunda es un grupo
+      // a secas, así que 'AL' + '5ºA' o una clase + su detalle siguen como estaban.
+      for (let i = 0; i + 1 < lineas.length; i++) {
+        const sig = parsearClaseHojaProfe(lineas[i + 1], etapaPorDefecto);
+        if (!sig || sig.materiaTexto || sig.codocencia) continue;
+        if (parsearClaseHojaProfe(lineas[i], etapaPorDefecto) || reconocerHoraProfe(lineas[i], reunionesFichero) || deOtraEtapaTexto(lineas[i])) continue;
+        if (RE_RECREO.test(lineas[i]) || RE_COMEDOR.test(lineas[i]) || !/\p{L}/u.test(lineas[i])) continue;
+        lineas.splice(i, 2, `${lineas[i]} ${lineas[i + 1]}`);
       }
       if (lineas.length === 0 || lineas.every((l) => RE_RECREO.test(l) || RE_COMEDOR.test(l))) continue;
       // Con la hora real entre paréntesis y esa hora no es ninguna franja de este fichero, es de
@@ -1572,6 +1688,12 @@ export function prepararImportacion(bloques: readonly BloqueEntrada[], conocidos
         | { tipo: 'clase'; linea: string; estrella: boolean; clase: ClaseEnHojaProfe }
         | { tipo: 'hora'; linea: string; estrella: boolean; hora: HoraReconocida }
         | { tipo: 'detalle' | 'rara' | 'otra_etapa'; linea: string; estrella: boolean };
+
+      /** ' (ese día esa clase lo tiene a las 12:10 (2ESO A): ¿era esa hora?)' si hay una hora que casa. */
+      const sugerirHoras = (dia: number, clase: ClaseEnHojaProfe): string => {
+        const h = horasQueCasan(clases, dia, clase);
+        return h.length ? ` (ese día esa clase lo tiene a las ${h.join(' y ')}: ¿era esa hora?)` : '';
+      };
 
       /** Qué es UNA línea (o un trozo de ella): clase con su grupo, hora que no es clase, o nada. */
       const clasificar = (linea: string, estrella: boolean): Leida | null => {
@@ -1635,7 +1757,7 @@ export function prepararImportacion(bloques: readonly BloqueEntrada[], conocidos
           | undefined;
         // Las clases SIN asterisco de esa celda siguen siendo clases normales.
         for (const l of sinEstrella) {
-          if (l.tipo === 'clase') reconciliarClase(clases, codigo, hueco.dia, hueco.horaInicio, l.clase);
+          if (l.tipo === 'clase') reconciliarClase(clases, codigo, hueco.dia, hueco.horaInicio, l.clase, ctx);
         }
         const partes = ordenadas.filter((l) => !(l.tipo === 'clase' && !l.estrella)).map(nombreDe);
         horas.push({
@@ -1652,7 +1774,7 @@ export function prepararImportacion(bloques: readonly BloqueEntrada[], conocidos
       for (const l of leidas) {
         if (l.tipo === 'detalle' || l.tipo === 'otra_etapa') continue;
         if (l.tipo === 'clase') {
-          const r = reconciliarClase(clases, codigo, hueco.dia, hueco.horaInicio, l.clase);
+          const r = reconciliarClase(clases, codigo, hueco.dia, hueco.horaInicio, l.clase, ctx);
           // Una clase de otra etapa (el REL de 2º ESO en la hoja de quien también da en primaria):
           // viene en el fichero de SU etapa, que ya está importado. Aquí no hay con qué cruzarla y
           // tampoco se importa como hora suelta: saldría duplicada y a una hora que no es.
@@ -1661,7 +1783,9 @@ export function prepararImportacion(bloques: readonly BloqueEntrada[], conocidos
             deOtraEtapa.set(k, (deOtraEtapa.get(k) ?? new Set()).add(`${l.clase.curso}${l.clase.letra ? ` ${l.clase.letra}` : ''}`));
             continue;
           }
-          if (r === 'añadido') {
+          if (r === 'sustituido') {
+            // Ya contado en `sustituidos`: no hay aviso, entra en la lista de lo corregido solo.
+          } else if (r === 'añadido') {
             const k = `${hoja.nombre}|${l.clase.curso}${l.clase.letra ? ` ${l.clase.letra}` : ''}|${textoLimpio(l.clase.materiaTexto) || 'codocencia'}`;
             añadidos.set(k, (añadidos.get(k) ?? 0) + 1);
           } else if (!l.clase.materiaTexto && !l.clase.codocencia) {
@@ -1685,7 +1809,7 @@ export function prepararImportacion(bloques: readonly BloqueEntrada[], conocidos
               detalle:
                 r === 'ambiguo'
                   ? `${hoja.nombre} se apunta '${textoLimpio(l.linea)}', pero a esa hora hay varias clases que podrían ser: entra como hora suya, sin grupo`
-                  : `${hoja.nombre} se apunta '${textoLimpio(l.linea)}', y la hoja de esa clase no tiene nada que case a esa hora: entra como hora suya, sin grupo`,
+                  : `${hoja.nombre} se apunta '${textoLimpio(l.linea)}', y la hoja de esa clase no tiene nada que case a esa hora${sugerirHoras(hueco.dia, l.clase)}: entra como hora suya, sin grupo`,
               crudo: textoLimpio(l.linea),
             });
             horas.push({ profeCodigo: codigo, ...hueco, actividadCodigo: 'otros', etiqueta: textoLimpio(l.linea), crudo: l.linea });
@@ -1734,10 +1858,17 @@ export function prepararImportacion(bloques: readonly BloqueEntrada[], conocidos
         : `${nombre} entra como segundo profe en ${materia} de ${grupo} (${n} h/semana): lo dice su hoja y la de la clase no la nombraba.`,
     );
   }
+  for (const [k, { grupos, horas: hs }] of sustituidos) {
+    const [nombre, anterior, materia] = k.split('|');
+    ajustes.push(
+      `${nombre} pasa a dar ${materia} de ${[...grupos].join(', ')} (${hs.size} h/semana): lo dice su hoja. La hoja de la clase sigue poniendo a ${anterior}, que ya no lo lleva en la suya, así que se le ha puesto a ${nombre} en su lugar.`,
+    );
+  }
   for (const [k, n] of comoPt) {
     const [nombre, grupos] = k.split('|');
     ajustes.push(`${nombre} entra como PT en ${grupos} (${n} h/semana): lo dice su hoja y la celda 'PT' de la clase no la nombraba.`);
   }
+  if (ruido) ajustes.push(`${ruido} texto(s) suelto(s) de maquetación del Word (un '0' encima de una celda) se han ignorado; el resto de la celda entra normal.`);
   ajustes.push(...repartirProfesPdc(clases));
   for (const [nombre, cosas] of deOtraEtapa) {
     ajustes.push(`${nombre} lleva en su hoja cosas de otra etapa (${[...cosas].sort().join(', ')}): no son de este fichero, vienen con el de su etapa y no se tocan.`);

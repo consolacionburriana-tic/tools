@@ -291,6 +291,84 @@ describe('prepararImportacion: el fichero entero', () => {
   });
 });
 
+// ─── Lo que Lucía edita a mano en el Word (dic-2026) ──────────────────────────
+// Cambia la hoja del profe y no la de la clase: el importador tiene que entenderlo sin avisos.
+describe('ediciones a mano en las hojas de profe', () => {
+  const LEY = [
+    'Materias:', 'SLF: Segunda lengua Extranjera: Francés', 'ING: Primera Lengua Extranjera', 'LEN: Lengua Castellana y Literatura',
+    'LCO: Lengua Cooficial y Literatura', 'MAT: Matemáticas',
+    'Profesores:', 'AAAA0: ANA ALVAREZ ALONSO', 'BBBB0: BEATRIZ BLANCO BAEZA', 'CCCC0: CARMEN CASTRO CANO',
+  ];
+  // El francés de 4º: la celda de optativas es la misma en A y B, y dice AAAA0.
+  const clases = [
+    clase('4ESOA: 4º ESO-A', [['De 08:00 a 08:55', 'SLF - AAAA0\nMAT - CCCC0', '', 'LCO - CCCC0', '', '']], LEY),
+    clase('4ESOB: 4º ESO-B', [['De 08:00 a 08:55', 'SLF - AAAA0\nMAT - CCCC0', '', '', '', '']], LEY),
+    clase('1ESOA: 1º ESO-A', [['De 08:00 a 08:55', '', '', 'LCO - CCCC0', '', ''], ['De 08:55 a 09:50', '', '', 'ING - CCCC0', '', '']], LEY),
+  ];
+  const hojaAna = profe('ANA ALVAREZ ALONSO', [['De 08:00 a 08:55', '', '', 'Cod. VALENCIÀ\n1ºA', '', '']]);
+
+  it("'FRANCÉS 4º' sin letra: pasa a quien lo escribe si el otro ya no lo lleva en su hoja", () => {
+    const p = prepararImportacion([...clases, hojaAna, profe('BEATRIZ BLANCO BAEZA', [['De 08:00 a 08:55', 'FRANCÉS 4º', '', '', '', '']])]);
+    const slf = (c: string) => p.clases.find((x) => x.clase?.codigo === c)!.sesiones.find((s) => s.materiaCodigo === 'SLF')!;
+    expect(slf('4ESOA').profeCodigos).toEqual(['BBBB0']);
+    expect(slf('4ESOB').profeCodigos).toEqual(['BBBB0']);
+    expect(p.incidencias).toEqual([]);
+    expect(p.ajustes.some((a) => a.includes('BEATRIZ BLANCO BAEZA pasa a dar SLF de 4ESO A, 4ESO B'))).toBe(true);
+  });
+
+  it('si el otro SIGUE llevándolo en su hoja, el que escribe entra como segundo profe', () => {
+    const ana = profe('ANA ALVAREZ ALONSO', [['De 08:00 a 08:55', 'SLF: 4ESOA\nSLF: 4ESOB', '', '', '', '']]);
+    const p = prepararImportacion([...clases, ana, profe('BEATRIZ BLANCO BAEZA', [['De 08:00 a 08:55', 'FRANCÉS 4º', '', '', '', '']])]);
+    const slf = p.clases.find((x) => x.clase?.codigo === '4ESOA')!.sesiones.find((s) => s.materiaCodigo === 'SLF')!;
+    expect(slf.profeCodigos).toEqual(['AAAA0', 'BBBB0']);
+  });
+
+  it('si el otro no tiene hoja en el fichero no se le quita nada (no se sabe)', () => {
+    const p = prepararImportacion([...clases, profe('BEATRIZ BLANCO BAEZA', [['De 08:00 a 08:55', 'FRANCÉS 4º', '', '', '', '']])]);
+    const slf = p.clases.find((x) => x.clase?.codigo === '4ESOA')!.sesiones.find((s) => s.materiaCodigo === 'SLF')!;
+    expect(slf.profeCodigos).toEqual(['AAAA0', 'BBBB0']);
+  });
+
+  it("'Cod. VALENCIÀ' en una línea y '1ºA' en la siguiente es codocencia en esa clase, sin avisos", () => {
+    const p = prepararImportacion([...clases, hojaAna]);
+    const lco = p.clases.find((x) => x.clase?.codigo === '1ESOA')!.sesiones.find((s) => s.materiaCodigo === 'LCO')!;
+    expect(lco.profeCodigos).toEqual(['CCCC0', 'AAAA0']);
+    expect(p.incidencias).toEqual([]);
+  });
+
+  it("'Cod. INGLÉS' casa con la materia ING aunque la leyenda no diga «inglés»", () => {
+    const ana = profe('ANA ALVAREZ ALONSO', [['De 08:55 a 09:50', '', '', 'Cod. INGLÉS\n1ºA', '', '']]);
+    const p = prepararImportacion([...clases, ana]);
+    const ing = p.clases.find((x) => x.clase?.codigo === '1ESOA')!.sesiones.find((s) => s.materiaCodigo === 'ING')!;
+    expect(ing.profeCodigos).toEqual(['CCCC0', 'AAAA0']);
+  });
+
+  it("'PERMANENCIA' se reconoce y entra como una hora suya, sin avisos", () => {
+    const p = prepararImportacion([...clases, profe('ANA ALVAREZ ALONSO', [['De 08:00 a 08:55', 'PERMANENCIA', '', '', '', '']])]);
+    expect(p.incidencias).toEqual([]);
+    expect(p.horasProfe.some((h) => h.etiqueta === 'Permanencia' && h.profeCodigos.includes('AAAA0'))).toBe(true);
+  });
+
+  it('una clase que no casa a esa hora se avisa y sugiere la hora en que sí la tiene', () => {
+    // 1º A tiene Valencià el miércoles a las 08:00, no a las 08:55.
+    const emilia = profe('BEATRIZ BLANCO BAEZA', [['De 08:55 a 09:50', '', '', 'LCO 1ºA', '', '']]);
+    const p = prepararImportacion([...clases, emilia]);
+    expect(p.incidencias).toHaveLength(1);
+    expect(p.incidencias[0].tipo).toBe('solo_en_hoja_profe');
+    expect(p.incidencias[0].detalle).toContain('¿era esa hora?');
+  });
+
+  it("el '0' de maquetación y el 'NG' rescatado ya no salen como aviso", () => {
+    const f: BloqueEntrada[] = [
+      clase('4ESOB: 4º ESO-B', [['De 08:00 a 08:55', 'ING - BBBB0\nCCCC0', '', '', '', '']], LEYENDA_COMUN),
+      clase('4º PPDC: 4º ESO-PDC', [['De 08:00 a 08:55', '0\nNG - BBBB0\nCCCC0', '', '', '', '']], LEYENDA_COMUN),
+    ];
+    const p = prepararImportacion(f);
+    expect(p.clases.flatMap((c) => c.incidencias)).toEqual([]);
+    expect(p.ajustes.some((a) => a.includes("un '0'"))).toBe(true);
+  });
+});
+
 describe('Google Calendar: horas seguidas de lo mismo = un evento', () => {
   const celda = (asignacionId: string, dia: number, horaInicio: string, horaFin: string) =>
     ({ asignacionId, dia, horaInicio, horaFin, sesionId: `${asignacionId}-${horaInicio}` }) as unknown as CeldaHorario;

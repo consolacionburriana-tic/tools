@@ -617,6 +617,34 @@ Además la vista previa ahora **dice antes de importar qué horas de profe caen 
 clases (`fueraDeFranja`: las 10 h de Dirección) y entran en una rejilla propia del centro (decisión 8). Y
 «apoyos» cuenta solo PT y AL (con los Almuerzos como `otros` se había inflado).
 
+### Lo que Lucía edita a mano en el Word (12-dic-2026): cambios de la ESO 26-27
+
+Lucía toca **la hoja del profe** (a mano) y deja la de la clase como la exportó Educamos, así que
+las dos se contradicen. El caso que lo destapó (`CAMBIOS_Horarios_ESO_26-27.docx`): María José
+(de baja, con sustituta) ya no da el Francés de 4º y lo da Juanma; la celda de optativas de 4º A,
+4º B y 4º PDC sigue diciendo `SLF - MPER1`. Antes salían 8 avisos amarillos; ahora salen 0 (con la
+hoja de Emilia casada, 1: una contradicción real, ver abajo). Reglas, todas en `reconciliarClase()`
+y `prepararImportacion()`:
+
+- **`FRANCÉS 4º` sin letra** vale para todos los grupos del curso donde haya UNA clase que case (A, B
+  y PDC comparten la celda). Con letra, o si en un grupo casan varias, sigue siendo ambiguo y se avisa.
+- **Sustitución**: si lo escrito a mano cae en una clase con **un solo profe** y ese profe **ya no la
+  lleva en SU hoja** a esa hora (hoja presente en el fichero), el de la hoja pasa a ser el titular.
+  Si el otro la sigue llevando, o no tiene hoja en el fichero, o hay dos profes, entra como **segundo
+  profe** (lo de siempre). Sale en la lista azul «corregido solo»: «X pasa a dar SLF de 4º A, 4º B… La
+  hoja de la clase sigue poniendo a Y, que ya no lo lleva en la suya».
+- **`Cod. VALENCIÀ` + `1ºA` en dos líneas** es una sola cosa (codocencia en Valencià de 1º A): se unen si
+  la primera no se reconoce sola y la segunda es un grupo a secas. `casaMateria` entiende ahora el
+  idioma escrito a mano (`INGLÉS`, `FRANCÉS`, `VALENCIÀ`, `LENGUA` = Castellana).
+- **`PERMANENCIA`** se reconoce: hora suya, actividad «Otros» con etiqueta «Permanencia» (igual que
+  entraba, sin aviso). Si David quiere que sea otra actividad (guardia), se cambia en `OTRAS_ACTIVIDADES`.
+- **El `0` suelto y el `NG` del PDC** ya no avisan: el primero pasa a una línea azul («1 texto suelto
+  de maquetación…»), el segundo se quita del amarillo cuando `repartirProfesPdc` rescata la materia.
+- **Lo que sigue avisando** (a propósito): una clase a mano que no casa con nada a esa hora. Ahora el
+  aviso sugiere la hora en que esa clase sí tiene esa materia («ese día esa clase lo tiene a las 12:10:
+  ¿era esa hora?», el `FIS 2ºA` de Emilia del martes, que 2º A tiene a las 12:10 y no a las 13:05).
+  Sigue entrando como hora suya sin grupo; no se inventa nada.
+
 ### La leyenda es la que desambigua
 
 Una celda es `MATERIA - PROFE` o `MATERIA - PROFE - AULA`, y por regex no hay forma honesta
