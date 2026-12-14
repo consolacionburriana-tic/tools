@@ -227,3 +227,36 @@ export function planCoberturasBajaEducamos(
   }
   return plan;
 }
+
+// ─── Quien el import deja inactivo ────────────────────────────────────────────
+
+const fechaES = (iso: string): string => {
+  const [a, m, d] = iso.slice(0, 10).split('-');
+  return a && m && d ? `${d}/${m}/${a}` : iso;
+};
+
+/**
+ * Avisos para la vista previa del import de profesorado: quién pasa de activo a inactivo porque
+ * Educamos le pone fecha de baja. Si además cubre ahora una baja (`edu_sustituciones` vigente,
+ * manual o de Educamos), el aviso lo dice: al quedar inactivo desaparece de Sustituciones, Mi
+ * horario, tutorías y avisos aunque siga dando las clases del titular. Pasó el 12-dic-2026 con
+ * una sustituta a la que Educamos exportó la baja de su contrato anterior.
+ */
+export function avisosDesactivados(
+  desactivados: readonly { id: string; fechaBaja: string | null }[],
+  profes: readonly ProfeParaTitular[],
+  coberturas: readonly CoberturaBajaBase[],
+  hoy: string,
+): string[] {
+  const nombrePorId = new Map(profes.map((p) => [p.id, [p.nombre, p.apellido1, p.apellido2].filter(Boolean).join(' ')]));
+  const nombreDe = (id: string) => nombrePorId.get(id) ?? 'alguien';
+  return desactivados.map(({ id, fechaBaja }) => {
+    const baja = fechaBaja ? ` (Educamos le pone baja el ${fechaES(fechaBaja)})` : '';
+    const cubiertas = coberturas.filter((c) => c.sustitutoId === id && esVigente(c, hoy));
+    if (cubiertas.length === 0) return `${nombreDe(id)} pasa a inactivo/a${baja}.`;
+    const titulares = cubiertas
+      .map((c) => `${nombreDe(c.titularId)}${c.desde ? ` desde el ${fechaES(c.desde)}` : ''}`)
+      .join(' y ');
+    return `${nombreDe(id)} pasa a inactivo/a${baja}, pero ahora cubre a ${titulares}: dejará de salir en Sustituciones, Mi horario y tutorías. Si sigue en el colegio, corrige su fecha de baja en Educamos antes de aplicar.`;
+  });
+}

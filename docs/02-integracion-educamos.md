@@ -360,6 +360,10 @@ en `src/lib/coberturas-baja.ts`; consultas en `coberturas-baja-server.ts`; panta
 - [x] Correos y grupos: sugerir los grupos del titular y elegir a mano *(scopes delegados y lectura probada con Google real el 2-nov-2026; falta
       estrenar el alta en un grupo)*
 - [ ] AUTOASM: decidir si el sustituto entra en la clase del ASM del titular (anotado, «ya vemos»)
+- [x] La vista previa del import **nombra a quien pasa a inactivo** (antes solo lo contaba) y avisa si cubre ahora una baja
+      (14-dic-2026). Pasó el 12-dic: el export de Educamos traía a Meritxell Pitarch con la baja de su contrato anterior
+      (01/06/2026), quedó inactiva y desapareció de Sustituciones, Mi horario y tutorías aunque cubre la paternidad de
+      Carlos Rallo desde el 2-nov (cobertura manual). Avisos primero, porque la vista previa enseña solo cinco.
 
 ### Dos campos que el sync deja solo en `extra` (visto el 10-sep-2026)
 

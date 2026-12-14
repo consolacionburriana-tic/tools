@@ -34,7 +34,7 @@ import {
   type SyncOpciones,
   type SyncPlan,
 } from '@/lib/educamos';
-import { candidatoDeExtra, planCoberturasBajaEducamos, type CandidatoSustituto, type ProfeParaTitular } from '@/lib/coberturas-baja';
+import { avisosDesactivados, candidatoDeExtra, planCoberturasBajaEducamos, type CandidatoSustituto, type ProfeParaTitular } from '@/lib/coberturas-baja';
 import { resumenDePlan, sentenciasDePlan, type ResumenCoberturasBaja } from '@/lib/coberturas-baja-server';
 import { hoyISO } from '@/lib/tableros';
 
@@ -563,6 +563,8 @@ export async function aplicarSyncProfesores(input: {
   const ahora = new Date();
   const statements: BatchItem<'pg'>[] = [];
   let altas = 0, cambios = 0, sinCambios = 0, bajas = 0;
+  // Quién estaba activo y este fichero deja inactivo: se nombra en la vista previa (no solo se cuenta).
+  const desactivados: { id: string; fechaBaja: string | null }[] = [];
   // Quién sustituye a quién según este fichero (se resuelve al final, con todos los profes ya a la vista).
   const candidatos: CandidatoSustituto[] = [];
   const paraTitular = new Map<string, ProfeParaTitular>(
@@ -626,7 +628,10 @@ export async function aplicarSyncProfesores(input: {
       }
       if (activo !== existente.active) {
         set.active = activo;
-        if (!activo) bajas++;
+        if (!activo) {
+          bajas++;
+          desactivados.push({ id: existente.id, fechaBaja: r.fechaBaja });
+        }
       }
       if (Object.keys(r.extra).length) {
         const mezclado = { ...(existente.extra ?? {}), ...r.extra };
@@ -648,6 +653,8 @@ export async function aplicarSyncProfesores(input: {
   // Los avisos (titular que no se encuentra…) salen junto a los demás del fichero.
   const planSust = planCoberturasBajaEducamos(candidatos, [...paraTitular.values()], sustExistentes, hoyISO(ahora));
   const sustituciones = resumenDePlan(planSust);
+  // Primero quién queda inactivo: la vista previa enseña solo los cinco primeros avisos.
+  errores.unshift(...avisosDesactivados(desactivados, [...paraTitular.values()], sustExistentes, hoyISO(ahora)));
   errores.push(...planSust.avisos);
 
   const resumen = { altas, cambios, sinCambios, bajas, errores, sustituciones };
