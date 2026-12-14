@@ -34,9 +34,19 @@ import {
   type SyncOpciones,
   type SyncPlan,
 } from '@/lib/educamos';
-import { candidatoDeExtra, planCoberturasBajaEducamos, type CandidatoSustituto, type ProfeParaTitular } from '@/lib/coberturas-baja';
+import { candidatoDeExtra, esVigente, planCoberturasBajaEducamos, type CandidatoSustituto, type ProfeParaTitular } from '@/lib/coberturas-baja';
 import { resumenDePlan, sentenciasDePlan, type ResumenCoberturasBaja } from '@/lib/coberturas-baja-server';
 import { hoyISO } from '@/lib/tableros';
+import {
+  camposQueCambian,
+  clavesExtraQueCambian,
+  ordenarPlanProfes,
+  textoValorProfe,
+  type CampoProfeSync,
+  type CamposProfeSync,
+  type DiffCampoProfe,
+  type PlanProfes,
+} from '@/lib/educamos-profes';
 
 // Guard del módulo en UN solo helper (rol con módulo 'educamos').
 export async function isEducamosAdmin(): Promise<boolean> {
@@ -534,6 +544,11 @@ export async function aplicarSyncProfesores(input: {
   formato: string;
   parseWarnings?: string[];
   dryRun?: boolean;
+  /**
+   * Ids de profes que el fichero da de baja y quien importa decide dejar activos (en la vista
+   * previa, quien cubre ahora una baja sale así por defecto). Sin pasarlo, el fichero manda.
+   */
+  mantenerActivos?: readonly string[];
 }): Promise<{
   altas: number;
   cambios: number;
@@ -541,8 +556,10 @@ export async function aplicarSyncProfesores(input: {
   bajas: number;
   errores: string[];
   sustituciones: ResumenCoberturasBaja;
+  detalle: PlanProfes;
 }> {
   const { rows, filename, formato, dryRun } = input;
+  const mantener = new Set(input.mantenerActivos ?? []);
   const errores = [...(input.parseWarnings ?? [])];
   const [existentes, sustExistentes] = await Promise.all([
     db.select().from(eduTeachers),
@@ -561,13 +578,33 @@ export async function aplicarSyncProfesores(input: {
   }
 
   const ahora = new Date();
+  const hoy = hoyISO(ahora);
   const statements: BatchItem<'pg'>[] = [];
   let altas = 0, cambios = 0, sinCambios = 0, bajas = 0;
+  const detalle: PlanProfes = {
+    altas: [],
+    cambios: [],
+    desactivados: [],
+    reactivados: [],
+    sinCambios: [],
+    coberturas: { nuevas: [], actualizadas: [], apagadas: [] },
+  };
+  const nombreCompleto = (p: { nombre: string | null; apellido1: string | null; apellido2: string | null }) =>
+    [p.nombre, p.apellido1, p.apellido2].filter(Boolean).join(' ') || 'Sin nombre';
   // Quién sustituye a quién según este fichero (se resuelve al final, con todos los profes ya a la vista).
   const candidatos: CandidatoSustituto[] = [];
   const paraTitular = new Map<string, ProfeParaTitular>(
     existentes.map((t) => [t.id, { id: t.id, nombre: t.nombre, apellido1: t.apellido1, apellido2: t.apellido2, active: t.active }]),
   );
+  const nombreDeId = (id: string) => {
+    const p = paraTitular.get(id);
+    return p ? nombreCompleto(p) : 'alguien';
+  };
+  // A quién cubre ahora un profe por una baja (vigente hoy, manual o de Educamos).
+  const cubreAhora = (id: string) =>
+    sustExistentes
+      .filter((c) => c.sustitutoId === id && esVigente(c, hoy))
+      .map((c) => ({ titular: nombreDeId(c.titularId), desde: c.desde }));
 
   for (const r of rows) {
     const existente =
@@ -577,10 +614,14 @@ export async function aplicarSyncProfesores(input: {
       (r.email && porClave.get(`email:${r.email}`)) ||
       null;
 
-    const activo = r.fechaBaja === null;
+    // Activo = sin fecha de baja, salvo que quien importa haya decidido dejarlo activo: entonces
+    // ni se desactiva ni se le pisa la fecha de baja (lo que haya en la ficha se queda).
+    const seMantiene = !!existente && existente.active && r.fechaBaja !== null && mantener.has(existente.id);
+    const fechaBaja = seMantiene ? existente.fechaBaja : r.fechaBaja;
+    const activo = seMantiene || r.fechaBaja === null;
     // El correo del colegio (el de su cuenta de Google y el login) no lo pisa uno personal.
     const correos = correosProfeTrasSync(existente, { email: r.email, emailOtro: r.emailOtro }, COLEGIO.dominio);
-    const campos = {
+    const campos: CamposProfeSync = {
       alias: r.alias,
       educamosPersonaId: r.educamosPersonaId,
       nombre: r.nombre,
@@ -593,7 +634,7 @@ export async function aplicarSyncProfesores(input: {
       emailOtro: correos.emailOtro,
       movilPersonal: r.movilPersonal,
       fechaAlta: r.fechaAlta,
-      fechaBaja: r.fechaBaja,
+      fechaBaja,
       esTutor: r.esTutor,
       claseTutor: r.claseTutor,
       // Etapa: en tutores se deriva de la clase; en no-tutores se deja a mano (null no pisa).
@@ -602,14 +643,24 @@ export async function aplicarSyncProfesores(input: {
     // El id de un alta se fija aquí (no lo deja a la BBDD) para que una sustitución del mismo
     // fichero pueda apuntar a ella dentro del mismo batch.
     const idProfe = existente?.id ?? crypto.randomUUID();
+    const nombre = nombreCompleto(r);
     paraTitular.set(idProfe, { id: idProfe, nombre: r.nombre, apellido1: r.apellido1, apellido2: r.apellido2, active: activo });
-    candidatos.push(candidatoDeExtra(idProfe, r.extra, { fechaAlta: r.fechaAlta, fechaBaja: r.fechaBaja }));
+    candidatos.push(candidatoDeExtra(idProfe, r.extra, { fechaAlta: r.fechaAlta, fechaBaja }));
     if (!existente) {
       altas++;
       if (!activo) bajas++;
+      detalle.altas.push({
+        id: idProfe,
+        nombre,
+        alias: r.alias,
+        email: correos.email,
+        activo,
+        fechaBaja,
+        tutoria: r.esTutor ? r.claseTutor : null,
+      });
       statements.push(
         db.insert(eduTeachers).values({
-          ...campos,
+          ...(campos as Partial<typeof eduTeachers.$inferInsert>),
           id: idProfe,
           active: activo,
           extra: Object.keys(r.extra).length ? r.extra : null,
@@ -617,40 +668,67 @@ export async function aplicarSyncProfesores(input: {
           updatedAt: ahora,
         }),
       );
-    } else {
-      const set: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(campos)) {
-        // esTutor/claseTutor y fechaBaja pueden "vaciarse" de un curso a otro: se pisan siempre
-        const pisaSiempre = k === 'esTutor' || k === 'claseTutor' || k === 'fechaBaja';
-        if ((v !== null || pisaSiempre) && v !== existente[k as keyof EduTeacher]) set[k] = v;
-      }
-      if (activo !== existente.active) {
-        set.active = activo;
-        if (!activo) bajas++;
-      }
-      if (Object.keys(r.extra).length) {
-        const mezclado = { ...(existente.extra ?? {}), ...r.extra };
-        if (JSON.stringify(mezclado) !== JSON.stringify(existente.extra ?? {})) set.extra = mezclado;
-      }
-      if (Object.keys(set).length === 0) {
-        sinCambios++;
-        statements.push(db.update(eduTeachers).set({ lastSyncedAt: ahora }).where(eq(eduTeachers.id, existente.id)));
+      continue;
+    }
+
+    const ficha = { id: existente.id, nombre: nombreCompleto(existente), alias: existente.alias ?? r.alias };
+    const set: Record<string, unknown> = camposQueCambian(existente, campos);
+    const pasaAActivo = activo !== existente.active;
+    if (pasaAActivo) {
+      set.active = activo;
+      if (!activo) {
+        bajas++;
+        detalle.desactivados.push({ ...ficha, fechaBaja: r.fechaBaja, cubre: cubreAhora(existente.id), mantenido: false });
       } else {
-        cambios++;
-        statements.push(
-          db.update(eduTeachers).set({ ...set, updatedAt: ahora, lastSyncedAt: ahora }).where(eq(eduTeachers.id, existente.id)),
-        );
+        detalle.reactivados.push(ficha);
       }
+    } else if (seMantiene) {
+      // Sigue activo por decisión de quien importa: sale en la lista para poder cambiar de idea.
+      detalle.desactivados.push({ ...ficha, fechaBaja: r.fechaBaja, cubre: cubreAhora(existente.id), mantenido: true });
+    }
+    const clavesExtra = Object.keys(r.extra).length ? clavesExtraQueCambian(existente.extra, r.extra) : [];
+    if (clavesExtra.length > 0) set.extra = { ...(existente.extra ?? {}), ...r.extra };
+
+    // El diff que se enseña: la fecha de baja de quien cambia de estado ya se lee en su lista.
+    const diffs: DiffCampoProfe[] = (Object.keys(set) as (CampoProfeSync | 'active' | 'extra')[])
+      .filter((k): k is CampoProfeSync => k !== 'active' && k !== 'extra' && !(pasaAActivo && k === 'fechaBaja'))
+      .map((k) => ({ campo: k, actual: textoValorProfe(existente[k]), nuevo: textoValorProfe(set[k]) }));
+    if (clavesExtra.length > 0) {
+      diffs.push({ campo: 'extra', actual: null, nuevo: clavesExtra.slice(0, 6).join(', ') + (clavesExtra.length > 6 ? ` y ${clavesExtra.length - 6} más` : '') });
+    }
+    if (diffs.length > 0) detalle.cambios.push({ ...ficha, diffs });
+    else if (!pasaAActivo && !seMantiene) detalle.sinCambios.push(ficha);
+
+    if (Object.keys(set).length === 0) {
+      sinCambios++;
+      statements.push(db.update(eduTeachers).set({ lastSyncedAt: ahora }).where(eq(eduTeachers.id, existente.id)));
+    } else {
+      cambios++;
+      statements.push(
+        db.update(eduTeachers).set({ ...set, updatedAt: ahora, lastSyncedAt: ahora }).where(eq(eduTeachers.id, existente.id)),
+      );
     }
   }
 
   // Sustituciones: PROF. SUSTITUTO + PROF. TITULAR → `edu_sustituciones` (lo manual no se toca).
   // Los avisos (titular que no se encuentra…) salen junto a los demás del fichero.
-  const planSust = planCoberturasBajaEducamos(candidatos, [...paraTitular.values()], sustExistentes, hoyISO(ahora));
+  const planSust = planCoberturasBajaEducamos(candidatos, [...paraTitular.values()], sustExistentes, hoy);
   const sustituciones = resumenDePlan(planSust);
   errores.push(...planSust.avisos);
+  const sustPorId = new Map(sustExistentes.map((s) => [s.id, s]));
+  detalle.coberturas = {
+    nuevas: planSust.crear.map((c) => ({ sustituto: nombreDeId(c.sustitutoId), titular: nombreDeId(c.titularId), desde: c.desde, hasta: c.hasta })),
+    actualizadas: planSust.actualizar.flatMap((a) => {
+      const s = sustPorId.get(a.id);
+      return s ? [{ sustituto: nombreDeId(s.sustitutoId), titular: nombreDeId(s.titularId), desde: a.desde, hasta: a.hasta }] : [];
+    }),
+    apagadas: planSust.apagar.flatMap((id) => {
+      const s = sustPorId.get(id);
+      return s ? [{ sustituto: nombreDeId(s.sustitutoId), titular: nombreDeId(s.titularId) }] : [];
+    }),
+  };
 
-  const resumen = { altas, cambios, sinCambios, bajas, errores, sustituciones };
+  const resumen = { altas, cambios, sinCambios, bajas, errores, sustituciones, detalle: ordenarPlanProfes(detalle) };
   if (!dryRun) {
     statements.push(...sentenciasDePlan(planSust, ahora));
     statements.push(
@@ -667,6 +745,9 @@ export async function aplicarSyncProfesores(input: {
           sinCambios,
           errores,
           sustituciones: { nuevas: sustituciones.nuevas, actualizadas: sustituciones.actualizadas, apagadas: sustituciones.apagadas },
+          // Con nombre, para que el historial diga a quién (no solo cuántos).
+          desactivadosNombres: detalle.desactivados.filter((d) => !d.mantenido).map((d) => d.nombre),
+          mantenidosActivos: detalle.desactivados.filter((d) => d.mantenido).map((d) => d.nombre),
         },
       }),
     );
