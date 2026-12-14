@@ -453,6 +453,10 @@ export const eduSyncRuns = pgTable('edu_sync_runs', {
     vinculos?: number;
     // Solo en el sync de profesorado: sustituciones que salieron de PROF. SUSTITUTO/TITULAR.
     sustituciones?: { nuevas: number; actualizadas: number; apagadas: number };
+    // Solo en el sync de profesorado (desde el 14-dic-2026): a quién dejó inactivo, y a quién
+    // daba de baja el fichero pero se decidió dejar activo en la vista previa.
+    desactivadosNombres?: string[];
+    mantenidosActivos?: string[];
   }>(),
   opciones: jsonb('opciones').$type<Record<string, unknown>>(), // { respetarCursoDe: 'bbdd'|'excel', ... }
   createdAt: timestamp('created_at').defaultNow().notNull(),

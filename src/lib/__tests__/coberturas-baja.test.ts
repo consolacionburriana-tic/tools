@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   aplicarCoberturasBaja,
-  avisosDesactivados,
   candidatoDeExtra,
   estadoCoberturaBaja,
   esVigente,
@@ -231,35 +230,3 @@ describe('sustituirTutores', () => {
   });
 });
 
-describe('avisosDesactivados', () => {
-  const cob = (o: Partial<CoberturaBajaBase> = {}): CoberturaBajaBase => ({
-    sustitutoId: 'carla',
-    titularId: 'beto',
-    desde: '2026-11-02',
-    hasta: null,
-    activa: true,
-    ...o,
-  });
-
-  it('nombra a quien pasa a inactivo, con su fecha de baja', () => {
-    expect(avisosDesactivados([{ id: 'ana', fechaBaja: '2026-06-01' }], profes, [], HOY)).toEqual([
-      'ANA LUNA PÉREZ pasa a inactivo/a (Educamos le pone baja el 01/06/2026).',
-    ]);
-  });
-
-  it('avisa si cubre ahora una baja', () => {
-    const [aviso] = avisosDesactivados([{ id: 'carla', fechaBaja: '2026-06-01' }], profes, [cob()], HOY);
-    expect(aviso).toContain('ahora cubre a BETO RÍOS LUNA desde el 02/11/2026');
-    expect(aviso).toContain('corrige su fecha de baja en Educamos');
-  });
-
-  it('no cuenta coberturas caducadas ni apagadas', () => {
-    const avisos = avisosDesactivados(
-      [{ id: 'carla', fechaBaja: '2026-06-01' }],
-      profes,
-      [cob({ hasta: '2026-01-01' }), cob({ activa: false })],
-      HOY,
-    );
-    expect(avisos[0]).not.toContain('cubre');
-  });
-});

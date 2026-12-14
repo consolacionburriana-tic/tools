@@ -5,7 +5,6 @@ import { GraduationCap, Users } from 'lucide-react';
 import { SyncWizard } from '@/components/educamos/sync-wizard';
 import { ProfesImport } from '@/components/educamos/profes-import';
 import { Segmentado } from '@/components/ui/segmentado';
-import { Tarjeta } from '@/components/ui/tarjeta';
 
 const TABS = [
   {
@@ -18,7 +17,7 @@ const TABS = [
     k: 'profesorado' as const,
     label: 'Profesorado',
     icon: Users,
-    hint: 'El ALIAS es el código; el correo del cole casa con el login. Los datos laborales no se importan.',
+    hint: 'Vista previa con el diff por profe; eliges a quién desactivar antes de aplicar. Los datos laborales no se importan.',
   },
 ];
 
@@ -41,9 +40,7 @@ export function SincronizarTabs() {
       {tab === 'alumnado' ? (
         <SyncWizard />
       ) : (
-        <Tarjeta className="p-4">
-          <ProfesImport />
-        </Tarjeta>
+        <ProfesImport />
       )}
     </div>
   );

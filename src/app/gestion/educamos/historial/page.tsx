@@ -79,6 +79,17 @@ export default async function HistorialSyncsPage() {
                 </div>
               )}
 
+              {r?.desactivadosNombres && r.desactivadosNombres.length > 0 && (
+                <p className="mt-1 text-xs text-zinc-500 wrap-anywhere dark:text-zinc-400">
+                  Pasan a inactivos: {r.desactivadosNombres.join(', ')}
+                </p>
+              )}
+              {r?.mantenidosActivos && r.mantenidosActivos.length > 0 && (
+                <p className="mt-1 text-xs text-zinc-500 wrap-anywhere dark:text-zinc-400">
+                  Con baja en Educamos, pero se dejaron activos: {r.mantenidosActivos.join(', ')}
+                </p>
+              )}
+
               {errores.length > 0 && (
                 <details className="mt-2">
                   <summary className="inline-flex min-h-10 cursor-pointer items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-300">

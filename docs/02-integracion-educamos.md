@@ -360,10 +360,18 @@ en `src/lib/coberturas-baja.ts`; consultas en `coberturas-baja-server.ts`; panta
 - [x] Correos y grupos: sugerir los grupos del titular y elegir a mano *(scopes delegados y lectura probada con Google real el 2-nov-2026; falta
       estrenar el alta en un grupo)*
 - [ ] AUTOASM: decidir si el sustituto entra en la clase del ASM del titular (anotado, «ya vemos»)
-- [x] La vista previa del import **nombra a quien pasa a inactivo** (antes solo lo contaba) y avisa si cubre ahora una baja
-      (14-dic-2026). Pasó el 12-dic: el export de Educamos traía a Meritxell Pitarch con la baja de su contrato anterior
-      (01/06/2026), quedó inactiva y desapareció de Sustituciones, Mi horario y tutorías aunque cubre la paternidad de
-      Carlos Rallo desde el 2-nov (cobertura manual). Avisos primero, porque la vista previa enseña solo cinco.
+- [x] **Vista previa del import de profesorado con su diff** (14-dic-2026), como la de alumnado y con sus mismos
+      grupos plegables (`components/educamos/cubo.tsx`): **Pasan a inactivos** (con su fecha de baja y, si cubre ahora
+      una baja, «Cubre a Carlos Rallo desde el 02/11/2026»; se elige a quién desactivar, y quien cubre una baja sale
+      **sin marcar**), **Altas**, **Vuelven a estar activos**, **Cambios** campo a campo (antes → después),
+      **Coberturas por baja** con nombres (nuevas, fechas nuevas, se apagan) y **Sin cambios**. Quien se deja activo
+      no se desactiva ni se le pisa la fecha de baja; el servidor rehace la comparación al aplicar y solo lo admite
+      para quien estaba activo. El historial guarda los nombres de quién pasó a inactivo y de quién se dejó activo.
+      Lógica pura en `src/lib/educamos-profes.ts` (tests). Motivo: el 12-dic el export traía a Meritxell Pitarch con
+      la baja de su contrato anterior (01/06/2026); quedó inactiva y desapareció de Sustituciones, Mi horario y
+      tutorías aunque cubre la paternidad de Carlos Rallo desde el 2-nov, y la vista previa solo decía «1 con baja».
+      Su ficha se reactivó a mano en Neon el 14-dic (activa y sin fecha de baja). Falta que secretaría corrija su
+      contrato en Educamos; mientras tanto, cada import la propondrá como «Pasa a inactiva» sin marcar.
 
 ### Dos campos que el sync deja solo en `extra` (visto el 10-sep-2026)
 
